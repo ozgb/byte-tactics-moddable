@@ -379,6 +379,7 @@ The commands a line may type, by their names in the game's command table (any ca
 | Features and the map | `feature`, `burnone`, `burnall`, `treedeath`, `meteor`, `sealevel`, `edge`, `search`, `move`, `drop` |
 | Sight | `los`, `lostype`, `mapping`, `radar`, `nowisee` |
 | Interface | `iface <0 or 1>`: the interface type, 0 for left-click orders and 1 for right-click orders |
+| Music | `musicmode <category>`, `cdplay <track>`, `cdstop`: the music's category, a track (0 for the next pick) and a stop (since presentation 1.20) |
 | AI | `reloadaiprofiles`, `plan`, `weight`, `limit`, `printweights <slot> <file>` |
 | Game end | `iwin`, `ilose` |
 | No effect | `assert`, `dprint`, `mem`, `zbuffer` |
@@ -386,7 +387,7 @@ The commands a line may type, by their names in the game's command table (any ca
 The sharing commands, `assert`, `dprint`, `mem`, `zbuffer`, `assign` (nothing is selected), `selectable`, `drop`
 and `edge` change no field the trace hashes. A command that is not in the table, and a first word that is
 neither a listed command nor a unit type, exits with status 2. The commands that are left out are the display,
-sound, debugger and host commands, `compression`, `netstats`, `sharemapping`, `shareradar` and `include`. `plan`, `weight` and `limit` are run in the class `ai` of `docs/commands.md`, and `printweights` writes the file its second argument names in the run's directory, which no output of section 7 holds.
+sound (but for the three music commands), debugger and host commands, `compression`, `netstats`, `sharemapping`, `shareradar` and `include`. The three music commands reach the presentation as host events in the frame of the line (`PRESENTATION_INPUT_MUSIC_MODE`, `_MUSIC_PLAY` and `_MUSIC_STOP`, `docs/presentation-interface.md`, section 2), with the line's value, as `atoi` reads the word after the command (0 when there is none), unchecked; the sound log records what the game asks for at each (`music_category`, `music_track`, and `music_stop` for every `cdstop` line, `docs/sound-log.md`). A scenario gives values the module takes (a category from 0 to 4, a track from 0 to 16 in a session that starts at the main menu), since the module drops the others where 3.1c does not. `plan`, `weight` and `limit` are run in the class `ai` of `docs/commands.md`, and `printweights` writes the file its second argument names in the run's directory, which no output of section 7 holds.
 
 ### 4.4 `input`
 

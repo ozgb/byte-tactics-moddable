@@ -284,6 +284,9 @@ The class is the one of section 3. Command words are compared in any case.
 | `dprint` | presentation | cheat | none |
 | `mem` | presentation | cheat | none |
 | `zbuffer` | presentation | cheat | none |
+| `musicmode` | presentation | always | none |
+| `cdplay` | presentation | always | none |
+| `cdstop` | presentation | always | none |
 
 The row of the unit names lists the names the scenarios type: a scenario that types another unit type name needs a
 new name in that row. `meteor`, `atm`, `view`, `doubleshot`, `halfshot`, `radar`, `los`, `mapping` and `nowisee` are
@@ -389,6 +392,9 @@ Each command below says its guards and then its events, in publication order. "T
 - **`move <dx> <dz>`.** Moves the cursor by dx and dz cells (16 world units each), for that line only; the
   harness puts the cursor back when the line returns.
 - **`drop <n>`.** Sets bit 0x1 of `uiOptionFlags` to whether argument 1 is 0 (network timeouts); not hashed.
+- **`musicmode <n>`, `cdplay <n>`, `cdstop`.** The music: the presentation module is told of each line by the input
+  events `PRESENTATION_INPUT_MUSIC_MODE`, `_MUSIC_PLAY` and `_MUSIC_STOP` in the frame of the line
+  (`docs/presentation-interface.md`, section 4, "The console's music commands").
 - **`assert`, `dprint`, `mem`, `zbuffer`.** Nothing.
 
 ## 5. `spawn`
@@ -569,6 +575,7 @@ No judged scenario has one of those, or uses a console command or an order kind 
 | endgame-army | judged | - |
 | features-forest-fire | judged | - |
 | frontend-cc-mission | left out | has `input` lines: it needs the presentation, and the menus set up its match |
+| frontend-console-music | left out | has `input` lines: it needs the presentation, and the menus set up its match |
 | frontend-endgame | left out | has `input` lines: it needs the presentation, and the menus set up its match |
 | frontend-endmission | left out | has `input` lines: it needs the presentation, and the menus set up its match |
 | frontend-menu-settings | left out | has `input` lines: it needs the presentation, and the menus set up its match |

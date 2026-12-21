@@ -241,12 +241,28 @@ sound logs hold only the requests.
 
 **The music's fades.** 3.1c's fade ends by itself in a test-mode run, on its own timer, about 1.3 seconds after it starts
 (`docs/presentation-interface.md`, section 4, "When a fade ends"), so at every stored change whose old category is not 4 the earlier
-fade has ended (a change from 4 gives `fade` 0 whether it has or not). The gate's host sends the end of each fade it is asked for as `PRESENTATION_INPUT_TRACK_END` (`a` 0), on its frame clock,
-as the music's mood is sampled on the frame clock (`docs/scenario-format.md`, "The music's mood"): a fixed number of frames after the
-fade starts, and more frames when the new category is 0, for the gap. A module that ends its fade at that input asks for 3.1c's
-`fade`: 1 at each change of the battle's mood and at each change to 4 from 0, and 0 at each change from 4 to 0. The frame counts,
-settled against the reference, come with the stored recordings that hold these inputs; until then the gate's host sends none, the
-stored recordings hold no `PRESENTATION_INPUT_TRACK_END`, and no stored output holds `fade`.
+fade has ended (a change from 4 gives `fade` 0 whether it has or not). The gate's host sends the end of each fade it is asked for as `PRESENTATION_INPUT_TRACK_END` (`a` 0, `b` 0), on its frame clock,
+as the music's mood is sampled on the frame clock (`docs/scenario-format.md`, "The music's mood"): **38 frames** after the frame of the
+`SetCategory` that asks for the fade, and **159 frames** (38 and 121 for the gap) when the new category is 0. The input comes last among
+the frame's inputs. A later `SetCategory` with `fade` 1 replaces the end with its own, a `StopMusic` drops it, and a change with `fade` 0
+leaves it running. 38 frames of 33 ms are the fade's 38 timer units (19 steps of 2, a timer unit being a thirtieth of a second), and 121
+frames are the gap's 120 units, each count rounded to the frame clock as 3.1c's timers would count those units on it. 3.1c's own fade
+runs on the wall clock in a test-mode run, and lasted 300 to 435 ticks on `long-great-divide-2p` (#1906), so no frame count copies it;
+the counts were chosen so that a module that follows the kit asks for what the reference logged in every stored run. The check,
+over the 171 stored runs: each `music_category` line's `fade` is the one the kit's rule gives with the host's ends at these frames
+(1 at each change of the battle's mood and at each change to 4 from 0, 0 at each change from 4 to 0), each stored
+`PRESENTATION_INPUT_TRACK_END` is at the frame the host's rule gives, and no end reaches a module whose fade has already ended
+outside category 4 in a session with tracks, where the module would pick a track that 3.1c does not. The closest stored pair of
+changes is far apart (2505 ticks on `long-great-divide-2p`), and in the sessions with tracks the only fades that run to their end are
+to category 4 (frame 3 of each `frontend 1` run, whose end at frame 41 comes while the menus are up, and `frontend-console-music`), so
+any fade count up to 160 frames would pass (`frontend-endmission`'s battle loads at frame 164, and an end after the load would make
+the module pick again); 38 and 121 are the counts of 3.1c's timers. The stored recordings hold
+the ends of the reference's own fades, which the gate's host writes from the sound log's lines as the module's host writes them from its
+calls; a host that hosts a module sends the ends of the module's fades, never the recording's.
+
+What the module decides from `TrackCount` and `Playing` is judged only through what it decides: the picks (the `music_track` lines and
+the draws of the view stream that the `View` counts hold) and the requests that follow. A module that skips a read, or reads more
+often than 3.1c, is not caught.
 
 ### The three others
 

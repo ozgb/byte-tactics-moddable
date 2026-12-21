@@ -192,6 +192,7 @@ scenarios whose `input` lines drive it (the events are in [docs/commands.md](../
 | The watch-mode notice: the host's commander lost while a computer player lives | ui-watch-notice |
 | The menus before the battle: the main menu to a skirmish, the map from the list, an option changed | frontend-skirmish |
 | A match started from the menus and played with a still mouse: the pointer is where the cursor was | frontend-still-mouse |
+| The console's music commands (`musicmode`, `cdplay`, `cdstop`) in a match the menus start, and the end of a fade to category 4 | frontend-console-music |
 | Input in the first frames after a load | load-input |
 | Two key events of one frame window while the game is paused: Ctrl is read as the frame leaves it, so a group is made or not | ui-ctrl-window |
 | Selections of more than 64 units: a box select, Ctrl+Z over their types, groups of 161 and 101 units, a recall with Alt that leaves more than 64 units outside the group | ui-big-selection |
@@ -511,6 +512,7 @@ A core is judged on the scenarios marked `judged`; the others are `left out` for
 | endgame-army | judged | - |
 | features-forest-fire | judged | - |
 | frontend-cc-mission | left out | has `input` lines: it needs the presentation, and the menus set up its match |
+| frontend-console-music | left out | has `input` lines: it needs the presentation, and the menus set up its match |
 | frontend-endgame | left out | has `input` lines: it needs the presentation, and the menus set up its match |
 | frontend-endmission | left out | has `input` lines: it needs the presentation, and the menus set up its match |
 | frontend-menu-settings | left out | has `input` lines: it needs the presentation, and the menus set up its match |

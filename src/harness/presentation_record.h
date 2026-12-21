@@ -6,6 +6,12 @@
 
 struct ViewMessage;
 
+enum PrMusicKind {
+    PR_MUSIC_MODE_KIND = 13,
+    PR_MUSIC_PLAY_KIND = 14,
+    PR_MUSIC_STOP_KIND = 15
+};
+
 void PrFailed(const char* text);
 int PrRecording();
 int PrParseSwitch(char* cmdLine);
@@ -16,6 +22,7 @@ void PrSetPageBits(const ViewPageBit* bits, unsigned count);
 void PrInterfaceEvent(int type);
 void PrSetDebugKeys(int on);
 void PrDebugKeysEvent(int on);
+void PrMusicEvent(int kind, int a);
 void PrClose();
 void PrInput(unsigned hostEventType, int a, int b);
 void PrView(const unsigned char* view, unsigned size);

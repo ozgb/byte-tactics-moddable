@@ -1,6 +1,6 @@
 # The presentation interface
 
-Presentation sits behind `interfaces/presentation.h` (version 1.19). It is the module that draws the battle view, runs the
+Presentation sits behind `interfaces/presentation.h` (version 1.20). It is the module that draws the battle view, runs the
 in-game interface, the frontend and its dialogs, and plays the sound and the music. This page is the inventory the interface
 was cut from: what the core calls, what the module may call, and which doc states each field. It does not describe how
 3.1c draws; `docs/display-log.md`, `docs/sound-log.md`, `docs/ui-log.md`, `docs/commands.md` (section 8) and `docs/view.md`
@@ -126,7 +126,7 @@ anew. That turn is not a fact of the view, which gives the unit's turn at the en
 each tick and unit whose model the tick left at another turn, or whose kept picture it dropped, the turn and the drop. The
 module keeps each model's posed turn, sets it from `poses`, and compares it with the unit's turn when it draws.
 
-The raw input is the eight events of the UI log (and, besides, four host events, which reach the module in the frame that follows the tick: `PRESENTATION_INPUT_INTERFACE_TYPE`, a scenario's `+iface` console line sets the interface type to `a`, 0 left click or 1 right click; and `PRESENTATION_INPUT_DEBUG_KEYS` since 1.12, a scenario's console line changed bit 0x2 of `uiOptionFlags` to `a`, 1 set or 0 clear, as the `now` cheat does; and `PRESENTATION_INPUT_CLOSE` since 1.16, the window's close request while a battle is on, with `a` and `b` 0: the module opens the exit question with the desktop intent, as 3.1c's Exit Game does without the menu first, and at any other time the host ends the session itself, so the module never sees it; no test-mode run can deliver one, so no stored scenario shows it; and `PRESENTATION_INPUT_TRACK_END` since 1.18, the music's track ended or was faded out, `a` the track's number or 0, see `music` in section 4, and no recording holds one): `PRESENTATION_INPUT_KEY_DOWN`, `_KEY_UP`, `_CHAR`, `_MOUSE_MOVE`,
+The raw input is the eight events of the UI log (and, besides, seven host events, which reach the module in the frame that follows the tick: `PRESENTATION_INPUT_INTERFACE_TYPE`, a scenario's `+iface` console line sets the interface type to `a`, 0 left click or 1 right click; and `PRESENTATION_INPUT_DEBUG_KEYS` since 1.12, a scenario's console line changed bit 0x2 of `uiOptionFlags` to `a`, 1 set or 0 clear, as the `now` cheat does; and `PRESENTATION_INPUT_CLOSE` since 1.16, the window's close request while a battle is on, with `a` and `b` 0: the module opens the exit question with the desktop intent, as 3.1c's Exit Game does without the menu first, and at any other time the host ends the session itself, so the module never sees it; no test-mode run can deliver one, so no stored scenario shows it; and `PRESENTATION_INPUT_TRACK_END` since 1.18, the music's track ended or was faded out, `a` the track's number or 0, see `music` in section 4: the host sends it, and the stored recordings hold the ends the gate's host sends on its frame clock; and, since 1.20, the console's three music commands, which a console line gives the core and the host passes on: `PRESENTATION_INPUT_MUSIC_MODE`, `MusicMode` set the music's category to `a`, `PRESENTATION_INPUT_MUSIC_PLAY`, `CDPlay` asked for track `a` (0 for the next pick), and `PRESENTATION_INPUT_MUSIC_STOP`, `CDStop` stopped the music, `a` 0; `a` is the console line's value as it gives it, unchecked, and `b` is 0; what the module asks for at each is in `music`, section 4): `PRESENTATION_INPUT_KEY_DOWN`, `_KEY_UP`, `_CHAR`, `_MOUSE_MOVE`,
 `_MOUSE_LEFT_DOWN`, `_MOUSE_LEFT_UP`, `_MOUSE_RIGHT_DOWN` and `_MOUSE_RIGHT_UP`. A window position is in the window of the display, `PresentationLoad.width` by `PresentationLoad.height`
 (640 by 480 unless the scenario has a `screen` line, `docs/scenario-format.md`, section 3.7). The host's own pointer and key events never reach the module: the host turns what it gets into these.
 
@@ -296,7 +296,7 @@ out the track that plays when `SetCategory` says `fade` (3.1c's fade lowers the 
 track's end as `PRESENTATION_INPUT_TRACK_END` (`a` the track's number; `a` 0 after a fade that left none), and times the gap between tracks; none of this
 reads or moves the game clock. The sound log records each request (`music_category`, `music_track`, `narration`, `music_stop`, `music_pause`,
 `music_resume` and `music_volume`, `docs/sound-log.md`), and the gate's host writes
-them from the calls; a test-mode run makes them at the ticks the stored logs say, and the stored recordings hold no `PRESENTATION_INPUT_TRACK_END`.
+them from the calls; a test-mode run makes them at the ticks the stored logs say, and the stored recordings hold the `PRESENTATION_INPUT_TRACK_END` the gate's host sends for each fade (`docs/presentation-gate.md`, "The music's fades"), and none for a track, which a test-mode run never plays.
 
 **When a fade ends.** For the module a fade is in progress from the `SetCategory` that asks for it (`fade` 1) until the first of
 three things. The first is the `PRESENTATION_INPUT_TRACK_END` that ends it: the host's end of the fade and of the gap after a fade to category 0, which the module
@@ -354,6 +354,20 @@ nothing paused changes nothing it plays); none of the three sends `PRESENTATION_
 nothing, a fade or gap in progress included, until the module's next `PlayTrack`. The volume applies at once, and the fade of a later
 category change starts from it. The host refuses a volume outside 0 to 64 (`a music volume is outside 0 to 64`).
 
+**The console's music commands** (since 1.20). A console line reaches the core, and the host passes the three music commands on
+as host events (section 2), each with the line's value in `a` as the line gives it, unchecked. At `PRESENTATION_INPUT_MUSIC_MODE` the
+module changes the category to `a` as at any other change: when `a` differs from its category it calls `SetCategory(a, fade)` with
+`fade` by the rules above, and in the two cases where 3.1c starts no fade it picks at once. A value outside 0 to 4 is dropped: the
+module makes no request and changes nothing (3.1c indexes past its table there, and the host refuses such a category). At
+`PRESENTATION_INPUT_MUSIC_PLAY`, while the options' CD music is on, the module sets its player playing (not paused) and then
+`a` 0 picks the next track as at a track's end; `a` from 1 to `TrackCount` calls `PlayTrack(a)` and makes it the current track,
+except when `Playing` answers 1 and `a` is already the current track, which asks for nothing. Any other value is dropped as above,
+so a session with no tracks asks for no track; with the CD music off the module asks for nothing. At `PRESENTATION_INPUT_MUSIC_STOP`
+the module calls `StopMusic`, whether the CD music is on or off, and its player is stopped as at any other stop. The sound log
+records the three as the other requests are (`music_category`, `music_track`, `music_stop`), and `frontend-console-music` judges
+them in a session with tracks: track 5, a stop, a fade to category 4 that runs to its end, a change from 4 that picks at once, a fade
+to category 2 that a stop in the same tick ends, and a pick in category 2 that finds no track. It gives values in range only.
+
 **The window's focus and the music device are the host's.** The host pauses its music while the window lacks the focus and resumes it
 after; the module makes no request for it and never picks a track on its account. A device change (a disc that arrives or leaves) is the
 host's in the same way: the module makes no request for it, and `TrackCount` keeps its answer for the run. What the host's player does at
@@ -380,7 +394,7 @@ controller) and the start positions are enums, and the map, the campaign and the
 and the host writes the setup log from it: it leaves out a value that is its default and the keys a mission decides (game
 type 1 reads `campaign` and `map` and the slots' `controller`, `side`, `team` and `color`), as section 3.6 says. The seeds are
 the scenario's and not in the record. The call returns 0 when the host accepts the setup and 1 when it refuses it; a refused call changes nothing and the session
-stays as it was, the one refusal of a call that does not end the run. The gate's host answers 0 to the one `StartMatch` of a recording whose match the menus start (`frontend 1`: `frontend-skirmish`, `frontend-endgame`, `frontend-endmission`, `frontend-menu-settings` and `frontend-still-mouse`) when the setup log it writes from the record equals the scenario's (`docs/presentation-gate.md`, "The match the menus start"), and 1 to every other call: the first call of any other recording, a call after one it accepted, a setup that differs, and a side the data does not hold. The host refuses it while a match is loaded: 3.1c starts a match only from its menus, so a start between a
+stays as it was, the one refusal of a call that does not end the run. The gate's host answers 0 to the one `StartMatch` of a recording whose match the menus start (`frontend 1`: `frontend-skirmish`, `frontend-endgame`, `frontend-endmission`, `frontend-menu-settings`, `frontend-still-mouse` and `frontend-console-music`) when the setup log it writes from the record equals the scenario's (`docs/presentation-gate.md`, "The match the menus start"), and 1 to every other call: the first call of any other recording, a call after one it accepted, a setup that differs, and a side the data does not hold. The host refuses it while a match is loaded: 3.1c starts a match only from its menus, so a start between a
 `PRESENTATION_MATCH_LOADED` and the `PRESENTATION_MATCH_ENDED` that follows it is always refused. It also refuses a map or side
 the data does not hold, and fewer start positions than slots. The module is told what became of a match by `matchEvent`, whoever started it. `PRESENTATION_MATCH_LOADED` is on the first
 frame of every match (tick 0, with its view): of a match the module started with `StartMatch`, and equally of the match a

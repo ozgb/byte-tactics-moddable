@@ -1,6 +1,6 @@
 bt-digest 10
 trace_format bt-trace 10
-commit 774d090e9f48a6923a2acba8f1543b8c3c1c8daf
+commit 626e0a63af36a73388fc67d2ef01d9b99b186889
 scenario reference/scenarios/ui-options-music-page.txt
 game_seed 319
 crt_seed 1319

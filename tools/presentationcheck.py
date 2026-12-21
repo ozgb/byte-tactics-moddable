@@ -16,7 +16,7 @@ NOT_IN_CSV = {"pixels", "cargo"}
 MUSIC_KINDS = {"music_category": "SetCategory", "music_track": "PlayTrack", "narration": "StartNarration",
                "music_stop": "StopMusic", "music_pause": "PauseMusic", "music_resume": "ResumeMusic", "music_volume": "SetMusicVolume"}
 MUSIC_ASKS = {"TrackCount", "Playing"}
-HOST_INPUT = {"INTERFACE_TYPE", "DEBUG_KEYS", "CLOSE", "TRACK_END"}
+HOST_INPUT = {"INTERFACE_TYPE", "DEBUG_KEYS", "CLOSE", "TRACK_END", "MUSIC_MODE", "MUSIC_PLAY", "MUSIC_STOP"}
 CACHE = {"n": "FRESH", "k": "KEPT", "-": "NONE"}
 DRAW = {"s": "STRUCTURE", "m": "MOVING", "t": "OWN", "z": "DEPTH", "u": "SEA_SHADOW", "n": "NO_SHADOW", "h": "WATER_SHADOW", "v": "NO_OUTLINE", "r": "NEW_SHADOW", "p": "NEW_PICTURE", "l": "NO_SHADING", "a": "NO_ANTI_ALIAS"}
 KEY = {"UNIT": 0, "FEATURE": 1}

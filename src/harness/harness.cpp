@@ -415,7 +415,7 @@ static const char* const s_consoleAllowed[] = {
     "meteor", "burnall", "burnone", "feature", "kill", "reload", "reloadaiprofiles", "los", "lostype", "radar",
     "mapping", "nowisee", "ai", "atm", "assign", "control", "doubleshot", "halfshot", "drop", "edge", "ilose",
     "iwin", "move", "search", "sealevel", "selectable", "shootall", "treedeath", "view", "assert", "dprint",
-    "mem", "zbuffer", "now", "iface", "plan", "weight", "limit", "printweights"
+    "mem", "zbuffer", "now", "iface", "plan", "weight", "limit", "printweights", "musicmode", "cdplay", "cdstop"
 };
 
 static char* NextToken(char** cursor)
@@ -624,6 +624,25 @@ static void ReadConsole(int lineNo, char* value)
         FailLine(lineNo, "has a command word that is too long", "console", "");
     memcpy(c->word, word, length);
     c->word[length] = '\0';
+}
+
+static void ConsoleMusicEvent(const ScriptedConsole* c)
+{
+    static const struct {
+        const char* word;
+        int kind;
+    } events[] = { { "musicmode", PR_MUSIC_MODE_KIND }, { "cdplay", PR_MUSIC_PLAY_KIND }, { "cdstop", PR_MUSIC_STOP_KIND } };
+    for (unsigned i = 0; i < sizeof events / sizeof events[0]; i++) {
+        if (_stricmp(c->word, events[i].word) != 0)
+            continue;
+        const char* rest = c->text;
+        while (*rest == ' ' || *rest == '\t')
+            rest++;
+        rest += strlen(c->word);
+        if (events[i].kind == PR_MUSIC_STOP_KIND)
+            HarnessSoundEvent("music_stop", -1, NULL, NULL, NULL);
+        PrMusicEvent(events[i].kind, events[i].kind == PR_MUSIC_STOP_KIND ? 0 : atoi(rest));
+    }
 }
 
 static int ConsoleWordAllowed(const char* word)
@@ -5002,6 +5021,7 @@ void HarnessBeforeStep()
         RunScriptedConsole(&s_consoles[i]);
         if (_stricmp(s_consoles[i].word, "iface") == 0)
             PrInterfaceEvent(g_game->interfaceType);
+        ConsoleMusicEvent(&s_consoles[i]);
         CommandEnd(tick, "console", s_consoles[i].lineNo);
     }
     for (int i = 0; i < s_inputCount; i++) {
@@ -5339,6 +5359,8 @@ static void PresentUiInput(unsigned tick, int kind, int a, int b)
         g_game->uiOptionFlags_37f2f.bit1 = a != 0;
         return;
     }
+    if (kind >= 11 && kind <= PR_MUSIC_STOP_KIND)
+        return;
     if (kind < 1 || kind > 8) {
         Fail("testpresent: an input event of a kind the recording does not define\n");
         return;
@@ -5405,6 +5427,8 @@ static void PresentFrameBegin(const PhFrameRecord* record)
             PrInterfaceEvent(record->inputs[i].a);
         else if (kind == 10)
             PrDebugKeysEvent(record->inputs[i].a);
+        else if (kind >= PR_MUSIC_MODE_KIND && kind <= PR_MUSIC_STOP_KIND)
+            PrMusicEvent(kind, record->inputs[i].a);
     }
     if (record->view == nullptr)
         return;

@@ -174,7 +174,7 @@ traces of the run that wrote it, without the presentation and without the scenar
   what the check below finds.
 
 `tools/reference.py --check` plays each scenario with `input` lines a second time, from the `commands.txt` of its own
-run in the same mode (the run `<scenario>+commands`). A scenario with `frontend 1` (`frontend-skirmish`, `frontend-endgame`, `frontend-endmission`, `frontend-menu-settings`, `frontend-still-mouse`) is not played
+run in the same mode (the run `<scenario>+commands`). A scenario with `frontend 1` (`frontend-skirmish`, `frontend-endgame`, `frontend-endmission`, `frontend-menu-settings`, `frontend-still-mouse`, `frontend-console-music`) is not played
 again: a run from the file delivers no `input` lines, so its menus never start the match. The run must give the scenario's stored traces, and its
 `commands.txt` must decode to `reference/commands/<scenario>.txt`. A scenario of `COMMANDS_LEFT_OUT` in that tool has the lines of one event kind left out of its decoded records, in its own run and in its run from the file, each reported as `left` with its reason and issue, and the rest judged; an entry whose run has no such line fails until it is removed. `ui-console-unit-at-cursor` is listed: the unit its chat line makes is a `UNITS_CREATE` line of the modern build's log, which the reference build does not write. `REPLAY_LEFT_OUT` in that tool lists the
 scenarios whose run from the file still differs, each with the hashed field and its issue: their run is played and
@@ -284,6 +284,9 @@ The class is the one of section 3. Command words are compared in any case.
 | `dprint` | presentation | cheat | none |
 | `mem` | presentation | cheat | none |
 | `zbuffer` | presentation | cheat | none |
+| `musicmode` | presentation | always | none |
+| `cdplay` | presentation | always | none |
+| `cdstop` | presentation | always | none |
 
 The row of the unit names lists the names the scenarios type: a scenario that types another unit type name needs a
 new name in that row. `meteor`, `atm`, `view`, `doubleshot`, `halfshot`, `radar`, `los`, `mapping` and `nowisee` are
@@ -389,6 +392,9 @@ Each command below says its guards and then its events, in publication order. "T
 - **`move <dx> <dz>`.** Moves the cursor by dx and dz cells (16 world units each), for that line only; the
   harness puts the cursor back when the line returns.
 - **`drop <n>`.** Sets bit 0x1 of `uiOptionFlags` to whether argument 1 is 0 (network timeouts); not hashed.
+- **`musicmode <n>`, `cdplay <n>`, `cdstop`.** The music: the presentation module is told of each line by the input
+  events `PRESENTATION_INPUT_MUSIC_MODE`, `_MUSIC_PLAY` and `_MUSIC_STOP` in the frame of the line
+  (`docs/presentation-interface.md`, section 4, "The console's music commands").
 - **`assert`, `dprint`, `mem`, `zbuffer`.** Nothing.
 
 ## 5. `spawn`
@@ -569,6 +575,7 @@ No judged scenario has one of those, or uses a console command or an order kind 
 | endgame-army | judged | - |
 | features-forest-fire | judged | - |
 | frontend-cc-mission | left out | has `input` lines: it needs the presentation, and the menus set up its match |
+| frontend-console-music | left out | has `input` lines: it needs the presentation, and the menus set up its match |
 | frontend-endgame | left out | has `input` lines: it needs the presentation, and the menus set up its match |
 | frontend-endmission | left out | has `input` lines: it needs the presentation, and the menus set up its match |
 | frontend-menu-settings | left out | has `input` lines: it needs the presentation, and the menus set up its match |

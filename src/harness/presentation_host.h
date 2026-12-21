@@ -114,7 +114,7 @@ void PhSoundStopStream(void);
 
 int PhMusicTrackCount(void);
 int PhMusicPlaying(void);
-int PhMusicSetCategory(int category);
+int PhMusicSetCategory(int category, int fade);
 int PhMusicPlayTrack(int track);
 void PhMusicStartNarration(const char* name);
 void PhMusicStop(void);

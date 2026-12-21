@@ -6,6 +6,7 @@
 #include "../../interfaces/view.h"
 #include "display_log.h"
 #include "harness.h"
+#include "music_fade.h"
 #include "presentation_record.h"
 #include "view_fill.h"
 
@@ -88,6 +89,8 @@ static const unsigned __int64 kHashOffset = 0xcbf29ce484222325ui64;
 static const unsigned __int64 kHashPrime = 0x100000001b3ui64;
 static unsigned __int64 s_soundHash = kHashOffset;
 static unsigned s_soundCount = 0;
+static MusicFade s_musicFade = { 0 };
+static unsigned s_lastFrame = 0;
 
 static void Fail(const char* text)
 {
@@ -248,6 +251,11 @@ void PrDebugKeysEvent(int on)
     PrHostEvent(PR_DEBUG_KEYS_KIND, on != 0);
 }
 
+void PrMusicEvent(int kind, int a)
+{
+    PrHostEvent(kind, a);
+}
+
 static void PutHash(unsigned __int64 h)
 {
     fprintf(s_scopes, "%08x%08x", (unsigned)(h >> 32), (unsigned)h);
@@ -393,6 +401,15 @@ void PrSound(const char* line)
     for (const unsigned char* p = (const unsigned char*)line; *p != '\0'; p++)
         s_soundHash = (s_soundHash ^ *p) * kHashPrime;
     s_soundCount++;
+    char kind[32];
+    char name[32];
+    char volume[32];
+    if (sscanf(line, "%*u %31s %31s %31s", kind, name, volume) != 3)
+        return;
+    if (strcmp(kind, "music_category") == 0 && strcmp(volume, "1") == 0)
+        MusicFadeAsked(&s_musicFade, s_lastFrame + 1, atoi(name));
+    else if (strcmp(kind, "music_stop") == 0)
+        MusicFadeReset(&s_musicFade);
 }
 
 static unsigned char Prev(unsigned i)
@@ -464,6 +481,8 @@ int PrFrame(unsigned number, unsigned tick, unsigned steps)
             mode = (runs == 0 && s_curSize == s_prevSize) ? PR_MODE_SAME : PR_MODE_DELTA;
         }
     }
+    if (MusicFadeEnds(&s_musicFade, number))
+        PrHostEvent(MUSIC_TRACK_END_KIND, 0);
     int matchEvent = s_endPending ? PR_MATCH_ENDED : (s_hasView && !s_prevHadView) ? PR_MATCH_LOADED : 0;
     int i;
     fputc('F', s_bin);
@@ -516,6 +535,7 @@ int PrFrame(unsigned number, unsigned tick, unsigned steps)
     s_radarUsed = 0;
     s_poseCount = 0;
     s_prevHadView = s_hasView;
+    s_lastFrame = number;
     if (s_hasView && mode != PR_MODE_SAME) {
         memcpy(s_prev, s_cur, s_curSize);
         s_prevSize = s_curSize;

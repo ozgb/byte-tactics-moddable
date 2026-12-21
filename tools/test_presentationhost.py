@@ -131,7 +131,15 @@ class Hosted(unittest.TestCase):
         run = play("music_calls", "frontend-skirmish")
         try:
             lines = (run / "sound.txt").read_text().splitlines()
-            self.assertEqual(lines, ["bt-sound 1"] + ["0 music_category 4 - - - -", "0 music_track 16 - - - -", "0 narration arm01.WAV - - - -", "0 music_volume 32 - - - -", "0 music_pause - - - - -", "0 music_resume - - - - -", "0 music_stop - - - - -"] * 2)
+            self.assertEqual(lines, ["bt-sound 1"] + ["0 music_category 4 0 - - -", "0 music_track 16 - - - -", "0 narration arm01.WAV - - - -", "0 music_volume 32 - - - -", "0 music_pause - - - - -", "0 music_resume - - - - -", "0 music_stop - - - - -"] * 2)
+        finally:
+            shutil.rmtree(run.parent, ignore_errors=True)
+
+    def test_the_end_of_a_fade_comes_38_frames_after_it(self):
+        run = play("music_fade_end", "frontend-skirmish")
+        try:
+            lines = (run / "sound.txt").read_text().splitlines()
+            self.assertEqual(lines, ["bt-sound 1", "0 music_category 1 1 - - -", "0 music_volume 39 - - - -"])
         finally:
             shutil.rmtree(run.parent, ignore_errors=True)
 
@@ -139,7 +147,7 @@ class Hosted(unittest.TestCase):
         run = play("music_calls")
         try:
             lines = (run / "sound.txt").read_text().splitlines()
-            self.assertEqual(lines, ["bt-sound 1"] + ["0 music_category 4 - - - -", "0 narration arm01.WAV - - - -", "0 music_volume 32 - - - -", "0 music_pause - - - - -", "0 music_resume - - - - -", "0 music_stop - - - - -"] * 2)
+            self.assertEqual(lines, ["bt-sound 1"] + ["0 music_category 4 0 - - -", "0 narration arm01.WAV - - - -", "0 music_volume 32 - - - -", "0 music_pause - - - - -", "0 music_resume - - - - -", "0 music_stop - - - - -"] * 2)
         finally:
             shutil.rmtree(run.parent, ignore_errors=True)
 
@@ -422,7 +430,7 @@ class Fixtures(unittest.TestCase):
         self.assertNotIn("PresentationGlue", glue)
 
     def test_every_refusal_has_a_fixture(self):
-        for name in list(REFUSALS) + ["calls", "music_calls", "picture_from_target", "clip_past_target", "clip_past_target_blit_text", "forged_refusal", "trap_unreachable",
+        for name in list(REFUSALS) + ["calls", "music_calls", "music_fade_end", "picture_from_target", "clip_past_target", "clip_past_target_blit_text", "forged_refusal", "trap_unreachable",
                                       "fuel_loop", "reach_shared_table", "free_then_create", "free_then_same_name", "long_surface_name_twice",
                                       "picture_over_file_frame", "long_target_picture", "refuse_surface_name_long",
                                       "refuse_surface_name_freed", "text_under_battle_clip", "text_at_clip_edge", *RAW,

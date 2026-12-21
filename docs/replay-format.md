@@ -49,13 +49,13 @@ A subsystem that only a network game reaches (`UpdateResourceSharing` returns un
 transfer needs a remote partner) is recorded in a play-test instead of a scenario. A normal run (no `-testmode`) of an exe built
 from this tree takes the switch `-record <subsystem>[:<first tick>:<last tick>][:phase]`, which does what the `record` line does (the
 window and `phase` are optional) and writes `replay-<subsystem>.txt` when the game exits through its main loop. A run without the switch is
-unchanged. The play-test passes it to instance 1:
+unchanged. This repository's play-test, which is not part of the kit, passes it to instance 1:
 
 ```sh
 uv run tools/playtest.py --exe build/modern/TotalA.exe --scenario mp --record <subsystem>[:FIRST:LAST] --game-dir DIR
 ```
 
-`tools/playtest.py` copies the file to the run's directory (`build/playtest/<session>/mp-modern/replay-<subsystem>.txt`), and it is
+The play-test copies the file to the run's directory (`build/playtest/<session>/mp-modern/replay-<subsystem>.txt`), and it is
 committed under `tests/replay/<subsystem>/` like any recording. A play-test has no reference trace to show that the game ran as 3.1c
 would, and `tools/replay.py --check` cannot play it again, so `tests/replay/playtests.json` lists each one
 (`"<subsystem>/<name>": "<the command that records it>"`) and `--check`, the default plan and `tools/oraclegate.py` leave it out.

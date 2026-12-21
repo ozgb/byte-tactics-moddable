@@ -357,8 +357,9 @@ category change starts from it. The host refuses a volume outside 0 to 64 (`a mu
 **The player's switch.** 3.1c's player has its own on/off switch for CD music, apart from the options' CD music setting, and the
 module keeps one: the in-match options menu's pause and resume, the music page's play button and the console's `CDPlay` read the
 switch, not the setting. The switch takes the setting's value at the session's start and each time the music page's CD music option
-is turned on or off (3.1c also sets it from the setting when it reopens its music device as the window regains the focus, which no
-input tells the module of: "The window's focus and the music device are the host's", below). The
+is turned on or off. 3.1c also sets it from the setting each time it reopens its music device: as the window regains the focus,
+and when a disc arrives in the drive. Both are the host's, and no input tells the module of either ("The window's focus and the music
+device are the host's", below). The
 music page's Undo Changes and Restore Defaults and the options' Cancel change the setting (Undo Changes and Cancel put back its saved
 value, Restore Defaults turns it on) and leave the switch as it was, so after them the two can differ until the option is next
 turned: a session that turns the option off on the music page and then presses Undo Changes has the setting on and the switch off.
@@ -382,7 +383,8 @@ to category 2 that a stop in the same tick ends, and a pick in category 2 that f
 **The window's focus and the music device are the host's.** The host pauses its music while the window lacks the focus and resumes it
 after; the module makes no request for it and never picks a track on its account. A device change (a disc that arrives or leaves) is the
 host's in the same way: the module makes no request for it, and `TrackCount` keeps its answer for the run. What the host's player does at
-either (3.1c closes its music device while it lacks the focus, and stops its music at a device change) is not judged: no test-mode run
+either (3.1c closes its music device while it lacks the focus, stops its music at a device change, and as it reopens the device, when
+the window regains the focus or a disc arrives, sets its player's switch from the options' CD music setting) is not judged: no test-mode run
 changes the focus or the device, so nothing could judge a module's part in them, and no input tells the module of either.
 
 **`commands`** (`CommandCalls`): `Send` publishes one event of a `PresentationCommandKind`, the interface's

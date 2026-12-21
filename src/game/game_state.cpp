@@ -415,6 +415,11 @@ public:
     void EnableCdAudio(int on);
 };
 
+class SoundRequests : public Sound {
+public:
+    int StopCdAudioLogged();
+};
+
 void __stdcall WriteGameRegistryValue(void* key, void* buf, int value);
 
 // FUNCTION: 0x490f80
@@ -836,14 +841,11 @@ void FreeMovementClasses();
 void FreeUnitCategories();
 void CloseNetSession();
 
-void __stdcall HarnessSoundEvent(const char* kind, int index, const char* file, const int* volume, const int* position);
-
 // FUNCTION: 0x491b60
 void ShutdownIngameSystems()
 {
     g_game->netGameFlagsWord &= 0xfffb;
-    HarnessSoundEvent("music_stop", -1, NULL, NULL, NULL);
-    g_game->sound->StopCdAudio();
+    ((SoundRequests*)g_game->sound)->StopCdAudioLogged();
     g_game->sound->SetTrackCategory(4);
     CollectEndGameStats();
     g_seams.wind_meteors->EmptyShutdownPreCleanup();

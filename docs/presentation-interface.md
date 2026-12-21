@@ -327,7 +327,7 @@ still refuses any track outside 1 to `TrackCount`. No stored run uses this order
 **Stops, pauses and the volume** (since 1.19). The module calls `StopMusic` where 3.1c stops its music: when a match ends, whatever
 ends it (its end by the game's rules, a leave, a restart, a saved game's load, a quit), when the options' music page closes outside a
 match, at the music page's stop button, and when the page's CD music option is turned off. It calls `PauseMusic` as the in-match
-options menu opens and `ResumeMusic` as it closes, each only while the music option is on and its player is not stopped. The player
+options menu opens and `ResumeMusic` as it closes, each only while its player's switch is on ("The player's switch", below) and its player is not stopped. The player
 is stopped at the session's start and after each `StopMusic`, and each pick leaves it as 3.1c's pick leaves its player, in this
 order: in a session with no tracks a pick changes nothing; a pick in category 4 stops it, whatever it was; any other pick while it
 is paused leaves it paused; with the playback order off, a pick in category 0 or 1 asks for nothing and leaves it stopped (when it
@@ -354,16 +354,27 @@ nothing paused changes nothing it plays); none of the three sends `PRESENTATION_
 nothing, a fade or gap in progress included, until the module's next `PlayTrack`. The volume applies at once, and the fade of a later
 category change starts from it. The host refuses a volume outside 0 to 64 (`a music volume is outside 0 to 64`).
 
+**The player's switch.** 3.1c's player has its own on/off switch for CD music, apart from the options' CD music setting, and the
+module keeps one: the in-match options menu's pause and resume, the music page's play button and the console's `CDPlay` read the
+switch, not the setting. The switch takes the setting's value at the session's start and each time the music page's CD music option
+is turned on or off (3.1c also sets it from the setting when it reopens its music device as the window regains the focus, which no
+input tells the module of: "The window's focus and the music device are the host's", below). The
+music page's Undo Changes and Restore Defaults and the options' Cancel change the setting (Undo Changes and Cancel put back its saved
+value, Restore Defaults turns it on) and leave the switch as it was, so after them the two can differ until the option is next
+turned: a session that turns the option off on the music page and then presses Undo Changes has the setting on and the switch off.
+
 **The console's music commands** (since 1.20). A console line reaches the core, and the host passes the three music commands on
 as host events (section 2), each with the line's value in `a` as the line gives it, unchecked. At `PRESENTATION_INPUT_MUSIC_MODE` the
 module changes the category to `a` as at any other change: when `a` differs from its category it calls `SetCategory(a, fade)` with
 `fade` by the rules above, and in the two cases where 3.1c starts no fade it picks at once. A value outside 0 to 4 is dropped: the
 module makes no request and changes nothing (3.1c indexes past its table there, and the host refuses such a category). At
-`PRESENTATION_INPUT_MUSIC_PLAY`, while the options' CD music is on, the module sets its player playing (not paused) and then
+`PRESENTATION_INPUT_MUSIC_PLAY`, while its player's switch is on, the module sets its player playing (not paused) and then
 `a` 0 picks the next track as at a track's end; `a` from 1 to `TrackCount` calls `PlayTrack(a)` and makes it the current track,
 except when `Playing` answers 1 and `a` is already the current track, which asks for nothing. Any other value is dropped as above,
-so a session with no tracks asks for no track; with the CD music off the module asks for nothing. At `PRESENTATION_INPUT_MUSIC_STOP`
-the module calls `StopMusic`, whether the CD music is on or off, and its player is stopped as at any other stop. The sound log
+so a session with no tracks asks for no track. With the switch off the module does nothing, for every value, 0 included: no request,
+no change to its player's state and no pick (so no draw). The condition is the switch, not the options' CD music setting, which
+differs from it after the cases "The player's switch" names; no stored run gives the command with the switch off. At
+`PRESENTATION_INPUT_MUSIC_STOP` the module calls `StopMusic`, whatever the switch and the setting are, and its player is stopped as at any other stop. The sound log
 records the three as the other requests are (`music_category`, `music_track`, `music_stop`), and `frontend-console-music` judges
 them in a session with tracks: track 5, a stop, a fade to category 4 that runs to its end, a change from 4 that picks at once, a fade
 to category 2 that a stop in the same tick ends, and a pick in category 2 that finds no track. It gives values in range only.
@@ -394,7 +405,7 @@ controller) and the start positions are enums, and the map, the campaign and the
 and the host writes the setup log from it: it leaves out a value that is its default and the keys a mission decides (game
 type 1 reads `campaign` and `map` and the slots' `controller`, `side`, `team` and `color`), as section 3.6 says. The seeds are
 the scenario's and not in the record. The call returns 0 when the host accepts the setup and 1 when it refuses it; a refused call changes nothing and the session
-stays as it was, the one refusal of a call that does not end the run. The gate's host answers 0 to the one `StartMatch` of a recording whose match the menus start (`frontend 1`: `frontend-skirmish`, `frontend-endgame`, `frontend-endmission`, `frontend-menu-settings`, `frontend-still-mouse` and `frontend-console-music`) when the setup log it writes from the record equals the scenario's (`docs/presentation-gate.md`, "The match the menus start"), and 1 to every other call: the first call of any other recording, a call after one it accepted, a setup that differs, and a side the data does not hold. The host refuses it while a match is loaded: 3.1c starts a match only from its menus, so a start between a
+stays as it was, the one refusal of a call that does not end the run. The gate's host answers 0 to the one `StartMatch` of a recording whose match the menus start (`frontend 1`: `frontend-skirmish`, `frontend-endgame`, `frontend-cc-mission`, `frontend-endmission`, `frontend-menu-settings`, `frontend-still-mouse` and `frontend-console-music`) when the setup log it writes from the record equals the scenario's (`docs/presentation-gate.md`, "The match the menus start"), and 1 to every other call: the first call of any other recording, a call after one it accepted, a setup that differs, and a side the data does not hold. The host refuses it while a match is loaded: 3.1c starts a match only from its menus, so a start between a
 `PRESENTATION_MATCH_LOADED` and the `PRESENTATION_MATCH_ENDED` that follows it is always refused. It also refuses a map or side
 the data does not hold, and fewer start positions than slots. The module is told what became of a match by `matchEvent`, whoever started it. `PRESENTATION_MATCH_LOADED` is on the first
 frame of every match (tick 0, with its view): of a match the module started with `StartMatch`, and equally of the match a

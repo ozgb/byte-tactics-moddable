@@ -23,7 +23,7 @@ There are no blank lines, and the file ends with a newline.
 | --- | --- |
 | `tick` | The game tick (decimal, from 0) at which the event happened. |
 | `kind` | What happened, one of the kinds below. |
-| `name` | The sound's name: the logical name the game's sound table gives the sound or, when it has none, the table's file name for it (at most 32 characters, without its directory), or, for a file played straight from disk, the file name without its directory (extension included). `-` when the game holds no name for the sound. |
+| `name` | The sound's name: the logical name the game's sound table gives the sound or, when it has none, the table's file name for it (at most 32 characters, without its directory), or, for a file played straight from disk, the file name without its directory (extension included). Both `\` and `/` end a directory: whatever its source, the logged name is the text after the last `\` or `/` it holds, so a narration path whose file name holds a separator of its own is cut there too (no stored line has such a path). `-` when the game holds no name for the sound, or when that text is empty. |
 | `volume` | The volume the game asked for, a signed decimal integer in hundredths of a decibel of attenuation (0 is full volume, -585 is the usual in-game level, -1585 is the level for a sound off the visible screen). `-` when the event carries none. |
 | `x y z` | The position of the sound as the game computed it, three signed decimal integers in the game's own screen-relative units (x to the right, z up the screen, y always 0). `-` for all three when the sound has no position. |
 

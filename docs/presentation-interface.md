@@ -256,7 +256,7 @@ battle's activity rises and falls (the view's activity flags, `docs/presentation
 run (`docs/scenario-format.md`, "The music's mood"), so the mood changes on the same frame on every run; 2 and 3 come from a console line only. `SetCategory` tells the host a change of category, and the module makes
 the call only when the category differs from its last. `fade` is 1 when 3.1c fades the playing track out: when the playback order is by category or the
 new category is 2 or 3, except in two cases, where 3.1c starts no fade, `fade` is 0 and the module picks the next track at once: when the old
-category is 4, and while an earlier fade has not ended (from its `SetCategory` to the `PRESENTATION_INPUT_TRACK_END` that ends it, below). In every
+category is 4, and while an earlier fade is in progress (below, "When a fade ends"). In every
 other case `fade` is 0 and the host changes nothing it plays. The **next track** is asked for when none plays: when a match has loaded, and
 when the host sends `PRESENTATION_INPUT_TRACK_END`, since the host's fade after a category change, the gap that follows a
 track in the menus' category and a track's end are the host's on the wall clock, never on the game clock. The pick depends on the
@@ -277,14 +277,29 @@ a match's load asks twice, as the stored `View` counts and sound logs have it); 
 255 bytes, each from 0x20 to 0x7e, the refusals of `sound`), and the host streams it after its own short delay; `MusicCalls` has no call to stop it: `StopStream` of `sound`
 also stops the narration stream, since the narration is that stream, and the sound log records it once, as `stop_stream`. The host refuses a category outside 0 to 4 and a track outside 1 to `TrackCount`
 (`a music category is outside 0 to 4`, `a music track is outside 1 to the track count`). The host's side is the wall clock: it fades
-out the track that plays when `SetCategory` says `fade` (3.1c's fade is 18 steps of 2 timer units, and when the new category is 0 a gap of 120 timer units follows before the next track), sends the
+out the track that plays when `SetCategory` says `fade` (3.1c's fade lowers the volume by a step of an eighteenth of the volume it starts from, rounded down, every 2 timer units, a timer unit being a thirtieth of a second, until it reaches 0: 19 steps, about 1.3 seconds, but 18 at a volume above 0 that is a multiple of 9 and one at volume 0; when the new category is 0 a gap of 120 timer units follows before the next track), sends the
 track's end as `PRESENTATION_INPUT_TRACK_END` (`a` the track's number; `a` 0 after a fade that left none), and times the gap between tracks; none of this
-reads or moves the game clock. The module treats a fade and the gap after it as one span, which the one `PRESENTATION_INPUT_TRACK_END` after
-them ends: a category change anywhere in that span counts as one made during the fade (the second case above). 3.1c ends the fade and the
-gap at two moments, and a change in its gap starts a new fade; no test-mode run sends a track end, so the difference cannot be judged, and
-the interface has one input for both. The sound log records each request (`music_category`, `music_track`, `narration`, `music_stop`, `music_pause`,
+reads or moves the game clock. The sound log records each request (`music_category`, `music_track`, `narration`, `music_stop`, `music_pause`,
 `music_resume` and `music_volume`, `docs/sound-log.md`), and the gate's host writes
 them from the calls; a test-mode run makes them at the ticks the stored logs say, and the stored recordings hold no `PRESENTATION_INPUT_TRACK_END`.
+
+**When a fade ends.** For the module a fade is in progress from the `SetCategory` that asks for it (`fade` 1) until the first of
+three things. The first is the `PRESENTATION_INPUT_TRACK_END` that ends it: the host's end of the fade and of the gap after a fade to category 0, which the module
+treats as one span, so a category change anywhere in that span counts as one made during the fade. The second is a change of category that gives `fade`
+0 and picks at once (either of the two cases above). The third is a stop: a `StopMusic`, or, in a session with tracks, a pick that stops the
+player (a pick in category 4, and, while the player is not paused, a pick by category or in category 2 or 3 that finds no track of its category, and a
+pick with the playback order off while the player plays and `Playing` answers 1). The last two end
+it with no input, where 3.1c ends its own fade and its gap too. Every host sends the end of each fade it is asked for, the gate's
+host included: a live host when its fade and gap have run out on the wall clock, and the gate's host on its frame clock
+(`docs/presentation-gate.md`, "The music's fades"). 3.1c's fade ends by itself in a test-mode run too, on its own timer, so a change
+that comes after the earlier fade's end gives `fade` 1 again. When `SetCategory` asks for a fade while the host's earlier fade or its gap still runs
+(the module's fade having ended early, as above), the new fade replaces it: the host drops the earlier one and sends only the new fade's
+`PRESENTATION_INPUT_TRACK_END`. This is 3.1c's result, since at each point where the module's fade ends early 3.1c ends its fade
+and gap, so its next fade starts with none running and has one end. A host fade that runs on after a change of category ended the
+module's fade still sends its end. The module takes that end as a track's end, where 3.1c, having ended its fade, makes no pick for it.
+3.1c also ends the fade and its gap at two different moments, and a change in its gap starts a new fade, where the module's one span
+gives `fade` 0. No stored run changes the category during a fade's gap, or has an early end while the host's fade runs on, so neither
+difference is judged, and the interface has one input for the fade and its gap.
 
 **Play all's track after the last.** With the playback order in sequence, each pick asks for the track after the current one, and after
 the last track 3.1c asks for the one past `TrackCount`, which its own device does not hold, so its request plays nothing. The module

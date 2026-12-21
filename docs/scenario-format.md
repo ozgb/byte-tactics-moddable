@@ -55,7 +55,8 @@ starts at the main menu instead, and its `input` lines set up the match through 
   milliseconds a frame, so it moves once a drawn frame whatever the machine's speed.
 - **The music's mood.** The music samples the battle's activity about once a second and from it
   picks its mood (the sound log's `music_category` 1 or 0). In a test-mode run it samples by the frame clock, 33
-  milliseconds a frame, so the mood changes on the same frame on every run. 3.1c samples by the wall clock.
+  milliseconds a frame, so the mood changes on the same frame on every run. 3.1c samples by the wall clock. The clock,
+  the frames that sample and the rule are in `docs/presentation-interface.md`, section 4, "`music`", "The battle's mood".
 - **Arithmetic mode.** The floating-point control word the run starts with must be the one `fpu_control_word`
   names, ignoring the infinity-control bit (no processor since the 80387 uses it): both `0x9001F` and `0xD001F`
   pass. Otherwise the run exits with status 2.

@@ -61,7 +61,7 @@ The input of a frame:
 | `poses` | the turn each tick left a unit's model posed at, and whether it dropped the kept picture | `docs/presentation-recordings.md`, "The poses" |
 | `inputs` | the raw input queued since the last frame, in order | `docs/ui-log.md`, "Scripted input" |
 | `matchEvent` | what became of the match, whoever started it: `PRESENTATION_MATCH_NONE`, `_LOADED` or `_ENDED` | section 4, "The match" |
-| `frameTime` | since 1.15: the frame time, the clock units (1/30 s) since the frame before. It is 0 in every test-mode frame, the stored recordings' included (3.1c's frame time is 0 there), and a live host passes the clock units since its last `Frame` call: 1 at 30 Hz. At the session's first `Frame` call, which has no call before it, a live host passes 0. At each later call it passes the change in its clock's reading since its last `Frame` call, the reading counted in whole thirtieths of a second, so the part of a unit that a short frame leaves is carried into a later frame's count and never dropped: at 60 Hz the frames pass 0 and 1 by turns, 30 units a second. 3.1c's own frame time is the same change in its clock's reading, so it carries the parts too. The module scrolls the camera on arrow and edge input by `min(scrollSpeed * frameTime, 128)` pixels a pass, so a test-mode run shows no scroll and a live pass at 30 Hz scrolls `scrollSpeed` pixels. The host's rule has no exception, and the module applies two to its scroll (section 4, "`interface`"): it scrolls by 0 at the first frame of each match's battle, so the frame time that ran up before it, the load's included, moves no camera, and by 0 at the frame after each screenshot it takes, so the screenshot's time moves none either. Its music clock (section 4, "`music`") still counts the frame time of both frames. It is not `steps`, the game ticks run. | `docs/ui-log.md`, "The scroll snapshot" |
+| `frameTime` | since 1.15: the frame time, the clock units (1/30 s) since the frame before. It is 0 in every test-mode frame, the stored recordings' included (3.1c's frame time is 0 there), and a live host passes the clock units since its last `Frame` call: 1 at 30 Hz. At the session's first `Frame` call, which has no call before it, a live host passes 0. At each later call it passes the change in its clock's reading since its last `Frame` call, the reading counted in whole thirtieths of a second, so the part of a unit that a short frame leaves is carried into a later frame's count and never dropped: at 60 Hz the frames pass 0 and 1 by turns, 30 units a second. 3.1c's own frame time is the same change in its clock's reading, so it carries the parts too. The module scrolls the camera on arrow and edge input by `min(scrollSpeed * frameTime, 128)` pixels a pass, so a test-mode run shows no scroll and a live pass at 30 Hz scrolls `scrollSpeed` pixels. The host's rule has no exception, and the module applies two to its scroll (section 4, "`interface`"): it scrolls by 0 at the first frame of each match's battle, so the frame time that ran up before it, the load's included, moves no camera, and by 0 at the frame after each screenshot it takes, so the screenshot's time moves none either. Its music clock, which from the session's first frame with time adds each frame's `frameTime` to its reading (section 4, "`music`", "The battle's mood"), still counts the frame time of both frames. It is not `steps`, the game ticks run. | `docs/ui-log.md`, "The scroll snapshot" |
 
 **The events.** `events` holds every kind of sim event that reaches the picture or the sound: the particles, smoke and
 shake, the radar kinds, the interface kinds and the kinds of the view's messages (`docs/view.md`, "Messages"), with the
@@ -248,7 +248,7 @@ first tick (tick 1, or the saved tick plus 1 in a loaded game: 901 in `load-midg
 tick of the frame where the scroll differs from its last call, and `View` for each tick of the frame where the count of
 draws differs from its last call, the first compared with 0; the other records are stamped by the host with the
 tick of the frame. The `input` record is the host's, from the input it delivered. `StartMatch` is the match start and `LeaveMatch` its end, below.
-The camera's arrow and edge scroll steps by `frameTime` (section 2), with two exceptions where 3.1c measures its scroll's frame time afresh. 3.1c measures it from late in each match's load, after the game data of the units and weapons has loaded, and from the end of each screenshot it takes: the screenshot key (Ctrl+F9), the `MakePoster` console command (its `BIGSHOT` picture) and each frame a movie capture saves. After a saved game's load it measures from the clock reading the saved game holds, a reading taken by the session that saved it, so its first scroll there follows no rule. So the module scrolls by 0 at the first frame of each match's battle, a loaded saved game's included, and at the frame after each screenshot it takes, whatever `frameTime` holds. The host passes `frameTime` as section 2 says at those frames too, and the module's music clock counts it: 3.1c samples the music's activity on its clock's raw reading, which counts the load and the screenshots. No stored run judges either exception, since every test-mode frame has `frameTime` 0.
+The camera's arrow and edge scroll steps by `frameTime` (section 2), with two exceptions where 3.1c measures its scroll's frame time afresh. 3.1c measures it from late in each match's load, after the game data of the units and weapons has loaded, and from the end of each screenshot it takes: the screenshot key (Ctrl+F9), the `MakePoster` console command (its `BIGSHOT` picture) and each frame a movie capture saves. After a saved game's load it measures from the clock reading the saved game holds, a reading taken by the session that saved it, so its first scroll there follows no rule. So the module scrolls by 0 at the first frame of each match's battle, a loaded saved game's included, and at the frame after each screenshot it takes, whatever `frameTime` holds. The host passes `frameTime` as section 2 says at those frames too, and the module's music clock counts it (section 4, "`music`", "The battle's mood"): 3.1c samples the music's activity on its clock's raw reading, which counts the load and the screenshots. No stored run judges either exception, since every test-mode frame has `frameTime` 0.
 `Pause` asks the driver to pause or to resume: the driver decides whether ticks run, and the tick reads the request only in the
 network's timeout check (`docs/commands.md`, section 8), so it is a request and not an event. `Console` takes a chat line that
 starts with `+`; the core parses it as a console line (`docs/commands.md`, section 3) and publishes what that command
@@ -266,9 +266,8 @@ chat line. The module prints the "Game Speed" line itself: when the keys' reques
 **`music`** (`MusicCalls`, since 1.18): what the host plays of the music and of a campaign briefing's narration. 3.1c decides
 four things, and the module decides them the same way: the music's **category**, the **next track** and which one, and the
 **narration** to stream. The **category** is 4 in the menus and after a match, 0 when a match has loaded, and 1 or 0 as the
-battle's activity rises and falls (the view's activity flags, `docs/presentation-gate.md`, the rows `bits_2a44` and
-`flags_38d75`), which it samples about once a second: on the wall clock in 3.1c, on the frame clock in a test-mode
-run (`docs/scenario-format.md`, "The music's mood"), so the mood changes on the same frame on every run; 2 and 3 come from a console line only. `SetCategory` tells the host a change of category, and the module makes
+battle's activity rises and falls, which the module samples about once a second on its music clock (below, "The battle's mood": the clock, the frames that sample and the rule), so in a test-mode
+run the mood changes on the same frame on every run; 2 and 3 come from a console line only. `SetCategory` tells the host a change of category, and the module makes
 the call only when the category differs from its last. `fade` is 1 when 3.1c fades the playing track out: when the playback order is by category or the
 new category is 2 or 3, except in two cases, where 3.1c starts no fade, `fade` is 0 and the module picks the next track at once: when the old
 category is 4, and while an earlier fade is in progress (below, "When a fade ends"). In every
@@ -297,6 +296,63 @@ track's end as `PRESENTATION_INPUT_TRACK_END` (`a` the track's number; `a` 0 aft
 reads or moves the game clock. The sound log records each request (`music_category`, `music_track`, `narration`, `music_stop`, `music_pause`,
 `music_resume` and `music_volume`, `docs/sound-log.md`), and the gate's host writes
 them from the calls; a test-mode run makes them at the ticks the stored logs say, and the stored recordings hold the `PRESENTATION_INPUT_TRACK_END` the gate's host sends for each fade (`docs/presentation-gate.md`, "The music's fades"), and none for a track, which a test-mode run never plays.
+
+**The battle's mood.** The module turns the category to 1 (the busy mood) or 0 (the calm mood) from samples of the battle's
+activity, as 3.1c does, with five values that last the whole session: the music clock's reading at the last sample, the
+sample count, the last mood, the activity meter's 30 amounts and which of them is the current one. Only the meter (its
+amounts and its current one) is reset, at each match's load; the other three keep their values across matches.
+
+- **The music clock** counts thirtieths of a second, in unsigned 32 bits. At frame `f` (the frame's number, from 1), while
+  every frame of the session up to `f` has had `frameTime` 0, it reads 33 × (`f` − 1) × 30 ÷ 1000, rounded down: the frame
+  clock of the interface's three timers (`docs/display-log.md`, "Frames"), 0 at frame 1, 31 at frame 33
+  and 990 at frame 1001. That is its reading in every frame of a test-mode run, whose `frameTime` is always 0 (section 2). From
+  the session's first frame with `frameTime` above 0, each frame reads the clock's reading at the frame before (0 for the
+  session's first frame) plus its own `frameTime`, so a live session's clock moves with the host's clock as section 2's
+  `frameTime` row gives it, at any frame rate, the frame time of each match's first battle frame and of the frame after a
+  screenshot included (section 4, "`interface`"). A frame of 0 units is the same in both, so the frame clock gives way at the
+  first frame with time. 3.1c reads its raw clock in thirtieths of a second, which counts the loads and the screenshots; only
+  how far a clock has moved since the last sample matters (below), and in a live session both have passed 30 before its first
+  match can sample, so the two clocks sample at the same moments; a test-mode run's 3.1c reads the frame clock.
+- **The frames that sample.** A frame can sample from the frame after the one in which a match is started to the last frame
+  before the match's units are removed (section 2, "The match's end"), and no other frame can. A match the module starts is
+  started in the frame of its accepted `StartMatch` call, so the first frame that can sample is the next one, the first frame
+  drawn after the load, whose view is null; the frames between it and the match's first view can sample too. A session that
+  begins in a match can sample from its first frame. The last frame that can sample is the frame before the one that holds
+  the removal's events: in game types 1 and 2 the one with `PRESENTATION_MATCH_ENDED`, and in game type 3 it can be a later
+  one. After a leave no frame can sample, the frame of the `LeaveMatch` call included. 3.1c samples while a match has been
+  started (from its menus, or by its restart or its load of a saved game, which start the next match in the pass that ends
+  the last, so the sampling goes on through them) and is not loading: it reads two flags that the view does not carry
+  (`docs/presentation-gate.md`, "The known gaps of the view", the rows `bits_2a44` and `flags_38d75`), and a match's load
+  runs between two of the module's frames, so no frame falls inside it.
+- **When it samples.** A frame that can sample takes a sample when the music clock reads more than the last sample's reading
+  plus 30, both in unsigned 32 bits, and the sample makes the clock's reading the last sample's. The last sample's reading is 0
+  at the session's start, and only a sample changes it, not a match's load or end. So a test-mode run that begins in a match
+  takes its first sample at frame 33 and the next ones 31 or 32 frames apart, and the first match a session's menus start
+  samples at its first frame that can, since the clock has passed 30 in the menus.
+- **The meter.** Each `SIM_EVENT_CD_ACTIVITY` of a frame's events adds its amount (1 for a hit, 5 for a kill) to the meter's
+  current amount, in every frame, whether it samples or not; a frame's events reach the module only when either of the event's
+  players is the controller (`docs/view.md`, "Messages"). A frame's events count after the frame's sample, toward the next
+  one. Each match's load sets the 30 amounts to 0 and makes the first the current one, so the load's own events, which come
+  with the first frame drawn after it, count from 0.
+- **A sample.** The sample count goes up by 1; it is 0 at the session's start. When it is then above 10, the module takes
+  `total`, the sum of all 30 amounts, the current one included, and `recent`, the sum of the five amounts that were current
+  before it (the activity between the sixth-last sample and the last one, an amount for each interval between two samples).
+  The new mood is 1 when the category is 0, `total` is above 50 or `recent` above 30, and the controller's unit count (`ViewPlayer.unitCount` of the controller in the view of the frame
+  before, or 0 when that frame has no view) is above 30. Otherwise it is 0 when the category is 1, `total` is below 10,
+  `recent` is 0 and the sample count is above 60. Otherwise it is the last mood. The category these read is the module's
+  current one, whatever set it (a match's load, a console line or an earlier sample), so at 2, 3 or 4 no sample changes it.
+  When the new mood differs from the last mood, the module sets the category to it with `SetCategory` (its `fade` as above),
+  sets the sample count to 0 and makes the new mood the last one. Then, in every sample whatever the count, the next of the
+  30 amounts in order (the first again after the 30th) becomes the current one and is set to 0. The last mood is neither 0
+  nor 1 at the session's start, and a match's load sets the category to 0 but leaves the last mood as it was: after a match whose last
+  mood was 1, no later match of the session turns busy, since the new mood 1 is then the last mood, unless a console line
+  sets category 1 and a sample turns it calm.
+
+The 171 stored recordings hold 11 mood changes, all in matches that begin in their scenario, and this rule gives exactly
+those (`long-great-divide-2p` frames 29874, 35104, 37609, 41867, 44560 and 50384, `long-greenhaven-8p` frames 33538, 40489,
+50040 and 52921, and `skirmish4-long` frame 21514, the first to 1 and each later one to the other mood) and none in the other
+168. No stored run judges the live clock, the frames between a menu start and the match's first view, game type 3's last
+frames or a second match in one session.
 
 **When a fade ends.** For the module a fade is in progress from the `SetCategory` that asks for it (`fade` 1) until the first of
 three things. The first is the `PRESENTATION_INPUT_TRACK_END` that ends it: the host's end of the fade and of the gap after a fade to category 0, which the module

@@ -5325,6 +5325,19 @@ void __stdcall HarnessSoundEvent(const char* kind, int index, const char* file, 
     PrSound(line);
 }
 
+static const char* const s_musicKinds[] = {"music_stop", "music_pause", "music_resume", "music_volume"};
+
+void __stdcall HarnessMusicRequest(int kind, int value)
+{
+    char name[16];
+    if (kind == 3) {
+        sprintf(name, "%d", value);
+        HarnessSoundEvent(s_musicKinds[kind], -1, name, NULL, NULL);
+    } else {
+        HarnessSoundEvent(s_musicKinds[kind], -1, NULL, NULL, NULL);
+    }
+}
+
 void __stdcall HarnessFrameDrawn(const unsigned char* pixels, int pitch, int width, int height, const PALETTEENTRY* entries)
 {
     if (!s_testMode || s_frameNext >= s_frameCount)

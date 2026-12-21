@@ -93,6 +93,7 @@ int __stdcall HAPI_readfromfile(void* file, void* buf, int size);
 // The sound system: the CD audio player, the DirectSound sample channels and
 // the streamed sample, at g_game+0x10.
 #include "sound.h"
+#include "sound_requests.h"
 
 // The sound object g_cdPlayer points at: the same object as g_game+0x10.
 extern Sound* g_cdPlayer;
@@ -805,4 +806,25 @@ void Sound::EnableCdAudio(int on)
 // FUNCTION: 0x4cee40
 void __stdcall NopRet4_B(int)
 {
+}
+
+void __stdcall HarnessMusicRequest(int kind, int value);
+
+int SoundRequests::StopCdAudioLogged()
+{
+    HarnessMusicRequest(0, 0);
+    return StopCdAudio();
+}
+
+void SoundRequests::EnableCdAudioLogged(int on)
+{
+    if (on == 0)
+        HarnessMusicRequest(0, 0);
+    EnableCdAudio(on);
+}
+
+int SoundRequests::SetAuxVolumeLogged(int volume, int temporary)
+{
+    HarnessMusicRequest(3, volume >> 10);
+    return SetAuxVolume(volume, temporary);
 }

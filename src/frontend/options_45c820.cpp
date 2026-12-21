@@ -5,10 +5,6 @@
 // +0x37f17, then the gamma and both volume levels (same tail as
 // 0x45c630 and 0x45bcc0).
 
-#include <stdio.h>
-
-void __stdcall HarnessSoundEvent(const char* kind, int index, const char* file, const int* volume, const int* position);
-
 // A view of Sound, not sound/sound.h: with the header the global byte lands in dl instead of bl.
 class Sound {
 public:
@@ -19,6 +15,11 @@ public:
     void Disable3D();
     int SetWaveVolume(int level);
     int SetAuxVolume(int level, int flag);
+};
+
+class SoundRequests : public Sound {
+public:
+    int SetAuxVolumeLogged(int volume, int temporary);
 };
 
 #pragma pack(push, 1)
@@ -61,8 +62,5 @@ void RestoreSoundOptions()
     g_game->unitChat = g_optionsBackupUnitChat;
     SetBrightness(0.5 - g_game->gamma * -0.041666668f);
     g_game->sound->SetWaveVolume(g_game->fxVolume << 10);
-    char logged[16];
-    sprintf(logged, "%d", g_game->musicVolume);
-    HarnessSoundEvent("music_volume", -1, logged, NULL, NULL);
-    g_game->sound->SetAuxVolume(g_game->musicVolume << 10, 0);
+    ((SoundRequests*)g_game->sound)->SetAuxVolumeLogged(g_game->musicVolume << 10, 0);
 }

@@ -350,7 +350,7 @@ static const char* const s_consoleAllowed[] = {
     "meteor", "burnall", "burnone", "feature", "kill", "reload", "reloadaiprofiles", "los", "lostype", "radar",
     "mapping", "nowisee", "ai", "atm", "assign", "control", "doubleshot", "halfshot", "drop", "edge", "ilose",
     "iwin", "move", "search", "sealevel", "selectable", "shootall", "treedeath", "view", "assert", "dprint",
-    "mem", "zbuffer", "now", "iface", "plan", "weight", "limit", "printweights"
+    "mem", "zbuffer", "now", "iface", "plan", "weight", "limit", "printweights", "musicmode", "cdplay", "cdstop"
 };
 
 static char* NextToken(char** cursor)
@@ -559,6 +559,27 @@ static void ReadConsole(int lineNo, char* value)
         FailLine(lineNo, "has a command word that is too long", "console", "");
     memcpy(c->word, word, length);
     c->word[length] = '\0';
+}
+
+void __stdcall HarnessSoundEvent(const char* kind, int index, const char* file, const int* volume, const int* position);
+
+static void ConsoleMusicEvent(const ScriptedConsole* c)
+{
+    static const struct {
+        const char* word;
+        int kind;
+    } events[] = { { "musicmode", PR_MUSIC_MODE_KIND }, { "cdplay", PR_MUSIC_PLAY_KIND }, { "cdstop", PR_MUSIC_STOP_KIND } };
+    for (unsigned i = 0; i < sizeof events / sizeof events[0]; i++) {
+        if (_stricmp(c->word, events[i].word) != 0)
+            continue;
+        const char* rest = c->text;
+        while (*rest == ' ' || *rest == '\t')
+            rest++;
+        rest += strlen(c->word);
+        if (events[i].kind == PR_MUSIC_STOP_KIND)
+            HarnessSoundEvent("music_stop", -1, NULL, NULL, NULL);
+        PrMusicEvent(events[i].kind, events[i].kind == PR_MUSIC_STOP_KIND ? 0 : atoi(rest));
+    }
 }
 
 static int ConsoleWordAllowed(const char* word)
@@ -4699,6 +4720,7 @@ void HarnessBeforeStep()
             RunScriptedConsole(&s_consoles[i]);
             if (_stricmp(s_consoles[i].word, "iface") == 0)
                 PrInterfaceEvent((int)GameU32(GAME_INTERFACE_TYPE));
+            ConsoleMusicEvent(&s_consoles[i]);
         }
     }
     for (i = 0; i < s_inputCount; i++) {
@@ -5284,10 +5306,29 @@ void __stdcall HarnessEventRadar(int kind, const unsigned char* bytes, int size)
 }
 
 
+extern Sound* g_cdPlayer;
+extern int g_cdFadeTimer;
+static int s_musicCategory = 0;
+enum { SOUND_PLAYBACK_ORDER = 0x1fc };
+
+static int MusicCategoryFade(const char* category)
+{
+    int mode = atoi(category);
+    int old = s_musicCategory;
+    s_musicCategory = mode;
+    int order = *(int*)((char*)g_cdPlayer + SOUND_PLAYBACK_ORDER);
+    return (order == 4 || mode == 2 || mode == 3) && old != 4 && g_cdFadeTimer < 0;
+}
+
 void __stdcall HarnessSoundEvent(const char* kind, int index, const char* file, const int* volume, const int* position)
 {
     if (!s_testMode || s_sound == NULL)
         return;
+    int fade;
+    if (volume == NULL && file != NULL && strcmp(kind, "music_category") == 0) {
+        fade = MusicCategoryFade(file);
+        volume = &fade;
+    }
     char text[33];
     const char* name = NULL;
     if (file != NULL) {

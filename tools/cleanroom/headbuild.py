@@ -20,9 +20,10 @@ With `--core` it builds the engine core instead, in the session image's own user
 root is that layer, read-only, with the tree at /work, a fresh cargo home at /home/agent/.cargo and the data kit read-only
 at /data, the paths of a session. Each git submodule the head pins (btm's `lua/vendor`) goes into the tree at its pinned
 commit first, taken from TREE's own submodule objects when they hold it and else fetched over https from the url in the
-head's `.gitmodules` (that commit only, on the host). The container fetches the crates with network (`cargo fetch` in each crate, which runs
-none of the tree's code), then builds with none: `sh build_modules.sh` (when the crate has one) and `cargo build --release`
-in the crate directory (`core` by default). The core is `target/release/core`. With `--session S` it compares it with every
+head's `.gitmodules` (that commit only, on the host). The container fetches the crates with network (`cargo fetch` in each crate outside the
+submodules, which runs none of the tree's code), then builds with none: `sh build_modules.sh` (when the crate has one) and `cargo build --release
+--target x86_64-unknown-linux-musl` in the crate directory (`core` by default), as btm's gate builds it. The core is
+`target/x86_64-unknown-linux-musl/release/core`. With `--session S` it compares it with every
 core request's `S/gate/ID/core` and ends `headbuild: same core, judged VERDICT in ID`; with `--core-file FILE` with FILE.
 IMAGE and DATAKIT default to the ones `launch.py` recorded in `S/launch.json`.
 
@@ -53,6 +54,7 @@ ROOT_CACHE = Path.home() / ".cache" / "bt-headbuild"
 GUEST_TREE = "/work"
 GUEST_CARGO = "/home/agent/.cargo"
 GUEST_DATA = "/data"
+CORE_TARGET = "x86_64-unknown-linux-musl"
 LAYER = re.compile(r"layers/[0-9a-f]{64}\.tar")
 CRATE_SKIP = ("target", ".git")
 PINS = {
@@ -257,7 +259,8 @@ def export_submodules(repo, sha, tree, work, out):
     """Write each submodule the head pins into the exported tree at its pinned commit, from repo's own objects or fetched.
 
     A submodule is fetched over https from its .gitmodules url, at the pinned commit only, into WORK/modules: git archive
-    leaves submodules out, and the offline build has no network.
+    leaves submodules out, and the offline build has no network. Submodules of a submodule are left out, as btm's own
+    checkouts leave them. Returns the paths written.
     """
     links = gitlinks(repo, sha)
     entries = submodule_entries(tree) if links else {}
@@ -289,6 +292,7 @@ def export_submodules(repo, sha, tree, work, out):
         if archive.wait() != 0:
             raise Refused(f"git archive of submodule {path} at {commit[:12]} failed")
         print(f"submodule {path} at {commit[:12]} ({origin})", file=out)
+    return [path for path, _ in links]
 
 
 def session_requests(session, name="module.wasm"):
@@ -391,27 +395,31 @@ def contained(root, tree, cargo, datakit, command, network):
     return argv + ["--chdir", GUEST_TREE, "sh", "-c", command]
 
 
-def crate_dirs(tree):
-    """Return the guest path of every directory of the tree that holds a Cargo.toml, outside target and .git."""
+def crate_dirs(tree, submodules=()):
+    """Return the guest path of every directory of the tree that holds a Cargo.toml, outside target, .git and the submodules."""
     found = []
+    vendored = [Path(path).parts for path in submodules]
     for manifest in sorted(Path(tree).rglob("Cargo.toml")):
         rel = manifest.parent.relative_to(tree)
-        if not any(part in CRATE_SKIP for part in rel.parts):
+        inside = any(rel.parts[:len(parts)] == parts for parts in vendored)
+        if not inside and not any(part in CRATE_SKIP for part in rel.parts):
             found.append(GUEST_TREE if rel == Path(".") else f"{GUEST_TREE}/{rel.as_posix()}")
     return found
 
 
-def core_commands(tree, crate):
+def core_commands(tree, crate, submodules=()):
     """Return (the fetch command, the build command) of a core head, as the container runs them.
 
-    A crate whose fetch fails does not stop the others: the offline build then names what it lacks.
+    A crate whose fetch fails does not stop the others: the offline build then names what it lacks. The core is built for
+    CORE_TARGET even on the image's musl host, as btm's gate builds it: without --target the target's rustflags of its
+    .cargo/config.toml reach the procedural macros too.
     """
     fetch = "; ".join(f"(cd {shlex.quote(d)} && cargo fetch) || echo {shlex.quote(f'headbuild: cargo fetch failed in {d}')}"
-                      for d in crate_dirs(tree))
+                      for d in crate_dirs(tree, submodules))
     fetch = fetch or "true"
     guest = shlex.quote(f"{GUEST_TREE}/{crate}")
     modules = "sh build_modules.sh && " if (Path(tree) / crate / "build_modules.sh").is_file() else ""
-    return fetch, f"cd {guest} && rustc --version && {modules}cargo build --release"
+    return fetch, f"cd {guest} && rustc --version && {modules}cargo build --release --target {CORE_TARGET}"
 
 
 def launch_record(session):
@@ -449,11 +457,11 @@ def run_core(args, out):
     crate = args.crate or "core"
     if not (tree / crate / "Cargo.toml").is_file():
         raise Refused(f"{crate}/Cargo.toml is not in {head}")
-    export_submodules(args.repo, head, tree, work, out)
+    submodules = export_submodules(args.repo, head, tree, work, out)
     root = image_root(image, args.root_cache, sha)
     cargo = work / "cargo"
     cargo.mkdir()
-    fetch, build = core_commands(tree, crate)
+    fetch, build = core_commands(tree, crate, submodules)
     print(f"head {head}: core in the userland of image {sha[:16]}", file=out)
     log = work / "build.log"
     with open(log, "w") as f:
@@ -462,7 +470,7 @@ def run_core(args, out):
         built = subprocess.run(contained(root, tree, cargo, Path(datakit).resolve(), build, False), stdout=f,
                                stderr=subprocess.STDOUT)
     print(f"build: exit {built.returncode} (log in {log})", file=out)
-    executable = tree / crate / "target" / "release" / crate
+    executable = tree / crate / "target" / CORE_TARGET / "release" / crate
     if built.returncode != 0 or not executable.is_file():
         print("headbuild: build failed", file=out)
         return 3

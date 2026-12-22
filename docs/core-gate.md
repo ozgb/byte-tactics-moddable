@@ -268,6 +268,10 @@ constants keep their bits (f32 2141192193, 0x7fa00001; f64 1 then -786432, 0xfff
 | `nan_refused_dead` | an `f32.add` with no wrap after a `return`, in code that never runs |
 | `nan_refused_vector` | an `f32x4.add`, beside an `i32x4.add`, which the rule leaves alone |
 
+`nan_vector_integer` loads `nan_vector_integer.wasm`, whose only vector code is integer (an `i32x4.add` of the constant
+lanes 1, 2, 3 and 4 and four copies of the argument, then lane 3 of the sum) and which has no vector float operation:
+the rule leaves its vector instructions alone, so the load gives `null`, and `lanes` of 10 gives 14 and of -5 gives -1.
+
 The check's place in the order of step 8 below: `nan_order_compile` (a module that does not validate and has an
 `f32.add` with no wrap) is `compile`; `nan_order_instantiate` (an import the host does not define), `nan_order_start`
 (a start function that divides and then traps) and `nan_order_export` (no export of its entry's `exports`) are

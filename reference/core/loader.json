@@ -1712,6 +1712,21 @@
    ["memory", null],
    ["load", {"error": "nan_unwrapped", "modules": ["a"]}]
   ]},
+ {"name": "nan_vector_integer",
+  "calls": [
+   ["manifest", "loader/nan_any.json"],
+   ["memory"],
+   ["load", "a", "loader/nan_vector_integer.wasm"],
+   ["call", "a", "lanes", "10"],
+   ["call", "a", "lanes", "-5"]
+  ],
+  "results": [
+   ["manifest", null],
+   ["memory", null],
+   ["load", null],
+   ["call", {"result": 14}],
+   ["call", {"result": -1}]
+  ]},
  {"name": "nan_order_compile",
   "calls": [
    ["manifest", "loader/nan_any.json"],

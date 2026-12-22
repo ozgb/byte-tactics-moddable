@@ -97,6 +97,13 @@ def decode(commands_text: str, schema: dict) -> str:
     return "\n".join(out) + "\n"
 
 
+def leave_out(log: str, kind: str) -> tuple[str, int]:
+    """A decoded interface log less its lines of the record kind `kind`, and how many lines that left out."""
+    lines = log.splitlines(keepends=True)
+    kept = [line for line in lines if line.split(" ")[1:2] != [kind]]
+    return "".join(kept), len(lines) - len(kept)
+
+
 def has_input(scenario_text: str) -> bool:
     """Whether a scenario has an `input` line."""
     return any(line.split()[:1] == ["input"] for line in scenario_text.splitlines())

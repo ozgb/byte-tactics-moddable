@@ -753,7 +753,7 @@ scenario:
 | `display` | `display.txt` (`docs/display-log.md`, "The digest") | `reference/display/NAME.txt` | the two header lines and, for each frame, its number, tick, count and `set`; `ordered` is not compared |
 | `sound` | `sound.txt` (`docs/sound-log.md`) | `reference/sounds/NAME.txt` | line by line, as the presentation gate judges a module's sound requests: a stamp the frame allows, and the tail and the scripted build-queue requests left out ("The sound log", below) |
 | `ui` | `ui.txt` (`docs/ui-log.md`) | `reference/ui/NAME.txt` | line by line, byte by byte |
-| `commands` | `commands.txt` (`docs/commands.md`, section 2) | `reference/commands/NAME.txt` | the interface records decoded (section 2.1, `tools/interfacelog.py`) against the stored ones, line by line. A scenario with no stored file has no `input` line, and its decoded records must be none (`bt-interface 1` alone). The scripted lines are not compared |
+| `commands` | `commands.txt` (`docs/commands.md`, section 2) | `reference/commands/NAME.txt` | the interface records decoded (section 2.1, `tools/interfacelog.py`) against the stored ones, line by line. A scenario with no stored file has no `input` line, and its decoded records must be none (`bt-interface 1` alone). The records of the kind that `reference.py`'s `COMMANDS_LEFT_OUT` names for a scenario are left out of the decoded ones, as the trace gate leaves them out (`ui-console-unit-at-cursor` and `ui-console-wildcard-edge`, the UNITS_CREATE of a chat line, which the reference does not record, #1840). The scripted lines are not compared |
 | `setup` | `setup.txt` (`docs/scenario-format.md`, section 3.6) | `reference/setup/NAME.txt` | byte by byte, for the scenarios the menus start (`frontend 1`), the only ones that store one; for the others the file is not judged |
 
 `trace.txt` and `events.txt` are the core's own, the files of a core without the presentation module. A core that plays
@@ -782,7 +782,7 @@ load a game are not played. `--scenario NAME` (repeatable) plays only the scenar
 judged (a kind judged by no scenario is `{"status": "not_judged"}`). The vector `play/NAME/KIND` has `status` and, for
 `differs`, the `tick` where it is known, the `field` that differs (`state` for a trace; for a digest, `tick`, `phase`, `count`,
 `ordered`, `set`, `frame` or `header`; otherwise `line`), the `line` of the file (every kind but the trace), and `value`, what the core wrote
-there (`missing` for a line it lacks). A `sound` vector also has `left_out` when the comparison left requests out ("The sound log"). For `failed`, `reason`; a run that failed has the vector `play/NAME` with it.
+there (`missing` for a line it lacks). A `sound` vector also has `left_out` when the comparison left requests out ("The sound log"), and a `commands` vector when it left records out, as in `3 UNITS_CREATE command(s) left out`. For `failed`, `reason`; a run that failed has the vector `play/NAME` with it.
 The stored value is never in the file.
 
 A core that has no scenario mode answers each run with nothing (or an error). When `play` was not asked for by name

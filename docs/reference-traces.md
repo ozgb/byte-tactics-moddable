@@ -1,8 +1,8 @@
 # Checking a new engine against the reference traces
 
-The git tag `reference-traces-v122` is the fixed target for anyone writing a new
+The git tag `reference-traces-v123` is the fixed target for anyone writing a new
 engine. Check your engine's game state against it, or take the deterministic
-code as a base. This page names the current tag: **`reference-traces-v122`**.
+code as a base. This page names the current tag: **`reference-traces-v123`**.
 
 ## What the tag holds
 
@@ -22,7 +22,7 @@ code as a base. This page names the current tag: **`reference-traces-v122`**.
 Check the tag out to get all four:
 
 ```sh
-git checkout reference-traces-v122
+git checkout reference-traces-v123
 ```
 
 A tag is never moved. Read this page at the tag you target.
@@ -209,7 +209,7 @@ What the code shows about the players fields (the player loader and saver):
 A tag is never moved. A later change to the trace format, the scenario list or
 the digests that should become a target gets a new tag (`reference-traces-v54`
 and so on), and this page is updated to name it. The current tag is
-`reference-traces-v122`. The oracle kit (`tools/oraclekit.py export`) takes the `interfaces-v*` tag on the commit it is
+`reference-traces-v123`. The oracle kit (`tools/oraclekit.py export`) takes the `interfaces-v*` tag on the commit it is
 exported from and pairs it with the highest `reference-traces-v*` tag merged into that commit, so the two need not be on
 the same commit: the kits at `interfaces-v55` and `interfaces-v56` pair with `reference-traces-v51`, and the kit at
 `interfaces-v57`, on the commit of `reference-traces-v52`, pairs with it, the kits at `interfaces-v58` to
@@ -261,7 +261,8 @@ the kits from the next `interfaces` tag after v242 to `interfaces-v245` pair wit
 the kits from the next `interfaces` tag after v245 to `interfaces-v251` pair with `reference-traces-v119`,
 the kits from `interfaces-v252` (on the commit of `reference-traces-v120`) to `interfaces-v254` pair with `reference-traces-v120`,
 the kits from `interfaces-v255` (on the commit of `reference-traces-v121`) to `interfaces-v258` pair with `reference-traces-v121`,
-and those from the next `interfaces` tag after v258 (on the commit of `reference-traces-v122`) pair with `reference-traces-v122`, until the next `reference-traces` tag.
+the kit at `interfaces-v259` (on the commit of `reference-traces-v122`) pairs with `reference-traces-v122`,
+and those from the next `interfaces` tag after v259 (on the commit of `reference-traces-v123`) pair with `reference-traces-v123`, until the next `reference-traces` tag.
 
 - `reference-traces-v1`: the map, line of sight and pathfinder, and the
   per-unit heap objects.

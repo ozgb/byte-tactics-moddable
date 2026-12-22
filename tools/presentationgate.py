@@ -790,11 +790,10 @@ def leave_out_commands(stored: Stored, decoded: str | None) -> tuple[str | None,
     if decoded is None or stored.commands_left_out is None:
         return decoded, ""
     kind, reason = stored.commands_left_out
-    lines = decoded.splitlines(keepends=True)
-    kept = [line for line in lines if line.split(" ")[1:2] != [kind]]
-    if len(kept) == len(lines):
+    kept, count = interfacelog.leave_out(decoded, kind)
+    if not count:
         return decoded, ""
-    return "".join(kept), f"{len(lines) - len(kept)} {kind} command(s) left out: {reason}"
+    return kept, f"{count} {kind} command(s) left out: {reason}"
 
 
 def render(result: Difference | ScopeLeftOut | None | str) -> str:

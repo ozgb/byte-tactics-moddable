@@ -1710,13 +1710,13 @@ def interface_report(scenarios: dict[str, Path], logs: dict[str, str | None], di
                 continue
             if got is not None and name in COMMANDS_LEFT_OUT:
                 kind, reason = COMMANDS_LEFT_OUT[name]
-                kept = [line for line in got.splitlines(keepends=True) if line.split(" ")[1:2] != [kind]]
-                if len(kept) == len(got.splitlines()):
+                kept, count = interfacelog.leave_out(got, kind)
+                if not count:
                     differing.append(name)
                     lines.append(f"DIFF {name} has no {kind} line to leave out: remove its COMMANDS_LEFT_OUT entry")
                     continue
-                lines.append(f"left {name} interface: {len(got.splitlines()) - len(kept)} {kind} line(s): {reason}")
-                got = "".join(kept)
+                lines.append(f"left {name} interface: {count} {kind} line(s): {reason}")
+                got = kept
             diff = interface_difference(stored.read_text(), got) if got is not None else f"the run wrote no {COMMANDS_FILE}"
             if diff:
                 differing.append(name)

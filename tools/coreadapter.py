@@ -8,8 +8,7 @@
 
 It is the in-repo engine as one program: `hash` is tools/tracerehash.py, `commands` delivers the commands of a script in
 the order the harness delivers them, `rand` and `events` are build/modern/core_state_adapter.exe, `loader` and `fuel`
-build/modern/core_wasm_adapter.exe (with the canonical-NaN check of tools/wasm_nan.py at each `load`, which the game's own
-loader leaves to its engine), `host` the WASM replay of build/modern/replay_native_test.exe (and its
+build/modern/core_wasm_adapter.exe, `host` the WASM replay of build/modern/replay_native_test.exe (and its
 `presentation` calls the presentation host in build/modern/core_presentation_adapter.exe), `files`
 build/modern/files_adapter.exe, `console` the game's console code in build/modern/core_console_adapter.exe and `runtime`
 lib/bitexact and LIBCMT in build/modern/core_runtime_adapter.exe, each under Wine. The console adapter writes each
@@ -46,7 +45,6 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import coregate
 import tracerehash
-import wasm_nan
 
 ROOT = Path(__file__).resolve().parent.parent
 KEYS = ("spawn", "order", "console")
@@ -126,47 +124,6 @@ def beside_modules(calls_path: str, build: Path) -> None:
         for name in ("wasmtime_host.dll", "modules.json"):
             if not (where / name).exists():
                 shutil.copyfile(build / name, where / name)
-
-
-BEFORE_NAN = ("not_in_manifest", "no_memory", "loaded_twice", "manifest", "compile")
-
-
-def unwrapped(module: str) -> bool:
-    """Whether a module file breaks the canonical-NaN rule (docs/module-abi.md, section 3.3); a file wasm-tools cannot read is
-    left to the loader, which refuses it as a module that does not compile."""
-    try:
-        data = Path(module).read_bytes()
-        return bool(wasm_nan.check(data, coregate_wasm_tools()))
-    except (OSError, wasm_nan.NanError):
-        return False
-
-
-def coregate_wasm_tools() -> str:
-    pinned = ROOT / "build" / "tools" / "bin" / "wasm-tools"
-    return str(pinned) if pinned.exists() else wasm_nan.find_wasm_tools()
-
-
-def answer_wasm(build: Path, argv: list[str]) -> int:
-    """The loader and fuel groups: the adapter answers every call up to the first `load` of a module that breaks the NaN rule,
-    and that load is refused as `nan_unwrapped` unless an earlier step of the loader's order refused it first."""
-    group, calls_path, out_path = argv[:3]
-    calls = read_calls(calls_path)
-    first = next((k for k, call in enumerate(calls) if call[0] == "load" and len(call) == 3 and unwrapped(call[2])), None)
-    if first is None:
-        return wine(build / "core_wasm_adapter.exe", argv)
-    with tempfile.TemporaryDirectory(prefix="coreadapter-") as tmp:
-        cpath, opath = Path(tmp) / "calls", Path(tmp) / "out"
-        cpath.write_text("".join("\t".join(c) + "\n" for c in calls[:first + 1]), encoding="latin-1", newline="")
-        status = wine(build / "core_wasm_adapter.exe", [group, str(cpath), str(opath)])
-        if status != 0:
-            return status
-        lines = opath.read_text(encoding="latin-1").splitlines()
-    if len(lines) == first + 1:
-        value = json.loads(lines[first].partition("\t")[2])
-        if not (isinstance(value, dict) and value.get("error") in BEFORE_NAN):
-            lines[first] = "load\t" + json.dumps({"error": "nan_unwrapped", "modules": [calls[first][1]]})
-    Path(out_path).write_text("".join(line + "\n" for line in lines), encoding="latin-1", newline="")
-    return 0
 
 
 def wine(exe: Path, args: list[str]) -> int:
@@ -326,7 +283,7 @@ def main(argv: list[str]) -> int:
     if group in ("rand", "events"):
         return wine(build / "core_state_adapter.exe", argv)
     if group in ("loader", "fuel"):
-        return answer_wasm(build, argv)
+        return wine(build / "core_wasm_adapter.exe", argv)
     if group == "host":
         beside_modules(argv[1], build)
         if any(call[0] == "presentation" for call in read_calls(argv[1])):

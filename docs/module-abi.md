@@ -370,10 +370,12 @@ of the list is not wrapped or a vector float operation is there: class `nan_unwr
 float operation`, for the first such instruction, where *n* counts the module's functions with its imported ones first
 and *instruction* is the name above (`f32.add`). The first is the one in the function of the lowest index *n* that has
 one, and the first in that function's body. The core gate's `loader` group judges the class and the module
-(`docs/core-gate.md`, "loader and fuel"). The in-repo game's loader does not make the check yet: that is a gap of that
-loader, not a case the rule allows, and no host rewrites a module when it loads it. #1881 adds the check to the
-reference's `check-module` (section 5.2) and to the game's loader. The in-repo engine canonicalises every NaN itself as
-well, so a module's results are the same there wrapped or not.
+(`docs/core-gate.md`, "loader and fuel"). The in-repo game's loader makes the check on the module's bytes, decoding
+each LEB128 and comparing each constant by its bits, and ends the game at start-up on a refusal (section 5.2), so no
+module it loads breaks the rule. The reference's `check-module`, which the judge runs on a submitted file before
+anything plays (section 5.2), refuses the same modules with the class `nan_unwrapped` and the same words, first
+instruction only: `<name>: nan_unwrapped: function <n>: f32.add is not wrapped`. The in-repo engine also
+canonicalises every NaN itself, which changes no result of a wrapped module.
 
 **The manifest's `nan` entry** records the rule for the checks and for a record that names the manifest (section
 4.1). A loader does not read it: it applies the rule above to every module whether the entry is there or not, and
@@ -410,7 +412,7 @@ manifest per run.
 | `tools` | the pinned tool versions: `clang`, `wasm-tools` (game manifest); `clang`, `rustc`, `wasmtime` (fixture manifest) | checks |
 | `build_flags` | compile flags for every game module | build |
 | `fuel` | `{"rule": text, "version": 1}`, the metering rule of section 11 | checks |
-| `nan` | `{"rule": text, "version": 1}`, the canonical-NaN rule of section 3.3 | checks |
+| `nan` | `{"rule": text, "version": 1}`, the canonical-NaN rule of section 3.3 | checks; no loader reads it: the game's loader applies the rule to every module whatever the entry holds (section 3.3) |
 
 A number must be a non-negative integer. A number with a fraction or an exponent (`4096.5`, `4096.0`, `1e3`) is not
 valid JSON to the loader, so the whole manifest is refused as not valid JSON. A number above 2147483647 is refused too.
@@ -454,7 +456,7 @@ check uses (section 14).
 
 ### 4.3 The layout version
 
-`layout.json` carries `layout_version`. The manifest states the version a module was built against in the `layout` of the module's entry, and the version of the core in the top-level `layout`. All of them equal `layout_version`, and a change of the layout of any record the block holds (a field added, moved or resized) raises the version, the manifest's fields with it. The manifest checks of the repository and the kit's export refuse a manifest whose fields differ from the version. A module's own manifest, embedded in its `.wasm`, repeats its entry, so a host that reads it can tell a set of modules built against another layout. The reference's loader reads neither the manifest's `layout` nor a module's own manifest, and no vector or run gives a manifest or a module of another version: the core gate's table has no class for such a refusal and section 5.2's order no place, so a host that refuses such a set chooses the class and the place itself (section 17 says the same of the presentation module).
+`layout.json` carries `layout_version`. The manifest states the version a module was built against in the `layout` of the module's entry, and the version of the core in the top-level `layout`. All of them equal `layout_version`, and a change of the layout of any record the block holds (a field added, moved or resized) raises the version, the manifest's fields with it. The manifest checks of the repository and the kit's export refuse a manifest whose fields differ from the version. A module's own manifest, embedded in its `.wasm`, repeats its entry, so a host that reads it can tell a set of modules built against another layout. The reference's loader reads neither the manifest's `layout` nor a module's own manifest, and no vector or run gives a manifest or a module of another version. So the core gate's table has no class for the layout-version refusal (its `layout` class is the memory layout of section 2.1, a different check) and section 5.2's order no place for it: a host that makes the layout-version refusal chooses its class and its place itself (section 17 says the same of the presentation module).
 
 A module's embedded manifest counts towards its size, so a `size_budget` is at least twice the larger of the module's built size without it and the budget before it.
 
@@ -468,7 +470,7 @@ A module's embedded manifest counts towards its size, so a `size_budget` is at l
    by the time a module that needs it is loaded is an instantiation error (the loader can stub missing
    imports as traps; the game does not ask for that).
 4. For each module the game loads: check the interface majors (section 10); zero its window; compile it; check its
-   float operations (section 3.3; the in-repo game's loader does not check them yet); link its imports; instantiate it (this runs the start function); look up each name of `exports` as a
+   float operations (section 3.3); link its imports; instantiate it (this runs the start function); look up each name of `exports` as a
    function export and fill free table entries (2.3); read each name of `data` as an i32 global
    export, whose value is the address of the data word (section 8).
    The game loads every manifest entry that is not `blocked`, in manifest order, and every `blocked` entry
@@ -541,7 +543,8 @@ What the loader does **not** check, and the build must:
 
 A conforming build runs those checks. The judge (section 15) runs the reference's own checks on a submitted module before it
 plays: `uv run tools/wasm_modules.py check-module FILE.wasm --name SUBSYSTEM` runs the window and table check, the
-imports, exports and kinds check, the metering surface and the size budget on that one file, against the manifest's entry. It
+imports, exports and kinds check, the canonical-NaN check (section 3.3: class `nan_unwrapped` and the loader's words, for the
+first instruction that breaks the rule), the metering surface and the size budget on that one file, against the manifest's entry. It
 exits 0 when the file passes, 1 when it prints problems, and 2 when the check could not run (an unknown subsystem, no
 `wasm-tools`, an internal error): that is not a verdict on the module.
 
@@ -1642,7 +1645,7 @@ event recorder), no import of another subsystem's slots, no `publishes` table, a
 is empty, since it has no access to the state block. The host has no native default to fall back on in a re-implementation, and the
 repository builds no module of this entry (the native presentation is behind no seam), so the entry carries `blocked` with that reason
 (the kit's manifest has `true`) and, unlike the blocked entries of the simulation (whose budgets are provisional, measured from the clean-room module the game runs, and not judged by the oracle gate, 11.3), no `fuel_budget` and no `size_budget` yet: the tools that build and run the manifest's modules skip it,
-and `check-module FILE.wasm --name presentation` judges a module's window, table range, imports, exports, kinds and metering surface
+and `check-module FILE.wasm --name presentation` judges a module's window, table range, imports, exports, kinds, canonical NaNs and metering surface
 against the entry as it does for any entry, and not its size. A budget for a frame is set when a gate records what a frame burns.
 It has no sim seam and no outbox in the glue tables of `tools/wasm_glue.py`: no `SCHED_` outbox, no timing run and no thunk of a slot.
 
@@ -1658,7 +1661,7 @@ It has no sim seam and no outbox in the glue tables of `tools/wasm_glue.py`: no 
   4.3) are read by the reference's checks and not by its loader, and no vector or run gives a manifest of another layout version, so
   whether a core checks the `layout` of the manifest it carries is its own choice.
 - **The order.** The first of these that applies refuses the module: the interface majors (section 10.2), the compile, the float
-  operations (section 3.3; the in-repo game's loader does not check them yet), the import check, the instantiation (an import of a type
+  operations (section 3.3), the import check, the instantiation (an import of a type
   other than the host's, a memory or table import whose limits do not fit, or a trap in the start function), the exports (`Load`,
   `Frame` and `Shutdown` as function exports of the entry's kinds, class `export`), and last `__fuel_set` and `__fuel_get`, which
   the host needs to meter a frame. These are the steps of section 5.2 in the order `docs/core-gate.md`, "loader and fuel", gives

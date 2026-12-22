@@ -5,6 +5,7 @@
 
 #include "json.h"
 #include "wasmloader.h"
+#include "nancheck.h"
 
 static int failures;
 static int noted;
@@ -248,11 +249,12 @@ static void run_modules(const char* dll, const char* manifest, const char* wasm_
 #define OLD_CALC "{\"calc\":1,\"calc_host\":3}"
 #define OLD_HOST "{\"calc\":2,\"calc_host\":2}"
 
-static void refuse(const char* dll, const char* wasm_dir, const char* label, const char* manifest, int define_imports, const char* needle)
+static void refuse_file(const char* dll, const char* wasm_dir, const char* file, const char* label, const char* manifest, int define_imports,
+                        const char* needle)
 {
     wl_loader* loader = start(dll, define_imports);
     char path[512];
-    sprintf(path, "%s/old.wasm", wasm_dir);
+    sprintf(path, "%s/%s.wasm", wasm_dir, file);
     if (!wl_load_manifest_text(loader, manifest, strlen(manifest), label) || !wl_create_memory(loader)) {
         fprintf(stderr, "FAIL %s: the manifest was refused: %s\n", label, wl_error(loader));
         failures++;
@@ -266,6 +268,82 @@ static void refuse(const char* dll, const char* wasm_dir, const char* label, con
         printf("ok refused %s: %s\n", label, wl_error(loader));
     }
     wl_destroy(loader);
+}
+
+static void refuse(const char* dll, const char* wasm_dir, const char* label, const char* manifest, int define_imports, const char* needle)
+{
+    refuse_file(dll, wasm_dir, "old", label, manifest, define_imports, needle);
+}
+
+#define NAN_MANIFEST HEAD "\"signatures\":{},\"adapters\":[]," MODULE("{\"calc\":2,\"calc_host\":3}", "{}", "{}")
+
+static void run_nan(const char* dll, const char* wasm_dir)
+{
+    wl_loader* loader = start(dll, 1);
+    char path[512];
+    wl_module* module;
+    wasmtime_func_t func;
+    wasmtime_val_raw_t raw[1];
+    float half = 1.5f;
+    float three = 3.0f;
+    int half_bits;
+    sprintf(path, "%s/wrapped.wasm", wasm_dir);
+    if (!wl_load_manifest_text(loader, NAN_MANIFEST, strlen(NAN_MANIFEST), "nan") || !wl_create_memory(loader)) {
+        fprintf(stderr, "FAIL nan: the manifest was refused: %s\n", wl_error(loader));
+        failures++;
+    } else if (!(module = wl_load_module(loader, "m", path))) {
+        fprintf(stderr, "FAIL nan: the wrapped module was refused: %s\n", wl_error(loader));
+        failures++;
+    } else if (!wl_export_func(loader, module, "Half", &func)) {
+        fprintf(stderr, "FAIL nan: no Half: %s\n", wl_error(loader));
+        failures++;
+    } else {
+        memset(raw, 0, sizeof raw);
+        memcpy(&raw[0].f32, &three, sizeof three);
+        if (!wl_call(loader, module, &func, raw, 1)) {
+            fprintf(stderr, "FAIL nan: Half: %s\n", wl_error(loader));
+            failures++;
+        } else {
+            memcpy(&half_bits, &half, sizeof half_bits);
+            expect("wrapped Half(3) bits", (long)raw[0].i32, (long)half_bits);
+            printf("ok loaded the wrapped module\n");
+        }
+    }
+    wl_destroy(loader);
+    refuse_file(dll, wasm_dir, "unwrapped", "an unwrapped float operation", NAN_MANIFEST, 1, "module m: function 2: f64.sqrt is not wrapped");
+    refuse_file(dll, wasm_dir, "vector", "a vector float operation", NAN_MANIFEST, 1, "module m: function 1: f64x2.mul is a vector float operation");
+    refuse_file(dll, wasm_dir, "unwrapped", "an unwrapped module whose imports the host does not define", NAN_MANIFEST, 0,
+                "module m: function 2: f64.sqrt is not wrapped");
+}
+
+static void nan_bytes(const char* label, const unsigned char* wasm, size_t size, int want, const char* words_wanted)
+{
+    char words[200] = "";
+    int got = wl_nan_check(wasm, size, words, sizeof words);
+    if (got != want || (words_wanted && strcmp(words, words_wanted))) {
+        fprintf(stderr, "FAIL nan bytes %s: %d \"%s\", wanted %d \"%s\"\n", label, got, words, want, words_wanted ? words_wanted : "");
+        failures++;
+    } else {
+        printf("ok nan bytes %s: %d %s\n", label, got, words);
+    }
+}
+
+static void run_nan_bytes(void)
+{
+    static const unsigned char empty[] = {0x00, 0x61, 0x73, 0x6d, 0x01, 0x00, 0x00, 0x00};
+    static const unsigned char section_past_end[] = {0x00, 0x61, 0x73, 0x6d, 0x01, 0x00, 0x00, 0x00, 0x01, 0x0a, 0x01, 0x60};
+    static const unsigned char length_cut[] = {0x00, 0x61, 0x73, 0x6d, 0x01, 0x00, 0x00, 0x00, 0x01, 0x8a};
+    static const unsigned char body_past_section[] = {0x00, 0x61, 0x73, 0x6d, 0x01, 0x00, 0x00, 0x00, 0x0a, 0x03, 0x01, 0x05, 0x00};
+    static const unsigned char body_cut[] = {0x00, 0x61, 0x73, 0x6d, 0x01, 0x00, 0x00, 0x00, 0x0a, 0x05, 0x01, 0x03, 0x00, 0x43, 0x00};
+    static const unsigned char unwrapped[] = {0x00, 0x61, 0x73, 0x6d, 0x01, 0x00, 0x00, 0x00, 0x0a, 0x10, 0x01, 0x0e, 0x00, 0x43, 0x00,
+                                              0x00, 0x80, 0x3f, 0x43, 0x00, 0x00, 0x80, 0x3f, 0x92, 0x1a, 0x0b};
+    nan_bytes("an empty module", empty, sizeof empty, 1, "");
+    nan_bytes("a section past the end", section_past_end, sizeof section_past_end, 0, "the float check cannot read the module");
+    nan_bytes("a section length cut short", length_cut, sizeof length_cut, 0, "the float check cannot read the module");
+    nan_bytes("a body past its section", body_past_section, sizeof body_past_section, 0, "the float check cannot read the module");
+    nan_bytes("a body cut inside a constant", body_cut, sizeof body_cut, 0, "function 0: the float check cannot read its body");
+    nan_bytes("an unwrapped f32.add", unwrapped, sizeof unwrapped, 0, "function 0: f32.add is not wrapped");
+    nan_bytes("a module cut inside its header", unwrapped, 6, 0, "the float check cannot read the module");
 }
 
 static void run_refusals(const char* dll, const char* wasm_dir)
@@ -370,11 +448,13 @@ int main(int argc, char** argv)
     }
     run_modules(argv[1], argv[2], argv[3]);
     run_refusals(argv[1], argv[3]);
+    run_nan(argv[1], argv[3]);
+    run_nan_bytes();
     run_numbers();
     if (failures) {
         fprintf(stderr, "%d checks failed\n", failures);
         return 1;
     }
-    printf("ok: adapters, refusals and numbers\n");
+    printf("ok: adapters, refusals, canonical NaNs and numbers\n");
     return 0;
 }

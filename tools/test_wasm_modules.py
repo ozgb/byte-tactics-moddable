@@ -726,14 +726,15 @@ OBJECTS = os.path.join(wm.OUT, "wind_meteors")
 
 
 def relink(entry, game, target):
-    """The stock module's objects linked at the entry's bases and metered, as the build does, without the build's checks."""
+    """The stock module's objects linked at the entry's bases, wrapped and metered, as the build does, without the build's checks."""
     objects = sorted(os.path.join(OBJECTS, name) for name in os.listdir(OBJECTS) if name.endswith(".o"))
     exports = [f"--export={data}" for data in entry["data"]]
     wm.run(["wasm-ld", *wm.link_flags(entry, game["stack_size"]), "--gc-sections", *exports, *objects, "-o", target])
     with open(target, "rb") as f:
         linked = f.read()
     with open(target, "wb") as f:
-        f.write(wm.wasm_fuel.instrument(linked, wm.find_wasm_tools(game["tools"]["wasm-tools"])))
+        wasm_tools = wm.find_wasm_tools(game["tools"]["wasm-tools"])
+        f.write(wm.wasm_fuel.instrument(wm.wasm_nan.wrap(linked, wasm_tools), wasm_tools))
 
 
 @unittest.skipUnless(os.path.exists(BUILT) and os.path.isdir(OBJECTS), "needs uv run tools/wasm_modules.py build first")
@@ -832,6 +833,39 @@ class ModuleFileTests(unittest.TestCase):
             f.write(subprocess.run([self.wasm_tools, "parse", "-"], input="\n".join(lines).encode(), capture_output=True, check=True).stdout)
         self.assertEqual(wm.parse_module(open(path, "rb").read())["elements"], [])
         self.assertEqual(self.problems(path), [])
+
+    def unwrap(self, text, count):
+        lines = text.split("\n")
+        removed = 0
+        i = 0
+        while i < len(lines) and removed < count:
+            if wm.wasm_nan.instruction(lines[i]) in wm.wasm_nan.WRAPPED:
+                del lines[i + 1:i + 7]
+                removed += 1
+            i += 1
+        return "\n".join(lines)
+
+    def test_an_unwrapped_float_operation_is_refused_in_the_loaders_words(self):
+        path = self.edited("unwrapped.wasm", lambda t: self.unwrap(t, 2))
+        with open(path, "rb") as f:
+            found = wm.wasm_nan.check(f.read(), self.wasm_tools)
+        self.assertEqual(len(found), 2, found)
+        self.assertRegex(found[0], r"^function \d+: f(32|64)\.\w+ is not wrapped$")
+        self.assertEqual(self.problems(path), [f"wind_meteors: nan_unwrapped: {found[0]}"])
+
+    def test_a_vector_float_operation_is_refused_in_the_loaders_words(self):
+        vector = "(func (result v128) v128.const i32x4 0 0 0 0 v128.const i32x4 0 0 0 0 f32x4.mul)\n  (export "
+        path = self.edited("vector.wasm", lambda t: t.replace("(export ", vector, 1))
+        problems = self.problems(path)
+        self.assertEqual(len(problems), 1, problems)
+        self.assertRegex(problems[0], r"^wind_meteors: nan_unwrapped: function \d+: f32x4\.mul is a vector float operation$")
+
+    def test_the_command_exits_1_on_an_unwrapped_module(self):
+        path = self.edited("unwrapped-command.wasm", lambda t: self.unwrap(t, 1))
+        cmd = [sys.executable, os.path.join(wm.ROOT, "tools", "wasm_modules.py"), "check-module", path, "--name", "wind_meteors"]
+        r = subprocess.run(cmd, capture_output=True, text=True)
+        self.assertEqual(r.returncode, 1)
+        self.assertRegex(r.stdout, r"^wind_meteors: nan_unwrapped: function \d+: \S+ is not wrapped\n$")
 
     def test_exports_without_metering_are_refused(self):
         path = self.edited("unmetered.wasm", lambda t: t.replace("i64.sub", "i64.add"))

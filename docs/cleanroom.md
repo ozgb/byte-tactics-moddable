@@ -319,6 +319,9 @@ sessions.
 Checked on #1946 with the image that first held the Lua module's toolchain: a VM session built ozgb/btm `main` at
 `bb89bd9`, its submodules checked out on the host, into the core `c831e46e…`, 12267600 bytes, and `headbuild.py --core`
 built the same bytes from the committed tree, its submodules fetched.
+Checked on #1951 with that image, after btm made `jit` its default feature: `headbuild.py --core` built ozgb/btm `main` at
+`05b4087` twice into the core `f4ec7239…`, 27429656 bytes, and the head of ozgb/btm#355 (`80ee092`) twice into
+`1ea10c63…`, 28500560 bytes, each a static, non-PIE executable.
 
 ## The process that runs a module
 

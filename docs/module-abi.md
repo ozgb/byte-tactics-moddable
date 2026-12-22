@@ -1596,6 +1596,50 @@ and `check-module FILE.wasm --name presentation` judges a module's window, table
 against the entry as it does for any entry, and not its size. A budget for a frame is set when a gate records what a frame burns.
 It has no sim seam and no outbox in the glue tables of `tools/wasm_glue.py`: no `SCHED_` outbox, no timing run and no thunk of a slot.
 
+**How the host loads it.** The host loads the module under the `presentation` entry of the game manifest, by the steps of section
+5.1, step 4, with one check more, the import check below.
+
+- **The manifest.** No call and no scenario names one. The in-repo game reads the `modules.json` beside its exe, which must be the
+  manifest its build was made from (section 15, the recordings route), and a core carries the kit's `wasm/modules.json` in itself,
+  the one manifest of every module it hosts, the presentation module included (`docs/core-gate.md`, "host", the presentation
+  vectors). The load reads the entry's `data_base`, `table_base`, `majors`, `exports` and `slots`, the manifest's `signatures`
+  (section 10) and its `view` region, which must hold a `PlayerView` or the run ends at start-up. The entry's `blocked` keeps it out
+  of the tools that build and run the simulation's modules, not out of this load. The top-level `layout` and the entry's (section
+  4.3) are read by the reference's checks and not by its loader, and no vector or run gives a manifest of another layout version, so
+  whether a core checks the `layout` of the manifest it carries is its own choice.
+- **The order.** The first of these that applies refuses the module: the interface majors (section 10.2), the compile, the float
+  operations (section 3.3; the in-repo game leaves them to its engine), the import check, the instantiation (an import of a type
+  other than the host's, a memory or table import whose limits do not fit, or a trap in the start function), the exports (`Load`,
+  `Frame` and `Shutdown` as function exports of the entry's kinds, class `export`), and last `__fuel_set` and `__fuel_get`, which
+  the host needs to meter a frame. These are the steps of section 5.2 in the order `docs/core-gate.md`, "loader and fuel", gives
+  them, with the import check between the float operations and the instantiation: no import is linked and no code of the module
+  has run when it refuses one.
+- **The import check.** Each import is `env.memory` as a memory, `env.__indirect_function_table` as a table, or a function that the
+  table of the six groups above lists, by group and name. Any other import is refused: a name of another group (`services`, `env`,
+  a group whose name starts with `wasi`, another module's interface) or one its group does not list, and a listed name imported as
+  a global, a table or a memory. The check reads the group, the name and what is imported (a function, a global, a table or a
+  memory), never a function's signature: a listed call imported with another signature (`commands` `Send` as `[int] -> void`)
+  passes it and is refused by the instantiation, as an import whose type differs from the host's (section 5.2).
+- **Every call, or some.** The host defines all 84 calls of the six groups before it loads the module, and a module imports any of
+  them and leaves the others out: a module that imports one call loads, as the core gate's presentation fixtures do, which import
+  `commands` `Send` alone (`docs/core-gate.md`, "host"). `check-module FILE.wasm --name presentation` is stricter, as for every
+  entry: it reports each call of the entry's `imports` that the module does not import (section 9.1). No gate runs it on a
+  presentation module, so its report is the build's, not a refusal.
+- **A refusal.** Each refusal of the load is a start-up error (section 13): the run ends before the module's `Load`, with the
+  loader's text naming the module, and a test-mode run exits with status 2. The presentation gate answers a module that the import
+  check refuses with `refused` and `load: the module has an import the interface does not list`, which names nothing of the
+  module's (`docs/presentation-interface.md`, section 4; `docs/presentation-gate.md`, "Submitting a module"). A call that the start
+  function makes and the host refuses is answered with that call's line, as in a frame. Every other refusal of the load, a listed
+  call of another signature and a trap in the start function among them, has no line of the host's list: each run of a scenario
+  fails with `the game exited with code 2`, and with no scenario run to its end the answer is an `error` with the reason `no-run`.
+  In the core
+  gate a `presentation` call that the load refuses ends with an error of the loader classes naming `presentation`, and the class
+  that fits an import outside the list is `instantiate`, an import the host did not define (section 5.2), after `nan_unwrapped` in
+  the order. No vector of the `host` group gives a module that its load refuses, so the class, the message and the place of such a
+  refusal are judged by no vector, and a core's are its own, but for the float check, which stays before any import is linked
+  (section 3.3). In a `CORE play` run the core loads the module it carries, and a
+  refusal is a run that exits with status 2, which the gate counts `failed` for its scenario.
+
 **The find record.** `FindFirst` and `FindNext` fill the record at `fd`: 280 bytes, five 32-bit little-endian words and a name
 field of 260 bytes. The host refuses, as an import error, an `fd` of 0 and one whose 280 bytes don't all lie in the module's
 memory, whether or not there is an entry to put there.

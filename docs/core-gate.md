@@ -467,8 +467,10 @@ holds the same word, or -1:
 of a fixture beside the vectors, `presentation_<vector>.wasm`, made from its `.wat` with the canonical-NaN pass and the fuel pass. A fixture is shaped
 as the presentation entry of the game manifest: it imports the memory, the table and `commands` `Send`, and exports
 `Load`, `Frame` and `Shutdown`. `Load` returns 0, and `Frame` stores a kind at an address (or none) and calls `Send` with
-an address and a size. The core runs it as its host runs the presentation module: the manifest is the `modules.json` of
-the inputs directory, the `Load` record's view seed is 0 and its screen 640 by 480, and the frame input has frame 0, tick
+an address and a size. The core runs it as its host runs the presentation module: the manifest is the game manifest, the
+kit's `wasm/modules.json`, which the core carries (no call names a manifest, and the inputs directory holds none; the in-repo
+engine reads its build's copy), and the fixture loads under its `presentation` entry, though it imports one of the entry's 84
+calls (`docs/module-abi.md`, section 17, "How the host loads it"). The `Load` record's view seed is 0 and its screen 640 by 480, and the frame input has frame 0, tick
 0, no inputs, no events and no view. The value of a refusal is `{"error": "import", "modules": ["presentation"],
 "message": TEXT}`, TEXT as section 13 gives it from `import ` to the end of its line; a trap or running out of fuel ends
 the run with an error of the loader classes and the modules `["presentation"]`, and a module that `Send` does not refuse
@@ -488,7 +490,9 @@ gives `null`. The memory is 421134336 bytes (6426 pages), and 688192 is an addre
 | `send_pair_kind_size` | kind 999 at 688192; that address, size 13: not a kind, and no kind's size | `the kind is not a PresentationCommandKind` |
 
 The last three are the adjacent pairs of the order, each refused by the earlier check, so a host that makes any two
-adjacent checks in the other order fails one of them (`tools/test_coregate.py` checks it).
+adjacent checks in the other order fails one of them (`tools/test_coregate.py` checks it). No vector gives a presentation
+module that its load refuses (an import outside the six groups' list, a listed call of another signature) or a refused call of
+a group other than `commands`, so neither is judged here (`docs/module-abi.md`, section 17, "How the host loads it").
 
 The gate never gives the core the in-repo engine's wind_meteors module. The module is the one that comes with the
 core's submission (below): the clean room's own, which the module gate has judged.

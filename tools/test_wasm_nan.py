@@ -68,6 +68,21 @@ INTEGER_VECTOR = """
     (i32x4.extract_lane 0 (i32x4.add (v128.const i32x4 1 2 3 4) (v128.const i32x4 5 6 7 8)))))
 """
 
+RELAXED = {
+    "i8x16.relaxed_swizzle": 2, "i32x4.relaxed_trunc_f32x4_s": 1, "i32x4.relaxed_trunc_f32x4_u": 1,
+    "i32x4.relaxed_trunc_f64x2_s_zero": 1, "i32x4.relaxed_trunc_f64x2_u_zero": 1, "i8x16.relaxed_laneselect": 3,
+    "i16x8.relaxed_laneselect": 3, "i32x4.relaxed_laneselect": 3, "i64x2.relaxed_laneselect": 3, "i16x8.relaxed_q15mulr_s": 2,
+    "i16x8.relaxed_dot_i8x16_i7x16_s": 2, "i32x4.relaxed_dot_i8x16_i7x16_add_s": 3,
+}
+RELAXED_FLOAT = ("f32x4.relaxed_madd", "f32x4.relaxed_nmadd", "f64x2.relaxed_madd", "f64x2.relaxed_nmadd",
+                 "f32x4.relaxed_min", "f32x4.relaxed_max", "f64x2.relaxed_min", "f64x2.relaxed_max")
+
+
+def relaxed_module(op, operands):
+    args = " ".join("(v128.const i32x4 1 2 3 4)" for _ in range(operands))
+    return f'(module (func (export "v") (result i32) (i32x4.extract_lane 0 ({op} {args}))))'
+
+
 NAMED = """
 (module
   (func $f (export "f") (param $a f32) (param $b f32) (result f32) (local $x i32) (local f64 i32)
@@ -208,6 +223,19 @@ class Wrap(unittest.TestCase):
         integer = assemble(INTEGER_VECTOR)
         self.assertEqual(wn.check(integer, wasm_tools()), [])
 
+    def test_every_relaxed_simd_operation_is_refused(self):
+        tools = wasm_tools()
+        for op, operands in RELAXED.items():
+            with self.subTest(op=op):
+                module = assemble(relaxed_module(op, operands))
+                with self.assertRaises(wn.NanError):
+                    wn.wrap(module, tools)
+                self.assertEqual(wn.check(module, tools), [f"function 0: {op} is a relaxed SIMD operation"])
+        for op in RELAXED_FLOAT:
+            with self.subTest(op=op):
+                module = assemble(relaxed_module(op, 2 if op.endswith(("min", "max")) else 3))
+                self.assertEqual(wn.check(module, tools), [f"function 0: {op} is a vector float operation"])
+
     def test_a_wrap_by_hand_is_accepted_only_in_its_one_form(self):
         tools = wasm_tools()
         self.assertEqual(wn.check(assemble(wrapped_by_hand()), tools), [])
@@ -243,7 +271,8 @@ class Command(unittest.TestCase):
         cls.tools = wasm_tools()
         cls.files = {}
         for name, data in (("unwrapped", assemble(wrapped_by_hand(between="nop"))), ("wrapped", assemble(wrapped_by_hand())),
-                           ("vector", assemble(VECTOR)), ("junk", b"not a module")):
+                           ("vector", assemble(VECTOR)), ("relaxed", assemble(relaxed_module("i8x16.relaxed_swizzle", 2))),
+                           ("junk", b"not a module")):
             cls.files[name] = os.path.join(cls.dir.name, name + ".wasm")
             with open(cls.files[name], "wb") as f:
                 f.write(data)
@@ -282,6 +311,13 @@ class Command(unittest.TestCase):
         result = self.run_pass(self.files["vector"], "-o", os.path.join(self.dir.name, "out.wasm"))
         self.assertEqual(result.returncode, 1)
         self.assertIn("f32x4.add is a vector float operation", result.stderr)
+
+    def test_wrapping_a_relaxed_simd_operation_is_refused(self):
+        result = self.run_pass(self.files["relaxed"], "-o", os.path.join(self.dir.name, "out.wasm"))
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("i8x16.relaxed_swizzle is a relaxed SIMD operation", result.stderr)
+        result = self.run_pass(self.files["relaxed"], "--check")
+        self.assertEqual((result.returncode, result.stdout), (1, "FAIL function 0: i8x16.relaxed_swizzle is a relaxed SIMD operation\n"))
 
     def test_wrapping_writes_a_module_that_keeps_the_rule(self):
         out = os.path.join(self.dir.name, "wrapped_out.wasm")

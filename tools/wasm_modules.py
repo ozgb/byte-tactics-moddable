@@ -83,8 +83,8 @@ result, no result). The program loads old, then current, and checks every slot a
 loader's refusals: a changed slot or import without an adapter, and each adapter its kinds rule out. Then it checks the
 loader's canonical-NaN check (docs/module-abi.md, section 3.3) on wrapped, unwrapped and vector: wrapped loads and runs,
 unwrapped (an f64.sqrt with no wrap) and vector (an f64x2.mul) are refused in the loader's words, before any import is
-linked, so also when the host defines none. Last it checks the
-manifest reader's numbers: every integer up to 2147483647 read, a larger one, a fraction and an exponent refused.
+linked, so also when the host defines none, and each of the twenty relaxed SIMD opcodes is refused in its words. Last it
+checks the manifest reader's numbers: every integer up to 2147483647 read, a larger one, a fraction and an exponent refused.
 
 Publishes. A module entry of wasm/modules.json may have "publishes", an object from each effect kind the module may publish
 through services.Emit (a decimal string, the value of an enumerator of the "interface" header's EffectKind enum) to the size in

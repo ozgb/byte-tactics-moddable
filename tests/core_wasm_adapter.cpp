@@ -107,7 +107,8 @@ const char* ClassOfLoaderError(const char* text, Names* names)
         return "no_memory";
     if (Has(text, ": compile failed:"))
         return "compile";
-    if (Has(text, " is not wrapped") || Has(text, " is a vector float operation") || Has(text, "the float check cannot read"))
+    if (Has(text, " is not wrapped") || Has(text, " is a vector float operation") || Has(text, " is a relaxed SIMD operation")
+        || Has(text, "the float check cannot read"))
         return "nan_unwrapped";
     if (Has(text, ": instantiate failed:"))
         return "instantiate";

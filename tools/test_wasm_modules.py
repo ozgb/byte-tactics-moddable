@@ -860,6 +860,13 @@ class ModuleFileTests(unittest.TestCase):
         self.assertEqual(len(problems), 1, problems)
         self.assertRegex(problems[0], r"^wind_meteors: nan_unwrapped: function \d+: f32x4\.mul is a vector float operation$")
 
+    def test_a_relaxed_simd_operation_is_refused_in_the_loaders_words(self):
+        relaxed = "(func (result v128) v128.const i32x4 0 0 0 0 v128.const i32x4 0 0 0 0 i8x16.relaxed_swizzle)\n  (export "
+        path = self.edited("relaxed.wasm", lambda t: t.replace("(export ", relaxed, 1))
+        problems = self.problems(path)
+        self.assertEqual(len(problems), 1, problems)
+        self.assertRegex(problems[0], r"^wind_meteors: nan_unwrapped: function \d+: i8x16\.relaxed_swizzle is a relaxed SIMD operation$")
+
     def test_the_command_exits_1_on_an_unwrapped_module(self):
         path = self.edited("unwrapped-command.wasm", lambda t: self.unwrap(t, 1))
         cmd = [sys.executable, os.path.join(wm.ROOT, "tools", "wasm_modules.py"), "check-module", path, "--name", "wind_meteors"]

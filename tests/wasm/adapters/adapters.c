@@ -346,6 +346,44 @@ static void run_nan_bytes(void)
     nan_bytes("a module cut inside its header", unwrapped, 6, 0, "the float check cannot read the module");
 }
 
+static void run_relaxed_bytes(void)
+{
+    static const char* const relaxed[20] = {
+        "i8x16.relaxed_swizzle is a relaxed SIMD operation",
+        "i32x4.relaxed_trunc_f32x4_s is a relaxed SIMD operation",
+        "i32x4.relaxed_trunc_f32x4_u is a relaxed SIMD operation",
+        "i32x4.relaxed_trunc_f64x2_s_zero is a relaxed SIMD operation",
+        "i32x4.relaxed_trunc_f64x2_u_zero is a relaxed SIMD operation",
+        "f32x4.relaxed_madd is a vector float operation",
+        "f32x4.relaxed_nmadd is a vector float operation",
+        "f64x2.relaxed_madd is a vector float operation",
+        "f64x2.relaxed_nmadd is a vector float operation",
+        "i8x16.relaxed_laneselect is a relaxed SIMD operation",
+        "i16x8.relaxed_laneselect is a relaxed SIMD operation",
+        "i32x4.relaxed_laneselect is a relaxed SIMD operation",
+        "i64x2.relaxed_laneselect is a relaxed SIMD operation",
+        "f32x4.relaxed_min is a vector float operation",
+        "f32x4.relaxed_max is a vector float operation",
+        "f64x2.relaxed_min is a vector float operation",
+        "f64x2.relaxed_max is a vector float operation",
+        "i16x8.relaxed_q15mulr_s is a relaxed SIMD operation",
+        "i16x8.relaxed_dot_i8x16_i7x16_s is a relaxed SIMD operation",
+        "i32x4.relaxed_dot_i8x16_i7x16_add_s is a relaxed SIMD operation",
+    };
+    unsigned char module[] = {0x00, 0x61, 0x73, 0x6d, 0x01, 0x00, 0x00, 0x00, 0x0a, 0x07, 0x01, 0x05, 0x00, 0xfd, 0x80, 0x02, 0x0b};
+    char label[64];
+    char wanted[96];
+    unsigned i;
+    for (i = 0; i < 20; i++) {
+        module[14] = (unsigned char)(0x80 | (i & 0x7f));
+        sprintf(label, "relaxed opcode 0x%x", 0x100 + i);
+        sprintf(wanted, "function 0: %s", relaxed[i]);
+        nan_bytes(label, module, sizeof module, 0, wanted);
+    }
+    module[14] = 0x94;
+    nan_bytes("the opcode after the relaxed ones", module, sizeof module, 0, "function 0: the float check cannot read the instruction 0xfd");
+}
+
 static void run_refusals(const char* dll, const char* wasm_dir)
 {
     refuse(dll, wasm_dir, "slot without an adapter",
@@ -450,6 +488,7 @@ int main(int argc, char** argv)
     run_refusals(argv[1], argv[3]);
     run_nan(argv[1], argv[3]);
     run_nan_bytes();
+    run_relaxed_bytes();
     run_numbers();
     if (failures) {
         fprintf(stderr, "%d checks failed\n", failures);

@@ -276,8 +276,9 @@ attributes:
   sign extension and bulk memory (which wasm-ld uses to zero bss); do not rely on more than they use. The in-repo
   game's engine is configured with deterministic relaxed SIMD and NaN canonicalisation, and with no threads or fuel,
   but that is one host's configuration and not the ABI: a module makes its NaNs canonical itself (section 3.3) and
-  must not rely on a host doing it, as it meters itself (section 11). A vector float operation has no wrapped form, so
-  a module has none (section 3.3).
+  must not rely on a host doing it, as it meters itself (section 11). A vector float operation has no wrapped form, and
+  a relaxed SIMD operation has results the host chooses, so a module has neither (section 3.3). The engine's relaxed
+  SIMD setting therefore changes nothing for a module: no module it loads has a relaxed SIMD operation.
 - **Value types at the boundary** are i32, f32 and f64 only (section 7). No slot or import takes or
   returns an i64 or more than one result. An f32 crosses the boundary bit for bit: neither the host
   nor the module widens, rounds, canonicalises or otherwise converts it, and a NaN payload and a
@@ -340,7 +341,30 @@ in code that never runs (after an `unreachable`, a `return` or a `br`) as well.
 **Vector float operations** have no wrapped form, so a module has none: `f32x4` and `f64x2` `add`, `sub`, `mul`,
 `div`, `sqrt`, `min`, `max`, `ceil`, `floor`, `trunc` and `nearest`, `f32x4.demote_f64x2_zero`,
 `f64x2.promote_low_f32x4`, and the relaxed `relaxed_madd`, `relaxed_nmadd`, `relaxed_min` and `relaxed_max` of both
-shapes. The rule says nothing of other vector instructions.
+shapes.
+
+**Relaxed SIMD operations**, every instruction of WebAssembly's relaxed SIMD, give some inputs a result each host
+chooses, so two hosts can run the same module to different states. The ABI does not define those results: a module has
+none of them, and a host may leave relaxed SIMD off. They are the twenty instructions of the prefix 0xfd from 0x100 to
+0x113 (each opcode a LEB128 after the prefix: 0x100 is `0xfd 0x80 0x02`):
+
+| Opcode | Instruction | Opcode | Instruction |
+| --- | --- | --- | --- |
+| 0x100 | `i8x16.relaxed_swizzle` | 0x10a | `i16x8.relaxed_laneselect` |
+| 0x101 | `i32x4.relaxed_trunc_f32x4_s` | 0x10b | `i32x4.relaxed_laneselect` |
+| 0x102 | `i32x4.relaxed_trunc_f32x4_u` | 0x10c | `i64x2.relaxed_laneselect` |
+| 0x103 | `i32x4.relaxed_trunc_f64x2_s_zero` | 0x10d | `f32x4.relaxed_min` |
+| 0x104 | `i32x4.relaxed_trunc_f64x2_u_zero` | 0x10e | `f32x4.relaxed_max` |
+| 0x105 | `f32x4.relaxed_madd` | 0x10f | `f64x2.relaxed_min` |
+| 0x106 | `f32x4.relaxed_nmadd` | 0x110 | `f64x2.relaxed_max` |
+| 0x107 | `f64x2.relaxed_madd` | 0x111 | `i16x8.relaxed_q15mulr_s` |
+| 0x108 | `f64x2.relaxed_nmadd` | 0x112 | `i16x8.relaxed_dot_i8x16_i7x16_s` |
+| 0x109 | `i8x16.relaxed_laneselect` | 0x113 | `i32x4.relaxed_dot_i8x16_i7x16_add_s` |
+
+The eight float ones (0x105 to 0x108 and 0x10d to 0x110) are vector float operations as well, and are named as such
+(below); the other twelve are named relaxed SIMD operations. The manifest's `nan` entry keeps its text: the loader
+refuses all twenty in the same check as the vector float operations. The rule says nothing of other vector
+instructions, which a module may use.
 
 **The pass.** `tools/wasm_nan.py` is the reference pass, and the data kit carries it as a standalone script (standard
 library and `wasm-tools` only): `python3 wasm_nan.py module.wasm -o wrapped.wasm`, with `wasm-tools` found as the fuel
@@ -354,22 +378,26 @@ fuel pass (section 11) adds no float operation and puts its instructions at the 
 never between an operation and its wrap, so a module wrapped and then metered still keeps the rule; a fuel pass of one's
 own keeps the rule as long as it does the same, adding no operation of the list and no instruction between an operation
 and its six. It leaves an operation that is already wrapped as it is, so a second run changes nothing, and a module with
-nothing to wrap comes back byte for byte. It refuses a module with a vector float operation. `python3 wasm_nan.py
-module.wasm --check` prints a line `FAIL <words>` on standard output for each operation that breaks the rule, in the
+nothing to wrap comes back byte for byte. It refuses a module with a vector float operation or a relaxed SIMD
+operation. `python3 wasm_nan.py module.wasm --check` prints a line `FAIL <words>` on standard output for each operation that breaks the rule, in the
 loader's words (below) and in the order the loader meets them, and exits 1 when there is one and 0 when there is none.
 Either mode exits 2, with a message on standard error and no verdict on the module, when it could not run: the module
 cannot be read or the output written, `wasm-tools` is not found, or `wasm-tools` fails (a file that is not a module
-included). Wrapping a module with a vector float operation exits 1. The reference's `build` runs the pass on every game
+included). Wrapping a module with a vector float operation or a relaxed SIMD operation exits 1. The reference's `build` runs the pass on every game
 module before the fuel pass, and its `check` refuses a built module that breaks the rule. An implementation may run it
 or write its own pass from the rule above: the loader judges the module, never how the pass was made.
 
 **What the loader does.** Once a module compiles, and before its imports are linked and it is instantiated (so its
 start function has not run), the loader reads every function body it defines and refuses the module when an operation
-of the list is not wrapped or a vector float operation is there: class `nan_unwrapped`, naming the module (section
-5.2). The loader's words are `function <n>: <instruction> is not wrapped` or `function <n>: <instruction> is a vector
-float operation`, for the first such instruction, where *n* counts the module's functions with its imported ones first
-and *instruction* is the name above (`f32.add`). The first is the one in the function of the lowest index *n* that has
-one, and the first in that function's body. The core gate's `loader` group judges the class and the module
+of the list is not wrapped, or a vector float operation or a relaxed SIMD operation is there: class `nan_unwrapped`,
+naming the module (section 5.2). The loader's words are `function <n>: <instruction> is not wrapped`, `function <n>:
+<instruction> is a vector float operation` (the eight relaxed float operations included) or `function <n>:
+<instruction> is a relaxed SIMD operation` (the other twelve), for the first such instruction, where *n* counts the
+module's functions with its imported ones first and *instruction* is the name above (`f32.add`,
+`i8x16.relaxed_swizzle`). The first is the one in the function of the lowest index *n* that has one, and the first in
+that function's body. In the order of the checks, a module compiles when it validates with the relaxed SIMD operations
+allowed: a host that leaves relaxed SIMD off still refuses a module that is valid but for them as `nan_unwrapped`, with
+these words, never as `compile`. The core gate's `loader` group judges the class and the module
 (`docs/core-gate.md`, "loader and fuel"). The in-repo game's loader makes the check on the module's bytes, decoding
 each LEB128 and comparing each constant by its bits, and ends the game at start-up on a refusal (section 5.2), so no
 module it loads breaks the rule. The reference's `check-module`, which the judge runs on a submitted file before
@@ -510,9 +538,9 @@ them at start-up (section 13). When a manifest has more than one fault, the load
 - A window that reaches the block base, the scratch base, the load data base, the view base or the presentation memory base.
 - Two windows that overlap, or two table ranges that overlap.
 - A module not in the manifest, loaded twice, or loaded before the memory exists.
-- A module whose float operations break the rule of section 3.3: an operation of its list that is not wrapped, or a
-  vector float operation. The class is `nan_unwrapped`, and the check comes after the module compiles and before it
-  is instantiated.
+- A module that breaks the rule of section 3.3: an operation of its list that is not wrapped, a vector float
+  operation, or a relaxed SIMD operation. The class is `nan_unwrapped`, and the check comes after the
+  module compiles (with the relaxed SIMD operations allowed) and before it is instantiated.
 - A module that does not compile, or does not instantiate: an import the host did not define, an
   import whose type differs from the host's (the host's types are `i` for i32, `f` for f32 and `d` for f64),
   an import of the memory or table with a minimum above the real size or a maximum below it, or a trap in its

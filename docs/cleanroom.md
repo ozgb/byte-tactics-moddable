@@ -264,6 +264,15 @@ A verdict carries over to a pushed head only when `headbuild.py` on that head en
 judged module, and no second gate run of a host build is needed. The broker does not build the head itself: the build runs
 the agent's build scripts, and the broker would need the host toolchain the check needs, for every request.
 
+A core request's `core` executable has no such check: as a session builds it, the host can't build the same bytes. The VM
+is a musl host, so a session runs `cargo build --release` with no `--target`, and a glibc host has to pass `--target
+x86_64-unknown-linux-musl`. Cargo hashes that difference into every crate's `-C metadata`, so the symbol names, the type
+ids and the code differ, whatever else agrees. The rest can be matched: the embedded modules are the same bytes, and
+`--remap-path-prefix` gives the session's `/work` and `/home/agent/.cargo` paths without changing the metadata. The linker
+driver is the image's `gcc` in the VM and the host's own on the host, and nothing has yet shown whether that changes the
+output. (#1926: the core of ozgb/btm#316 at `517ad70`, `136c581c` in the session; host builds were 4632 bytes longer with
+paths remapped and 5496 bytes longer without.)
+
 ## The process that runs a module
 
 A submitted sim or presentation module is loaded by the game (or by the replayer) on the host, in one process that shares

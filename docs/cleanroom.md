@@ -246,7 +246,8 @@ were made by Fedora's rustc 1.99.1: `/usr/bin/cargo` ignores `RUSTUP_TOOLCHAIN`,
 give the gate modules byte for byte (`6d0dc690` at `c9b664e`, `b9743606` at `f21fe6d`).
 
 ```sh
-uv run tools/cleanroom/headbuild.py --repo TREE --commit SHA --crate DIR --out DIR (--session S | --module FILE)
+uv run tools/cleanroom/headbuild.py --repo TREE --commit SHA --crate DIR --out DIR [--session S | --module FILE]
+uv run tools/cleanroom/headbuild.py --repo TREE --commit SHA --core --out DIR [--image FILE --datakit DIR] [--session S | --core-file FILE]
 ```
 
 `headbuild.py` exports the committed tree of `SHA` (`git archive`, so uncommitted files take no part) into `OUT/tree` and
@@ -260,18 +261,38 @@ module matches no request exits 1 and prints the sections that differ and both `
 rustup with that Rust version and its `wasm32-unknown-unknown` target, `wasm-ld` 22.1.8 and wasm-tools 1.262.0 for this
 check; the sessions themselves need none of them.
 
-A verdict carries over to a pushed head only when `headbuild.py` on that head ends `same module`: then the head builds the
-judged module, and no second gate run of a host build is needed. The broker does not build the head itself: the build runs
-the agent's build scripts, and the broker would need the host toolchain the check needs, for every request.
+A verdict carries over to a pushed head only when `headbuild.py` on that head ends `same module` (or `same core`): then the
+head builds the judged module or core, and no second gate run of a host build is needed. The broker does not build the head
+itself: the build runs the agent's build scripts, and the broker would need the host toolchain the check needs, for every
+request.
 
-A core request's `core` executable has no such check: as a session builds it, the host can't build the same bytes. The VM
-is a musl host, so a session runs `cargo build --release` with no `--target`, and a glibc host has to pass `--target
-x86_64-unknown-linux-musl`. Cargo hashes that difference into every crate's `-C metadata`, so the symbol names, the type
-ids and the code differ, whatever else agrees. The rest can be matched: the embedded modules are the same bytes, and
-`--remap-path-prefix` gives the session's `/work` and `/home/agent/.cargo` paths without changing the metadata. The linker
-driver is the image's `gcc` in the VM and the host's own on the host, and nothing has yet shown whether that changes the
-output. (#1926: the core of ozgb/btm#316 at `517ad70`, `136c581c` in the session; host builds were 4632 bytes longer with
-paths remapped and 5496 bytes longer without.)
+A core is checked the same way, but not with the host's toolchain: `--core` builds it in the session image's own
+userland, so the core the host builds is the core the session built, byte for byte. Two things keep a host toolchain
+from building it. The VM is a musl host, so a session runs `cargo build --release` with no `--target`, and a glibc host
+has to pass `--target x86_64-unknown-linux-musl`; and cargo hashes the whole of `rustc -vV` into every crate's `-C
+metadata`, the `host:` line with it, so even with the same `--target` a glibc-hosted rustc 1.100.1 gives other crate
+metadata than the VM's musl-hosted one. The metadata feeds the symbol names, the type ids and the code (#1926: the core
+of ozgb/btm#316 at `517ad70` came out 4632 bytes longer on the host with its paths remapped; #1928: a two-line crate
+gives another `-C metadata` and other bytes when only the `host:` line of `rustc -vV` changes). Changing what the VM
+passes would not help, and the linker would still be Fedora's `gcc` and binutils instead of Alpine's.
+
+`headbuild.py --core` unpacks the root layer of the `.smolmachine` the session ran in (once per image, into
+`~/.cache/bt-headbuild/SHA256/root`, about 2.2 GB) and runs the build in a bubblewrap container whose root is that layer,
+read-only: the image's rustc, cargo, `gcc`, binutils and musl, with the committed tree at `/work`, a fresh cargo home at
+`/home/agent/.cargo` and the session's data kit read-only at `/data` (the module crates' `build.sh` read `/data/tools/`),
+the paths the session's build embeds. The container sees no host file outside those. It first fetches the crates with
+the host's network (`cargo fetch` in each directory of the tree with a `Cargo.toml`, which runs none of the tree's code),
+then builds with no network at all: `sh build_modules.sh` (when the crate has one) and `cargo build --release` in `core/`,
+the procedure the core prompt asks for. The core is `core/target/release/core`, and with `--session S` it is compared with
+every core request's `S/gate/ID/core`: the run ends `headbuild: same core, judged VERDICT in ID`, with `(fast)` after a
+verdict on the fast set. `launch.py` writes the image's path and sha256 and the `/data` directory to `S/launch.json`, so
+`--image` and `--datakit` default to the session's, and an `--image` of another sha256 is refused. Without `--session`
+or `--core-file` it only builds, which is how a control on the parent is built. The host needs `bwrap` and Python 3.14
+(`uv run`) for the image's zstd; no Rust toolchain of its own.
+
+Checked on #1928: two VM sessions built ozgb/btm `03918ce` (`impl/engine-play`) into the core `386a949a…`, 12870504
+bytes, and `headbuild.py --core` on the host built the same bytes from the committed tree with the image of those
+sessions.
 
 ## The process that runs a module
 

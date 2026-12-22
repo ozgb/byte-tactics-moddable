@@ -1,6 +1,7 @@
-"""Build a clean-room head's module on the host with the VM's toolchain, and check it is the module the gate judged.
+"""Build a clean-room head's module or core on the host as the VM builds it, and check it is the one the gate judged.
 
-    uv run tools/cleanroom/headbuild.py --repo TREE --commit SHA --crate DIR --out DIR (--session S | --module FILE)
+    uv run tools/cleanroom/headbuild.py --repo TREE --commit SHA --crate DIR --out DIR [--session S | --module FILE]
+    uv run tools/cleanroom/headbuild.py --repo TREE --commit SHA --core --out DIR [--image FILE --datakit DIR] [--session S | --core-file FILE]
 
 Exports the committed tree of SHA from the git repository TREE (`git archive`, so nothing uncommitted takes part) into
 OUT/tree, and runs `sh build.sh` in its crate directory DIR (such as `presentation`) with `RUSTUP_TOOLCHAIN` set to the
@@ -14,9 +15,21 @@ module the broker kept (`S/gate/ID/module.wasm`, the bytes the gate judged), and
 same with its verdict from `S/inbox/ID.json`, the last one again on the final line (`headbuild: same module, judged
 VERDICT in ID`): that is the verdict the head carries.
 
-Exit status: 0 when the head's module equals FILE, or the module of a request of S; 1 when it differs from each (it then
-prints the sizes of the sections that differ from the last one and both producers sections); 2 when it refuses (a
-toolchain at another version, an OUT that is not empty, a commit that does not resolve); 3 when build.sh fails.
+With `--core` it builds the engine core instead, in the session image's own userland: it unpacks the root layer of the
+`.smolmachine` IMAGE (once, into a cache keyed by the image's sha256), and runs the build in a bubblewrap container whose
+root is that layer, read-only, with the tree at /work, a fresh cargo home at /home/agent/.cargo and the data kit read-only
+at /data, the paths of a session. The container fetches the crates with network (`cargo fetch` in each crate, which runs
+none of the tree's code), then builds with none: `sh build_modules.sh` (when the crate has one) and `cargo build --release`
+in the crate directory (`core` by default). The core is `target/release/core`. With `--session S` it compares it with every
+core request's `S/gate/ID/core` and ends `headbuild: same core, judged VERDICT in ID`; with `--core-file FILE` with FILE.
+IMAGE and DATAKIT default to the ones `launch.py` recorded in `S/launch.json`.
+
+Without `--session`, `--module` or `--core-file` it only builds and prints the sha256.
+
+Exit status: 0 when the head's module (or core) equals FILE, or the one of a request of S, or when nothing is compared; 1
+when it differs from each (it then prints the sizes of the sections that differ from the last one and both producers
+sections, for a module); 2 when it refuses (a toolchain at another version, an OUT that is not empty, a commit that does
+not resolve, an image other than the session's); 3 when the build fails.
 """
 
 import argparse
@@ -24,14 +37,22 @@ import hashlib
 import json
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import sys
 import tarfile
+import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 SMOLFILE = HERE / "Smolfile"
+ROOT_CACHE = Path.home() / ".cache" / "bt-headbuild"
+GUEST_TREE = "/work"
+GUEST_CARGO = "/home/agent/.cargo"
+GUEST_DATA = "/data"
+LAYER = re.compile(r"layers/[0-9a-f]{64}\.tar")
+CRATE_SKIP = ("target", ".git")
 PINS = {
     "rust": r"rust-(\d+\.\d+\.\d+)-x86_64-unknown-linux-musl\.tar\.gz",
     "wasm-ld": r"for p in lld22 [^;]*; do [^\"]*\$p-(\d+\.\d+\.\d+)-r\d+\.apk",
@@ -176,10 +197,10 @@ def export_tree(repo, commit, dest):
     return sha
 
 
-def session_requests(session):
-    """Return [(request id, module bytes, result or None)] for each gate request of a session the broker kept."""
+def session_requests(session, name="module.wasm"):
+    """Return [(request id, the file's bytes, result or None)] for each gate request of a session the broker kept that has it."""
     found = []
-    modules = Path(session).glob("gate/*/module.wasm")
+    modules = Path(session).glob(f"gate/*/{name}")
     for module in sorted(modules, key=lambda path: [int(p) if p.isdigit() else p for p in re.split(r"(\d+)", path.parent.name)]):
         request = module.parent.name
         result_path = Path(session) / "inbox" / f"{request}.json"
@@ -199,8 +220,196 @@ def verdict_text(result):
     return f"{verdict} (fast)" if result.get("fast") else verdict
 
 
+def file_sha256(path):
+    """Return the sha256 of a file, read in pieces."""
+    digest = hashlib.sha256()
+    with open(path, "rb") as f:
+        for piece in iter(lambda: f.read(1 << 20), b""):
+            digest.update(piece)
+    return digest.hexdigest()
+
+
+def open_zstd(path):
+    """Open a zstd-compressed file for reading, or raise Refused when this Python can't."""
+    try:
+        from compression import zstd
+    except ImportError as err:
+        raise Refused("unpacking the image needs Python 3.14's compression.zstd: run headbuild.py through uv run") from err
+    return zstd.open(path, "rb")
+
+
+def root_member(member, dest):
+    """Return a layer member as the tar filter passes it, or None for a device node or fifo, which the build needs none of."""
+    if not (member.isreg() or member.isdir() or member.issym() or member.islnk()):
+        return None
+    return tarfile.tar_filter(member, dest)
+
+
+def unpack_layer(packed, dest):
+    """Unpack the root layer of an opened `.smolmachine` tar stream into dest.
+
+    The stream is read no further than the layer: the storage disk after it is not in the compressed data.
+    """
+    with tarfile.open(fileobj=packed, mode="r|") as outer:
+        for member in outer:
+            if LAYER.fullmatch(member.name.removeprefix("./")):
+                with tarfile.open(fileobj=outer.extractfile(member), mode="r|") as layer:
+                    layer.extractall(dest, filter=root_member)
+                return
+    raise Refused("the image has no layer")
+
+
+def image_root(image, cache=ROOT_CACHE, sha=None):
+    """Return the unpacked root layer of a `.smolmachine` image, unpacking it into cache/SHA/root on first use."""
+    sha = sha or file_sha256(image)
+    home = Path(cache) / sha
+    root = home / "root"
+    if (home / "unpacked").is_file():
+        return root
+    home.mkdir(parents=True, exist_ok=True)
+    partial = Path(tempfile.mkdtemp(prefix="root-", dir=home))
+    try:
+        with open_zstd(image) as packed:
+            unpack_layer(packed, partial)
+    except BaseException:
+        shutil.rmtree(partial, ignore_errors=True)
+        raise
+    for mount in (GUEST_TREE, GUEST_DATA, "/home"):
+        (partial / mount.lstrip("/")).mkdir(parents=True, exist_ok=True)
+    if root.exists():
+        shutil.rmtree(root)
+    partial.rename(root)
+    (home / "unpacked").write_text(f"{image}\n")
+    return root
+
+
+def contained(root, tree, cargo, datakit, command, network):
+    """Return the bwrap argv that runs a shell command in the image root with the session's paths, with or without network."""
+    argv = ["bwrap", "--ro-bind", str(root), "/", "--dev", "/dev", "--proc", "/proc", "--tmpfs", "/tmp", "--tmpfs", "/home",
+            "--bind", str(tree), GUEST_TREE, "--bind", str(cargo), GUEST_CARGO, "--ro-bind", str(datakit), GUEST_DATA,
+            "--unshare-all", "--die-with-parent", "--new-session", "--clearenv",
+            "--setenv", "HOME", "/home/agent", "--setenv", "CARGO_HOME", GUEST_CARGO,
+            "--setenv", "PATH", "/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"]
+    if network:
+        argv += ["--share-net", "--ro-bind", "/etc/resolv.conf", "/etc/resolv.conf"]
+    else:
+        argv += ["--setenv", "CARGO_NET_OFFLINE", "true"]
+    return argv + ["--chdir", GUEST_TREE, "sh", "-c", command]
+
+
+def crate_dirs(tree):
+    """Return the guest path of every directory of the tree that holds a Cargo.toml, outside target and .git."""
+    found = []
+    for manifest in sorted(Path(tree).rglob("Cargo.toml")):
+        rel = manifest.parent.relative_to(tree)
+        if not any(part in CRATE_SKIP for part in rel.parts):
+            found.append(GUEST_TREE if rel == Path(".") else f"{GUEST_TREE}/{rel.as_posix()}")
+    return found
+
+
+def core_commands(tree, crate):
+    """Return (the fetch command, the build command) of a core head, as the container runs them.
+
+    A crate whose fetch fails does not stop the others: the offline build then names what it lacks.
+    """
+    fetch = "; ".join(f"(cd {shlex.quote(d)} && cargo fetch) || echo {shlex.quote(f'headbuild: cargo fetch failed in {d}')}"
+                      for d in crate_dirs(tree))
+    fetch = fetch or "true"
+    guest = shlex.quote(f"{GUEST_TREE}/{crate}")
+    modules = "sh build_modules.sh && " if (Path(tree) / crate / "build_modules.sh").is_file() else ""
+    return fetch, f"cd {guest} && rustc --version && {modules}cargo build --release"
+
+
+def launch_record(session):
+    """Return what launch.py recorded of a session's image and data kit, or {}."""
+    try:
+        record = json.loads((Path(session) / "launch.json").read_text())
+    except (OSError, ValueError):
+        return {}
+    return record if isinstance(record, dict) else {}
+
+
+def session_cores(session):
+    """Return [(request id, core bytes, result or None)] for each core request of a session the broker kept."""
+    return session_requests(session, "core")
+
+
+def run_core(args, out):
+    record = launch_record(args.session) if args.session else {}
+    image = args.image or record.get("image")
+    datakit = args.datakit or record.get("datakit")
+    if not image or not Path(image).is_file():
+        raise Refused(f"no image at {image!r}: give --image FILE.smolmachine, the image the session ran in")
+    if not datakit or not Path(datakit).is_dir():
+        raise Refused(f"no data kit at {datakit!r}: give --datakit DIR, the data kit the session had at /data")
+    if shutil.which("bwrap") is None:
+        raise Refused("bwrap is not on PATH")
+    sha = file_sha256(image)
+    if record.get("sha256") and record["sha256"] != sha:
+        raise Refused(f"{image} is not the image {args.session} ran in (sha256 {record['sha256'][:16]}, not {sha[:16]})")
+    work = Path(args.out).resolve()
+    if work.exists() and any(work.iterdir()):
+        raise Refused(f"{work} is not empty")
+    tree = work / "tree"
+    head = export_tree(args.repo, args.commit, tree)
+    crate = args.crate or "core"
+    if not (tree / crate / "Cargo.toml").is_file():
+        raise Refused(f"{crate}/Cargo.toml is not in {head}")
+    root = image_root(image, args.root_cache, sha)
+    cargo = work / "cargo"
+    cargo.mkdir()
+    fetch, build = core_commands(tree, crate)
+    print(f"head {head}: core in the userland of image {sha[:16]}", file=out)
+    log = work / "build.log"
+    with open(log, "w") as f:
+        subprocess.run(contained(root, tree, cargo, Path(datakit).resolve(), fetch, True), stdout=f, stderr=subprocess.STDOUT)
+        f.flush()
+        built = subprocess.run(contained(root, tree, cargo, Path(datakit).resolve(), build, False), stdout=f,
+                               stderr=subprocess.STDOUT)
+    print(f"build: exit {built.returncode} (log in {log})", file=out)
+    executable = tree / crate / "target" / "release" / crate
+    if built.returncode != 0 or not executable.is_file():
+        print("headbuild: build failed", file=out)
+        return 3
+    core = executable.read_bytes()
+    print(f"head core: {describe(core)} ({executable})", file=out)
+    if args.core_file:
+        judged = [(Path(args.core_file).name, Path(args.core_file).read_bytes(), None)]
+    elif args.session:
+        judged = session_cores(args.session)
+        if not judged:
+            raise Refused(f"{args.session} kept no core request's core")
+    else:
+        return 0
+    return compare(judged, core, "core", bool(args.session), out)
+
+
+def compare(judged, built, kind, with_verdicts, out):
+    """Print the requests whose file is the built one and return 0, or print the last request's difference and return 1."""
+    matches = [(request, result) for request, data, result in judged if data == built]
+    for request, result in matches:
+        print(f"same as {request}" + (f": {verdict_text(result)}" if with_verdicts else ""), file=out)
+    if matches:
+        print(f"headbuild: same {kind}" + (f", judged {verdict_text(matches[-1][1])} in {matches[-1][0]}" if with_verdicts else ""),
+              file=out)
+        return 0
+    request, data, _ = judged[-1]
+    print(f"headbuild: differs from every judged {kind}; {request} is {describe(data)}" + (":" if kind == "module" else ""),
+          file=out)
+    if kind == "module":
+        for line in section_differences(data, built):
+            print(line, file=out)
+        print(f"  producers of {request}: {producers(data)}", file=out)
+        print(f"  producers of the head: {producers(built)}", file=out)
+    return 1
+
+
 def run(args, out=None):
     out = out or sys.stdout
+    if args.core:
+        return run_core(args, out)
+    if not args.crate:
+        raise Refused("--crate is needed for a module")
     versions = pinned_versions(args.smolfile)
     work = Path(args.out).resolve()
     if work.exists() and any(work.iterdir()):
@@ -228,37 +437,35 @@ def run(args, out=None):
     print(f"head module: {describe(module)}", file=out)
     if args.module:
         judged = [(Path(args.module).name, Path(args.module).read_bytes(), None)]
-    else:
+    elif args.session:
         judged = session_requests(args.session)
         if not judged:
             raise Refused(f"{args.session} kept no gate request's module")
-    matches = [(request, result) for request, data, result in judged if data == module]
-    for request, result in matches:
-        print(f"same as {request}" + ("" if args.module else f": {verdict_text(result)}"), file=out)
-    if matches:
-        print("headbuild: same module" + ("" if args.module else f", judged {verdict_text(matches[-1][1])} in {matches[-1][0]}"),
-              file=out)
+    else:
         return 0
-    request, data, _ = judged[-1]
-    print(f"headbuild: differs from every judged module; {request} is {describe(data)}:", file=out)
-    for line in section_differences(data, module):
-        print(line, file=out)
-    print(f"  producers of {request}: {producers(data)}", file=out)
-    print(f"  producers of the head: {producers(module)}", file=out)
-    return 1
+    return compare(judged, module, "module", not args.module, out)
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--repo", required=True, help="the git repository that holds the head (the session's tree or a btm clone)")
     ap.add_argument("--commit", required=True, help="the head to build")
-    ap.add_argument("--crate", required=True, help="the crate directory in the tree, which holds build.sh")
+    ap.add_argument("--crate", help="the crate directory in the tree, which holds build.sh (with --core: core)")
     ap.add_argument("--out", required=True, help="an empty or new directory for the exported tree and the build log")
-    judged = ap.add_mutually_exclusive_group(required=True)
-    judged.add_argument("--session", help="a session directory: compare with each gate request's module")
+    ap.add_argument("--core", action="store_true", help="build the engine core in the session image's userland")
+    ap.add_argument("--image", help="with --core: the .smolmachine the session ran in (default: from S/launch.json)")
+    ap.add_argument("--datakit", help="with --core: the data kit the session had at /data (default: from S/launch.json)")
+    judged = ap.add_mutually_exclusive_group()
+    judged.add_argument("--session", help="a session directory: compare with each gate request's module (or core)")
     judged.add_argument("--module", help="compare with this module")
+    judged.add_argument("--core-file", help="with --core: compare with this core")
     ap.add_argument("--smolfile", default=str(SMOLFILE), help=argparse.SUPPRESS)
+    ap.add_argument("--root-cache", default=str(ROOT_CACHE), help=argparse.SUPPRESS)
     args = ap.parse_args(argv)
+    if args.core_file and not args.core or args.module and args.core:
+        ap.error("--core-file goes with --core, --module without it")
+    if (args.image or args.datakit) and not args.core:
+        ap.error("--image and --datakit go with --core")
     try:
         return run(args)
     except Refused as err:

@@ -86,7 +86,7 @@ ABI 9.1 requires a module's imports and exports to equal its entry exactly; the 
 `tools/wasm_nan.py` is the reference for the rule of ABI 3.3: a module makes every NaN its float arithmetic returns
 canonical in its own code, and the loader refuses one that does not. `uv run tools/wasm_nan.py module.wasm -o wrapped.wasm`
 (or `python3`) applies it to a linked module, before or after the fuel pass (the two give the same bytes in either order),
-and `--check` lists what breaks the rule in the loader's words. Like the fuel pass, a pass of your own is accepted when the
+and `--check` lists what breaks the rule in the loader's words (exit 1), or exits 2 when it could not run. Like the fuel pass, a pass of your own is accepted when the
 loader accepts the module it makes.
 
 ## No allocator in the ABI

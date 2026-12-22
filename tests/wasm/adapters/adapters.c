@@ -5,6 +5,7 @@
 
 #include "json.h"
 #include "wasmloader.h"
+#include "nancheck.h"
 
 static int failures;
 static int noted;
@@ -315,6 +316,36 @@ static void run_nan(const char* dll, const char* wasm_dir)
                 "module m: function 2: f64.sqrt is not wrapped");
 }
 
+static void nan_bytes(const char* label, const unsigned char* wasm, size_t size, int want, const char* words_wanted)
+{
+    char words[200] = "";
+    int got = wl_nan_check(wasm, size, words, sizeof words);
+    if (got != want || (words_wanted && strcmp(words, words_wanted))) {
+        fprintf(stderr, "FAIL nan bytes %s: %d \"%s\", wanted %d \"%s\"\n", label, got, words, want, words_wanted ? words_wanted : "");
+        failures++;
+    } else {
+        printf("ok nan bytes %s: %d %s\n", label, got, words);
+    }
+}
+
+static void run_nan_bytes(void)
+{
+    static const unsigned char empty[] = {0x00, 0x61, 0x73, 0x6d, 0x01, 0x00, 0x00, 0x00};
+    static const unsigned char section_past_end[] = {0x00, 0x61, 0x73, 0x6d, 0x01, 0x00, 0x00, 0x00, 0x01, 0x0a, 0x01, 0x60};
+    static const unsigned char length_cut[] = {0x00, 0x61, 0x73, 0x6d, 0x01, 0x00, 0x00, 0x00, 0x01, 0x8a};
+    static const unsigned char body_past_section[] = {0x00, 0x61, 0x73, 0x6d, 0x01, 0x00, 0x00, 0x00, 0x0a, 0x03, 0x01, 0x05, 0x00};
+    static const unsigned char body_cut[] = {0x00, 0x61, 0x73, 0x6d, 0x01, 0x00, 0x00, 0x00, 0x0a, 0x05, 0x01, 0x03, 0x00, 0x43, 0x00};
+    static const unsigned char unwrapped[] = {0x00, 0x61, 0x73, 0x6d, 0x01, 0x00, 0x00, 0x00, 0x0a, 0x10, 0x01, 0x0e, 0x00, 0x43, 0x00,
+                                              0x00, 0x80, 0x3f, 0x43, 0x00, 0x00, 0x80, 0x3f, 0x92, 0x1a, 0x0b};
+    nan_bytes("an empty module", empty, sizeof empty, 1, "");
+    nan_bytes("a section past the end", section_past_end, sizeof section_past_end, 0, "the float check cannot read the module");
+    nan_bytes("a section length cut short", length_cut, sizeof length_cut, 0, "the float check cannot read the module");
+    nan_bytes("a body past its section", body_past_section, sizeof body_past_section, 0, "the float check cannot read the module");
+    nan_bytes("a body cut inside a constant", body_cut, sizeof body_cut, 0, "function 0: the float check cannot read its body");
+    nan_bytes("an unwrapped f32.add", unwrapped, sizeof unwrapped, 0, "function 0: f32.add is not wrapped");
+    nan_bytes("a module cut inside its header", unwrapped, 6, 0, "the float check cannot read the module");
+}
+
 static void run_refusals(const char* dll, const char* wasm_dir)
 {
     refuse(dll, wasm_dir, "slot without an adapter",
@@ -418,6 +449,7 @@ int main(int argc, char** argv)
     run_modules(argv[1], argv[2], argv[3]);
     run_refusals(argv[1], argv[3]);
     run_nan(argv[1], argv[3]);
+    run_nan_bytes();
     run_numbers();
     if (failures) {
         fprintf(stderr, "%d checks failed\n", failures);

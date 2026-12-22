@@ -416,6 +416,7 @@ int wl_nan_check(const unsigned char* wasm, size_t size, char* words, size_t wor
         unsigned long length = u32_at(&r);
         reader section;
         if (r.bad || (unsigned long)(r.end - r.at) < length) {
+            r.bad = 1;
             break;
         }
         section.at = r.at;

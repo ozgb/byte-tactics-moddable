@@ -3166,6 +3166,38 @@ class HeadBuildCoreTests(unittest.TestCase):
         with self.assertRaises(hb.Refused):
             hb.unpack_layer(io.BytesIO(tar_of([info("agent-rootfs.tar", data=b"agent")])), self.tmp / "none")
 
+    def add_submodule(self):
+        sub = self.tmp / "sub"
+        sub.mkdir()
+        (sub / "lapi.c").write_text("lua\n")
+        subprocess.run(["git", "init", "-q", str(sub)], check=True, env=self.env)
+        subprocess.run(["git", "-C", str(sub), "add", "-A"], check=True, env=self.env)
+        subprocess.run(["git", "-C", str(sub), "commit", "-qm", "sub"], check=True, env=self.env)
+        subprocess.run(["git", "-C", str(self.repo), "-c", "protocol.file.allow=always", "submodule", "add", "-q", str(sub),
+                        "lua/vendor/lua"], check=True, env=self.env, capture_output=True)
+        subprocess.run(["git", "-C", str(self.repo), "commit", "-qm", "submodule"], check=True, env=self.env)
+        return subprocess.run(["git", "-C", str(sub), "rev-parse", "HEAD"], check=True, capture_output=True,
+                              text=True).stdout.strip()
+
+    def test_submodule_comes_from_the_repos_own_objects(self):
+        commit = self.add_submodule()
+        code, out, _ = self.headbuild()
+        self.assertEqual(code, 0, out)
+        self.assertIn(f"submodule lua/vendor/lua at {commit[:12]} (from ", out)
+        exported = self.tmp / "out" / "tree" / "lua" / "vendor" / "lua"
+        self.assertEqual((exported / "lapi.c").read_text(), "lua\n")
+        self.assertFalse((exported / ".git").exists())
+        self.assertEqual(hb.gitlinks(self.repo, "HEAD"), [("lua/vendor/lua", commit)])
+
+    def test_submodule_with_no_objects_and_no_https_url_is_refused(self):
+        self.add_submodule()
+        shutil.rmtree(self.repo / ".git" / "modules")
+        shutil.rmtree(self.repo / "lua" / "vendor" / "lua")
+        code, _, err = self.headbuild()
+        self.assertEqual(code, 2)
+        self.assertIn("no https url", err)
+        self.assertFalse(self.log.exists())
+
     def test_launch_records_the_image(self):
         record = ln.record_launch(self.tmp, self.image, self.datakit)
         self.assertEqual(record, {"image": str(self.image), "sha256": self.sha, "datakit": str(self.datakit)})

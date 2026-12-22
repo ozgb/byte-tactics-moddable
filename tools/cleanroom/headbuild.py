@@ -18,7 +18,9 @@ VERDICT in ID`): that is the verdict the head carries.
 With `--core` it builds the engine core instead, in the session image's own userland: it unpacks the root layer of the
 `.smolmachine` IMAGE (once, into a cache keyed by the image's sha256), and runs the build in a bubblewrap container whose
 root is that layer, read-only, with the tree at /work, a fresh cargo home at /home/agent/.cargo and the data kit read-only
-at /data, the paths of a session. The container fetches the crates with network (`cargo fetch` in each crate, which runs
+at /data, the paths of a session. Each git submodule the head pins (btm's `lua/vendor`) goes into the tree at its pinned
+commit first, taken from TREE's own submodule objects when they hold it and else fetched over https from the url in the
+head's `.gitmodules` (that commit only, on the host). The container fetches the crates with network (`cargo fetch` in each crate, which runs
 none of the tree's code), then builds with none: `sh build_modules.sh` (when the crate has one) and `cargo build --release`
 in the crate directory (`core` by default). The core is `target/release/core`. With `--session S` it compares it with every
 core request's `S/gate/ID/core` and ends `headbuild: same core, judged VERDICT in ID`; with `--core-file FILE` with FILE.
@@ -29,7 +31,7 @@ Without `--session`, `--module` or `--core-file` it only builds and prints the s
 Exit status: 0 when the head's module (or core) equals FILE, or the one of a request of S, or when nothing is compared; 1
 when it differs from each (it then prints the sizes of the sections that differ from the last one and both producers
 sections, for a module); 2 when it refuses (a toolchain at another version, an OUT that is not empty, a commit that does
-not resolve, an image other than the session's); 3 when the build fails.
+not resolve, an image other than the session's, a submodule it cannot get); 3 when the build fails.
 """
 
 import argparse
@@ -197,6 +199,98 @@ def export_tree(repo, commit, dest):
     return sha
 
 
+def git_quiet_env():
+    """Return an environment for host git runs that reads no system or global config and never prompts."""
+    return {**os.environ, "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": os.devnull, "GIT_TERMINAL_PROMPT": "0",
+            "GIT_ALLOW_PROTOCOL": "https"}
+
+
+def gitlinks(repo, sha):
+    """Return [(path, commit)] for each submodule the tree of sha pins."""
+    listing = subprocess.run(["git", "-C", str(repo), "ls-tree", "-r", "-z", sha], capture_output=True, check=True).stdout
+    found = []
+    for entry in listing.split(b"\0"):
+        if entry.startswith(b"160000 commit "):
+            meta, path = entry.split(b"\t", 1)
+            found.append((path.decode(), meta.split()[2].decode()))
+    return found
+
+
+def submodule_entries(tree):
+    """Return {path: (name, url)} from the exported tree's .gitmodules."""
+    gitmodules = Path(tree) / ".gitmodules"
+    if not gitmodules.is_file():
+        return {}
+    run = subprocess.run(["git", "config", "--file", str(gitmodules), "--get-regexp", r"^submodule\..*\.(path|url)$"],
+                         capture_output=True, text=True, env=git_quiet_env())
+    keys = {}
+    for line in run.stdout.splitlines():
+        key, _, value = line.partition(" ")
+        name, _, field = key.removeprefix("submodule.").rpartition(".")
+        keys.setdefault(name, {})[field] = value
+    return {entry["path"]: (name, entry.get("url")) for name, entry in keys.items() if "path" in entry}
+
+
+def has_commit(git_dir, commit):
+    """Return whether the git directory git_dir holds commit."""
+    return subprocess.run(["git", "--git-dir", str(git_dir), "cat-file", "-e", f"{commit}^{{commit}}"],
+                          capture_output=True, env=git_quiet_env()).returncode == 0
+
+
+def local_submodule_source(repo, path, name, commit):
+    """Return a git directory of repo's own that holds a submodule's commit, or None."""
+    common = subprocess.run(["git", "-C", str(repo), "rev-parse", "--path-format=absolute", "--git-common-dir"],
+                            capture_output=True, text=True)
+    candidates = [Path(repo) / path / ".git"]
+    if common.returncode == 0:
+        modules = Path(common.stdout.strip()) / "modules"
+        candidates += [modules / name, modules / path]
+    for candidate in candidates:
+        if candidate.is_file() and candidate.read_text().startswith("gitdir: "):
+            candidate = (candidate.parent / candidate.read_text().removeprefix("gitdir: ").strip()).resolve()
+        if candidate.is_dir() and has_commit(candidate, commit):
+            return candidate
+    return None
+
+
+def export_submodules(repo, sha, tree, work, out):
+    """Write each submodule the head pins into the exported tree at its pinned commit, from repo's own objects or fetched.
+
+    A submodule is fetched over https from its .gitmodules url, at the pinned commit only, into WORK/modules: git archive
+    leaves submodules out, and the offline build has no network.
+    """
+    links = gitlinks(repo, sha)
+    entries = submodule_entries(tree) if links else {}
+    for index, (path, commit) in enumerate(links):
+        if any(part in ("", ".", "..", ".git") for part in path.split("/")):
+            raise Refused(f"submodule path {path!r} of {sha} is not a plain relative path")
+        name, url = entries.get(path, (path, None))
+        source = local_submodule_source(repo, path, name, commit)
+        if source is not None:
+            origin = f"from {source}"
+        else:
+            if not url or not url.startswith("https://"):
+                raise Refused(f"submodule {path} at {commit[:12]} is not in {repo} and .gitmodules gives no https url for it: "
+                              f"run git submodule update --init in {repo}")
+            source = work / "modules" / f"{index}.git"
+            subprocess.run(["git", "init", "-q", "--bare", str(source)], check=True, capture_output=True, env=git_quiet_env())
+            fetch = subprocess.run(["git", "--git-dir", str(source), "fetch", "-q", "--depth", "1", "--no-tags", url, commit],
+                                   capture_output=True, text=True, env=git_quiet_env())
+            if fetch.returncode != 0 or not has_commit(source, commit):
+                raise Refused(f"fetching submodule {path} at {commit[:12]} from {url} failed: "
+                              f"{(fetch.stderr.strip().splitlines() or ['no commit'])[-1]}")
+            origin = f"fetched from {url}"
+        dest = Path(tree) / path
+        dest.mkdir(parents=True, exist_ok=True)
+        archive = subprocess.Popen(["git", "--git-dir", str(source), "archive", "--format=tar", commit], stdout=subprocess.PIPE,
+                                   env=git_quiet_env())
+        with tarfile.open(fileobj=archive.stdout, mode="r|") as tar:
+            tar.extractall(dest, filter="data")
+        if archive.wait() != 0:
+            raise Refused(f"git archive of submodule {path} at {commit[:12]} failed")
+        print(f"submodule {path} at {commit[:12]} ({origin})", file=out)
+
+
 def session_requests(session, name="module.wasm"):
     """Return [(request id, the file's bytes, result or None)] for each gate request of a session the broker kept that has it."""
     found = []
@@ -355,6 +449,7 @@ def run_core(args, out):
     crate = args.crate or "core"
     if not (tree / crate / "Cargo.toml").is_file():
         raise Refused(f"{crate}/Cargo.toml is not in {head}")
+    export_submodules(args.repo, head, tree, work, out)
     root = image_root(image, args.root_cache, sha)
     cargo = work / "cargo"
     cargo.mkdir()

@@ -297,6 +297,27 @@ reads or moves the game clock. The sound log records each request (`music_catego
 `music_resume` and `music_volume`, `docs/sound-log.md`), and the gate's host writes
 them from the calls; a test-mode run makes them at the ticks the stored logs say, and the stored recordings hold the `PRESENTATION_INPUT_TRACK_END` the gate's host sends for each fade (`docs/presentation-gate.md`, "The music's fades"), and none for a track, which a test-mode run never plays.
 
+**Where a narration file is.** The mission's file (its `.OTA`, the `GlobalHeader` record) names both files: a briefing's narration
+by its entry `<language>narration` when it has one and by `narration` otherwise, and the glamour screen's sound by `glamoursound`,
+which has no language form. An empty or missing entry names no file, and then the briefing or the glamour screen asks for no
+narration. From the name 3.1c builds the path in two steps, and the module builds the same path:
+
+1. `camps\briefs-<language>\<name>`, with the part of the path from its last `.` dropped (when it has one) and `.WAV` added. When
+   the game's data (its archives or its directory) holds a file of that path, it is the path.
+2. Otherwise `camps\briefs\<name>`, made the same way: `arm01` and `arm01.wav` both give `camps\briefs\arm01.WAV`, and the name
+   keeps the case of the entry. This is the path whether the data holds a file of it or not: a name with no file is still asked
+   for with `StartNarration`, the sound log still records its `narration` line, and the host's stream finds no file and plays
+   nothing.
+
+`<language>` is the player's language: 3.1c takes the first word of its command line that does not start with `-` or `/`, else the
+language its installation records, else `english`, so it always tries step 1, with `english` too. The game's data has
+`camps\briefs-french`, `camps\briefs-german`, `camps\briefs-italian` and `camps\briefs-spanish`, which hold briefing texts and no
+`.WAV`, and no `camps\briefs-english`, so with that data every narration and glamour sound path is the one of step 2, whatever the
+language. No import gives a module the player's language, as for the data language directory (`docs/module-abi.md`, section 18.3),
+so step 1 is outside the contract: a module asks for the path of step 2. The briefing's text follows the same rule, from
+`<language>brief` or `brief`, with `.TXT` in place of `.WAV`. The sound log's `narration` line holds the file's name only, so no
+stored output shows the directory (`docs/presentation-gate.md`, "What no stored run judges of the music").
+
 **The battle's mood.** The module turns the category to 1 (the busy mood) or 0 (the calm mood) from samples of the battle's
 activity, as 3.1c does, with five values that last the whole session: the music clock's reading at the last sample, the
 sample count, the last mood, the activity meter's 30 amounts and which of them is the current one. Only the meter (its

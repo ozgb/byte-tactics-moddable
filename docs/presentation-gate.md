@@ -263,9 +263,48 @@ gaps of 0, 121 and 1000 frames); 38 and 121 are the counts of 3.1c's timers. The
 the ends of the reference's own fades, which the gate's host writes from the sound log's lines as the module's host writes them from its
 calls; a host that hosts a module sends the ends of the module's fades, never the recording's.
 
-What the module decides from `TrackCount` and `Playing` is judged only through what it decides: the picks (the `music_track` lines and
-the draws of the view stream that the `View` counts hold) and the requests that follow. A module that skips a read, or reads more
-often than 3.1c, is not caught.
+**What no stored run judges of the music.** Each behaviour below is the module's (`docs/presentation-interface.md`, section 4,
+"`music`"), and a module that gets it wrong still passes, since no stored output can differ. The first four cannot be judged by
+any stored run as the logs, the recording and the interface stand. The others are judged by no stored run yet: the next two need
+a host answer or a host input that no scenario can set, and a scenario of the game's own inputs reaches each of the last four.
+
+- **The reads of `TrackCount` and `Playing`.** A read is no request: neither the host nor 3.1c's test-mode run logs one, so what
+  the module decides from them is judged only through what it decides, the picks (the `music_track` lines and the draws of the
+  view stream that the `View` counts hold) and the requests that follow. A module that skips a read, or reads more often than
+  3.1c, is not caught.
+- **The directory of a narration file.** The sound log's `narration` line holds the file's name without its directory
+  (`narration arm01.WAV`, `docs/sound-log.md`), so no stored output shows the directory a module built, in any run, and the
+  mission's stored load records name no narration or glamour sound file. The rule is stated in `docs/presentation-interface.md`,
+  section 4, "Where a narration file is".
+- **A `frameTime` above 0.** The host passes 0 in every frame and a recording holds no frame time ("Running a module", "The frame
+  time"), so the music clock's reading from the frame time (`docs/presentation-interface.md`, section 4, "The battle's mood") is
+  never reached.
+- **A console music command with a value outside its range** (`musicmode` outside 0 to 4, `cdplay` below 0 or above the track
+  count). The module drops it (`docs/presentation-interface.md`, section 4, "The console's music commands"), where 3.1c's own run
+  asks for the category or the track it was given, a request the host refuses. A stored run of it would hold a request no module
+  may make, so none is recorded; `frontend-console-music` gives values in range only.
+- **A `Playing` answer of 1, and a `TrackCount` other than 16 or 0.** The gate's host answers `Playing` 0 in every run, as a
+  test-mode run's music device does, which never plays a track, and `TrackCount` 16 in a session that starts at the menus and 0
+  in one that starts in a match; no scenario line sets another answer. A run that judges another answer needs a host whose
+  answers a scenario sets, with the reference's run given the same answers.
+- **An end that finds no fade in progress.** Every `PRESENTATION_INPUT_TRACK_END` of the stored recordings is the end of a fade
+  ("The music's fades"): a test-mode run never plays a track, so no recording holds a track's end, and no stored run has a host
+  fade that runs on after the module's fade ended early (`docs/presentation-interface.md`, section 4, "When a fade ends"). A run
+  that reaches it needs the end of a track, which no scenario can give.
+- **A pick with the playback order 1 to 3.** Every stored pick is made by category (4), the order every run starts with. A run
+  that starts at the menus reaches the others with the music page's playback order button before a pick. Orders 0 and 5 or more
+  come only from saved settings, which the interface does not carry.
+- **The briefing's `SHUTUP` button, and the glamour screen's narration.** No stored run presses `SHUTUP`, and the one stored
+  glamour screen (`frontend-endmission`) is of a mission whose file names no glamour sound. Of the game's missions, three name
+  one: `Krogoth Encounter`, `EXP1AC12` and `EXP1CC12`. A run that wins one of them and plays on through its glamour screen
+  reaches it; the directory of its file is still not judged (above).
+- **`music_pause` and `music_resume`.** No stored session opens the in-match options menu while its player plays or is paused:
+  the sessions that open it (`ui-dialogs` among them) start in a match, which has no tracks, and their player is stopped there,
+  and no session that starts at the menus opens it in its match.
+- **The music page's Undo Changes and the options' Cancel with tracks in a match, or with the track display above 1.** A
+  session with tracks starts at the menus, and no stored one opens the music page in its match (a session that starts in a match
+  has no tracks, `docs/presentation-interface.md`, section 4); `frontend-menu-settings`, the one that opens it in its menus,
+  shows track 1 when it presses them.
 
 ### The three others
 

@@ -174,9 +174,9 @@ traces of the run that wrote it, without the presentation and without the scenar
   what the check below finds.
 
 `tools/reference.py --check` plays each scenario with `input` lines a second time, from the `commands.txt` of its own
-run in the same mode (the run `<scenario>+commands`). A scenario with `frontend 1` (`frontend-skirmish`, `frontend-endgame`, `frontend-cc-mission`, `frontend-endmission`, `frontend-menu-settings`, `frontend-still-mouse`, `frontend-console-music`, `frontend-music-undo`, `frontend-music-orders`, `frontend-krogoth-glamour`) is not played
+run in the same mode (the run `<scenario>+commands`). A scenario with `frontend 1` (`frontend-skirmish`, `frontend-endgame`, `frontend-cc-mission`, `frontend-endmission`, `frontend-menu-settings`, `frontend-still-mouse`, `frontend-console-music`, `frontend-music-undo`, `frontend-music-orders`, `frontend-krogoth-glamour`, `frontend-side0-after-core`) is not played
 again: a run from the file delivers no `input` lines, so its menus never start the match. The run must give the scenario's stored traces, and its
-`commands.txt` must decode to `reference/commands/<scenario>.txt`. A scenario of `COMMANDS_LEFT_OUT` in that tool has the lines of one event kind left out of its decoded records, in its own run and in its run from the file, each reported as `left` with its reason and issue, and the rest judged; an entry whose run has no such line fails until it is removed. `ui-console-unit-at-cursor` is listed: the unit its chat line makes is a `UNITS_CREATE` line of the modern build's log, which the reference build does not write. `REPLAY_LEFT_OUT` in that tool lists the
+`commands.txt` must decode to `reference/commands/<scenario>.txt`. A scenario of `COMMANDS_LEFT_OUT` in that tool has the lines of one event kind left out of its decoded records, in its own run and in its run from the file, each reported as `left` with its reason and issue, and the rest judged; an entry whose run has no such line fails until it is removed. `ui-console-unit-at-cursor` and `ui-console-wildcard-edge` are listed: the units their chat lines make are `UNITS_CREATE` lines of the modern build's log, which the reference build does not write. `REPLAY_LEFT_OUT` in that tool lists the
 scenarios whose run from the file still differs, each with the hashed field and its issue: their run is played and
 its records judged, its traces are reported as `left` and not judged, and an entry whose run turns equal fails until
 it is removed (under `--end-of-tick`, whose state leaves out the `view` row, an equal run is `left` too and fails nothing). The selection's bits (`Unit.flags` 0x10 and `selectState`, 0xc0) and the build menu's page bits (0x03c00000) are out of the trace and the view,
@@ -217,7 +217,10 @@ The text after the tick and the `+` of a `console` line (at most 79 characters) 
   feature's footprint back to the feature's own cell, and 0xffff when the cell has none. The cursor is a
   fixed input of a command, not state: the harness sets the point, the cell and the feature for the command and puts
   back what they held before when it returns, so the game's state holds no trace of them, and a command that moves
-  the cursor (`move`) changes nothing a later line or frame sees.
+  the cursor (`move`) changes nothing a later line or frame sees. The height and the feature are read again before each
+  line, so a line reads the sea level and the cell's feature that the lines before it in the same tick left
+  (`console-sealevel-cursor`: the UNITS_CREATE of a unit name after `sealevel 40` has `pos` y 40 where the ground is lower, and `burnone` after `feature` finds the
+  feature).
 - **The local player.** `localPlayer` is the slot whose view the game shows (the scenario's `local_player`), and
   `playerIndex` is the slot the interface shows resources and conditions of; they are equal until `control` or `view`
   changes them. A command that says "the local player" or "the viewing player" reads that field when delivered.
@@ -345,8 +348,10 @@ Each command below says its guards and then its events, in publication order. "T
 - **A unit type name typed alone.** The word is matched, in any case, against every unit type of the match, in type
   number order (a scenario names exactly one; the matching also takes `*` and `?`, which the scenario format does not
   allow). For each match: UNITS_CREATE with `player` argument 1 (default 0), `type` the type's number, and `pos` the
-  cursor position moved by the map's `SnapWorldPosToFootprint` for that type. (For a second match the position is moved
-  first by the previous unit's width; no scenario has one.) The units module makes the unit finished (outcome 1) or not
+  cursor position moved by the map's `SnapWorldPosToFootprint` for that type. (For each match after the first, the
+  position is first moved in x by minus the lowest x of the type's model; after each match it is moved in x by the highest x
+  of the type's model plus 32, and when that x is at or past the playable width (`edge`) it becomes 160 and z grows by 160.
+  No `console` line has a second match; `ui-console-wildcard-edge` types one through the chat line, near the right edge.) The units module makes the unit finished (outcome 1) or not
   (outcome 0: the type is 0 or not usable in this match, the player holds as many of it as the type allows, or the
   player has no free unit slot). The page does not define a player that does not exist: no scenario names one.
 - **`doubleshot`, `halfshot`, `radar`, `shootall`, `treedeath`.** Each toggles one bit of `uiOptionFlags`: 0x80,
@@ -558,6 +563,7 @@ No judged scenario has one of those, or uses a console command or an order kind 
 | console-features | judged | - |
 | console-ilose | judged | - |
 | console-iwin | judged | - |
+| console-sealevel-cursor | judged | - |
 | console-sight | judged | - |
 | console-units | judged | - |
 | display-chat-dither | left out | has `input` lines: it needs the presentation |
@@ -582,6 +588,7 @@ No judged scenario has one of those, or uses a console command or an order kind 
 | frontend-menu-settings | left out | has `input` lines: it needs the presentation, and the menus set up its match |
 | frontend-music-orders | left out | has `input` lines: it needs the presentation, and the menus set up its match |
 | frontend-music-undo | left out | has `input` lines: it needs the presentation, and the menus set up its match |
+| frontend-side0-after-core | left out | has `input` lines: it needs the presentation, and the menus set up its match |
 | frontend-skirmish | left out | has `input` lines: it needs the presentation, and the menus set up its match |
 | frontend-still-mouse | left out | has `input` lines: it needs the presentation, and the menus set up its match |
 | hailstorm-los-off | judged | - |
@@ -665,6 +672,7 @@ No judged scenario has one of those, or uses a console command or an order kind 
 | ui-chat-right-click | left out | has `input` lines: it needs the presentation |
 | ui-click-select | left out | has `input` lines: it needs the presentation |
 | ui-console-unit-at-cursor | left out | has `input` lines: it needs the presentation |
+| ui-console-wildcard-edge | left out | has `input` lines: it needs the presentation |
 | ui-ctrl-window | left out | has `input` lines: it needs the presentation |
 | ui-debug-keys | left out | has `input` lines: it needs the presentation |
 | ui-dialogs | left out | has `input` lines: it needs the presentation |

@@ -28,6 +28,7 @@ import coregate
 import eventdigest
 import oraclekit
 import presentationgate
+import reference
 import test_oraclekit
 
 BUILD = coregate.ROOT / "build" / "modern"
@@ -1169,6 +1170,17 @@ class Play(unittest.TestCase):
             self.assertEqual(found["status"], "differs")
             self.assertEqual(found["line"], 2)
             self.assertEqual(coregate.play_compare("commands", "alpha", COMMANDS_NONE), {"status": "equal"})
+
+    def test_the_kind_that_commands_left_out_names_is_left_out_of_the_commands(self) -> None:
+        run = COMMANDS_RUN.replace("end 1\n", "2 interface - 1 KIND_998 0c0d\nend 2\n")
+        with mock.patch.object(coregate, "REFERENCE", self.reference):
+            self.assertEqual(coregate.play_compare("commands", "beta", run)["status"], "differs")
+            with mock.patch.dict(reference.COMMANDS_LEFT_OUT, {"beta": ("KIND_998", "a test")}):
+                self.assertEqual(coregate.play_compare("commands", "beta", run),
+                                 {"status": "equal", "left_out": "1 KIND_998 command(s) left out"})
+                self.assertEqual(coregate.play_compare("commands", "beta", COMMANDS_RUN), {"status": "equal"})
+            with mock.patch.dict(reference.COMMANDS_LEFT_OUT, {"beta": ("KIND_999", "a test")}):
+                self.assertEqual(coregate.play_compare("commands", "beta", run)["status"], "differs")
 
     def test_the_first_difference_is_named(self) -> None:
         def first(kind: str) -> dict:

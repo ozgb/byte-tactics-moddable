@@ -391,7 +391,7 @@ amounts and its current one) is reset, at each match's load; the other three kee
   mood was 1, no later match of the session turns busy, since the new mood 1 is then the last mood, unless a console line
   sets category 1 and a sample turns it calm.
 
-The 175 stored recordings hold 11 mood changes, all in matches that begin in their scenario, and this rule gives exactly
+The 178 stored recordings hold 11 mood changes, all in matches that begin in their scenario, and this rule gives exactly
 those (`long-great-divide-2p` frames 29874, 35104, 37609, 41867, 44560 and 50384, `long-greenhaven-8p` frames 33538, 40489,
 50040 and 52921, and `skirmish4-long` frame 21514, the first to 1 and each later one to the other mood) and none in the other
 172. No stored run judges the live clock, the frames between a menu start and the match's first view, game type 3's last
@@ -526,7 +526,7 @@ controller) and the start positions are enums, and the map, the campaign and the
 and the host writes the setup log from it: it leaves out a value that is its default and the keys a mission decides (game
 type 1 reads `campaign` and `map` and the slots' `controller`, `side`, `team` and `color`), as section 3.6 says. The seeds are
 the scenario's and not in the record. The call returns 0 when the host accepts the setup and 1 when it refuses it; a refused call changes nothing and the session
-stays as it was, the one refusal of a call that does not end the run. The gate's host answers 0 to the one `StartMatch` of a recording whose match the menus start (`frontend 1`: `frontend-skirmish`, `frontend-endgame`, `frontend-cc-mission`, `frontend-endmission`, `frontend-menu-settings`, `frontend-still-mouse`, `frontend-console-music`, `frontend-music-undo`, `frontend-music-orders` and `frontend-krogoth-glamour`) when the setup log it writes from the record equals the scenario's (`docs/presentation-gate.md`, "The match the menus start"), and 1 to every other call: the first call of any other recording, a call after one it accepted, a setup that differs, and a side the data does not hold. The host refuses it while a match is loaded: 3.1c starts a match only from its menus, so a start between a
+stays as it was, the one refusal of a call that does not end the run. The gate's host answers 0 to the one `StartMatch` of a recording whose match the menus start (`frontend 1`: `frontend-skirmish`, `frontend-endgame`, `frontend-cc-mission`, `frontend-endmission`, `frontend-menu-settings`, `frontend-still-mouse`, `frontend-console-music`, `frontend-music-undo`, `frontend-music-orders`, `frontend-krogoth-glamour` and `frontend-side0-after-core`) when the setup log it writes from the record equals the scenario's (`docs/presentation-gate.md`, "The match the menus start"), and 1 to every other call: the first call of any other recording, a call after one it accepted, a setup that differs, and a side the data does not hold. The host refuses it while a match is loaded: 3.1c starts a match only from its menus, so a start between a
 `PRESENTATION_MATCH_LOADED` and the `PRESENTATION_MATCH_ENDED` that follows it is always refused. It also refuses a map or side
 the data does not hold, and fewer start positions than slots. The module is told what became of a match by `matchEvent`, whoever started it. `PRESENTATION_MATCH_LOADED` is on the first
 frame of every match (tick 0, with its view): of a match the module started with `StartMatch`, and equally of the match a
@@ -554,6 +554,6 @@ loaded definitions of units, weapons and features by the indices the view gives 
 
 A presentation module is judged on its display lists, its sound log, its UI log and its commands (the gate of #1286): the
 view and the input in, and those four out. The stored data is `reference/display`, `reference/displaylists`,
-`reference/views`, `reference/frames`, `reference/sounds`, `reference/ui` and `reference/commands` (`display`, `sounds` and `ui` cover 175 scenarios, `displaylists`, `views` and `frames` 65 and `commands` 72).
+`reference/views`, `reference/frames`, `reference/sounds`, `reference/ui` and `reference/commands` (`display`, `sounds` and `ui` cover 178 scenarios, `displaylists`, `views` and `frames` 65 and `commands` 74).
 
 A module is judged on the stored recordings by `tools/presentationgate.py` (`docs/presentation-gate.md`).

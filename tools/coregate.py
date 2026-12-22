@@ -500,7 +500,13 @@ def play_compare(kind: str, name: str, text: str, native: bool = False) -> dict:
         except ValueError as e:
             return {"status": "failed", "reason": cut("malformed commands.txt: %s" % e)}
         wanted = stored if stored is not None else interfacelog.INTERFACE_HEADER + "\n"
-        return play_difference(line_items(wanted), line_items(decoded))
+        import reference
+        left_out = reference.COMMANDS_LEFT_OUT.get(name)
+        count = 0
+        if left_out is not None:
+            decoded, count = interfacelog.leave_out(decoded, left_out[0])
+        found = play_difference(line_items(wanted), line_items(decoded))
+        return {**found, "left_out": "%d %s command(s) left out" % (count, left_out[0])} if count else found
     if stored is None:
         return {"status": "not_judged"}
     if kind == "sound":

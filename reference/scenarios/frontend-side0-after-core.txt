@@ -1,0 +1,24 @@
+# The menus to the first mission of Arm Campaign through New Campaign: a click on the Side1 picture selects Core, then a click on the Side0 picture selects Arm again, then Start and Start in the briefing, then 30 ticks with no input.
+frontend 1
+game_seed 1950
+crt_seed 2950
+view_seed 3950
+ticks 30
+input 0.20 mouse move 188 402
+input 0.21 mouse left down 188 402
+input 0.22 mouse left up 188 402
+input 0.52 mouse move 506 145
+input 0.53 mouse left down 506 145
+input 0.54 mouse left up 506 145
+input 0.94 mouse move 490 120
+input 0.95 mouse left down 490 120
+input 0.96 mouse left up 490 120
+input 0.130 mouse move 243 127
+input 0.131 mouse left down 243 127
+input 0.132 mouse left up 243 127
+input 0.170 mouse move 533 430
+input 0.171 mouse left down 533 430
+input 0.172 mouse left up 533 430
+input 0.232 mouse move 547 447
+input 0.233 mouse left down 547 447
+input 0.234 mouse left up 547 447

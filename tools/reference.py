@@ -236,6 +236,7 @@ REPLAY_LEFT_OUT: dict[str, str] = {
 }
 COMMANDS_LEFT_OUT: dict[str, tuple[str, str]] = {
     "ui-console-unit-at-cursor": ("UNITS_CREATE", "the reference build writes no interface record for the unit that a chat line makes, and the modern build's log holds it (#1840)"),
+    "ui-console-wildcard-edge": ("UNITS_CREATE", "the reference build writes no interface record for the units that a chat line makes, and the modern build's log holds them (#1840)"),
 }
 EVENT_LOGS: dict[str, str | None] = {}
 SETUP_LOGS: dict[str, str | None] = {}
@@ -1709,13 +1710,13 @@ def interface_report(scenarios: dict[str, Path], logs: dict[str, str | None], di
                 continue
             if got is not None and name in COMMANDS_LEFT_OUT:
                 kind, reason = COMMANDS_LEFT_OUT[name]
-                kept = [line for line in got.splitlines(keepends=True) if line.split(" ")[1:2] != [kind]]
-                if len(kept) == len(got.splitlines()):
+                kept, count = interfacelog.leave_out(got, kind)
+                if not count:
                     differing.append(name)
                     lines.append(f"DIFF {name} has no {kind} line to leave out: remove its COMMANDS_LEFT_OUT entry")
                     continue
-                lines.append(f"left {name} interface: {len(got.splitlines()) - len(kept)} {kind} line(s): {reason}")
-                got = "".join(kept)
+                lines.append(f"left {name} interface: {count} {kind} line(s): {reason}")
+                got = kept
             diff = interface_difference(stored.read_text(), got) if got is not None else f"the run wrote no {COMMANDS_FILE}"
             if diff:
                 differing.append(name)

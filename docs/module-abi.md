@@ -268,10 +268,11 @@ attributes:
   `memcmp`, `strcpy`, `strlen`, `strcmp`, `strncpy`, `_strcmpi`). There is no host libc and no
   exceptions or RTTI. C++ is compiled with `-fno-rtti -fno-exceptions`.
 - **WebAssembly features.** The reference modules use the WebAssembly 1.0 instructions plus
-  sign extension and bulk memory (which wasm-ld uses to zero bss). The engine's configuration
-  gives deterministic relaxed SIMD and NaN canonicalisation and has no threads or fuel; do not rely
-  on more than the reference modules use. A vector float operation has no wrapped form, so a module has none
-  (section 3.3).
+  sign extension and bulk memory (which wasm-ld uses to zero bss); do not rely on more than they use. The in-repo
+  game's engine is configured with deterministic relaxed SIMD and NaN canonicalisation, and with no threads or fuel,
+  but that is one host's configuration and not the ABI: a module makes its NaNs canonical itself (section 3.3) and
+  must not rely on a host doing it, as it meters itself (section 11). A vector float operation has no wrapped form, so
+  a module has none (section 3.3).
 - **Value types at the boundary** are i32, f32 and f64 only (section 7). No slot or import takes or
   returns an i64 or more than one result. An f32 crosses the boundary bit for bit: neither the host
   nor the module widens, rounds, canonicalises or otherwise converts it, and a NaN payload and a
@@ -320,6 +321,14 @@ the canonical NaN, positive with only the top bit of the payload set, in place o
 that type, a parameter included. A `select` with a type (0x1c), another constant (a negative NaN, or another payload),
 a different local in any of the three places, or any instruction between leaves the operation unwrapped.
 
+**Decoded instructions.** The rule is judged on the instructions as they decode, not on their bytes. A local index is
+its value, so an index written as an overlong LEB128 (`0x22 0x82 0x00` for local 2) is the same local as its shortest
+form. A constant is its four or eight bytes, so it is the canonical NaN exactly when its bits are 0x7fc00000 or
+0x7ff8000000000000, however a text form writes it. The reference pass and check read the text `wasm-tools print`
+writes, which shows the decoded index and the constant's bits, so they judge it this way; a loader or a pass that
+reads the binary decodes each LEB128 to its value before it compares the three locals, and compares a constant by
+its bits.
+
 **Every one.** Every operation of the list in every function the module defines is wrapped: in the start function, and
 in code that never runs (after an `unreachable`, a `return` or a `br`) as well.
 
@@ -331,23 +340,44 @@ shapes. The rule says nothing of other vector instructions.
 **The pass.** `tools/wasm_nan.py` is the reference pass, and the data kit carries it as a standalone script (standard
 library and `wasm-tools` only): `python3 wasm_nan.py module.wasm -o wrapped.wasm`, with `wasm-tools` found as the fuel
 pass finds it. It reads the text `wasm-tools print` writes, line by line, and was written against `wasm-tools` 1.262.0,
-`tools.wasm-tools` of the game manifest: a printer that lays the text out otherwise can make it misread a module. It adds one f32 local and one f64 local to each function that needs them, after the locals it has, so no
-index moves. It adds no function, loop or global, so a module burns the same fuel wrapped or not, and the fuel pass and
-this one give the same bytes in either order. It leaves an operation that is already wrapped as it is, so a second run
-changes nothing, and a module with nothing to wrap comes back byte for byte. It refuses a module with a vector float
-operation. `python3 wasm_nan.py module.wasm --check` prints a line for each operation that breaks the rule, in the
-loader's words (below), and exits 1 when there is one. The reference's `build` runs the pass on every game module before
-the fuel pass, and its `check` refuses a built module that breaks the rule. An implementation may run it or write its
-own pass from the rule above: the loader judges the module, never how the pass was made.
+`tools.wasm-tools` of the game manifest: a printer that lays the text out otherwise can make it misread a module. The
+pass does not check the version of `wasm-tools` it runs: its caller does, as the reference's `build`, `check` and
+`check-module` do, which stop when the `wasm-tools` they find is not that version. It adds one f32 local and one f64
+local to each function that needs them, after the locals it has, so no index moves. It adds no function, loop or global,
+so a module burns the same fuel wrapped or not, and the fuel pass and this one give the same bytes in either order. The
+fuel pass (section 11) adds no float operation and puts its instructions at the start of a function or of a loop body,
+never between an operation and its wrap, so a module wrapped and then metered still keeps the rule; a fuel pass of one's
+own keeps the rule as long as it does the same, adding no operation of the list and no instruction between an operation
+and its six. It leaves an operation that is already wrapped as it is, so a second run changes nothing, and a module with
+nothing to wrap comes back byte for byte. It refuses a module with a vector float operation. `python3 wasm_nan.py
+module.wasm --check` prints a line `FAIL <words>` on standard output for each operation that breaks the rule, in the
+loader's words (below) and in the order the loader meets them, and exits 1 when there is one and 0 when there is none.
+Either mode exits 2, with a message on standard error and no verdict on the module, when it could not run: the module
+cannot be read or the output written, `wasm-tools` is not found, or `wasm-tools` fails (a file that is not a module
+included). Wrapping a module with a vector float operation exits 1. The reference's `build` runs the pass on every game
+module before the fuel pass, and its `check` refuses a built module that breaks the rule. An implementation may run it
+or write its own pass from the rule above: the loader judges the module, never how the pass was made.
 
 **What the loader does.** Once a module compiles, and before its imports are linked and it is instantiated (so its
 start function has not run), the loader reads every function body it defines and refuses the module when an operation
 of the list is not wrapped or a vector float operation is there: class `nan_unwrapped`, naming the module (section
 5.2). The loader's words are `function <n>: <instruction> is not wrapped` or `function <n>: <instruction> is a vector
 float operation`, for the first such instruction, where *n* counts the module's functions with its imported ones first
-and *instruction* is the name above (`f32.add`). The core gate's `loader` group judges the class and the module
-(`docs/core-gate.md`, "loader and fuel"). The in-repo game's loader does not make the check: its engine canonicalises
-every NaN itself, so a module's results are the same there wrapped or not.
+and *instruction* is the name above (`f32.add`). The first is the one in the function of the lowest index *n* that has
+one, and the first in that function's body. The core gate's `loader` group judges the class and the module
+(`docs/core-gate.md`, "loader and fuel"). The in-repo game's loader does not make the check yet: that is a gap of that
+loader, not a case the rule allows, and no host rewrites a module when it loads it. #1881 adds the check to the
+reference's `check-module` (section 5.2) and to the game's loader. The in-repo engine canonicalises every NaN itself as
+well, so a module's results are the same there wrapped or not.
+
+**The manifest's `nan` entry** records the rule for the checks and for a record that names the manifest (section
+4.1). A loader does not read it: it applies the rule above to every module whether the entry is there or not, and
+whatever the entry holds, so an entry that is not an object, that has no `version`, or whose `version` is not 1 changes
+nothing at load, as an absent entry changes nothing. The fixture manifest has none (section 16), and the core gate's
+`loader` group refuses unwrapped modules under it. The reference's `check` refuses a game manifest whose `nan` is not
+exactly `{"rule": text, "version": 1}` with the pass's text: absent, not an object, without `version`, of another
+version or with another text. No vector gives a manifest of another version: a later version of the rule comes with
+the kit that states it.
 
 ## 4. The manifest
 
@@ -398,7 +428,7 @@ valid JSON to the loader, so the whole manifest is refused as not valid JSON. A 
 | `optional_imports` | the same shape as `imports`: the calls a module may import or not (section 9.1), for calls only a modded module makes; a name is in at most one of `imports` and `optional_imports`, and an entry with none has no `optional_imports`. Scripts' `{"mission": {"GetMissionParams": [["linear"], "void"]}}` (ozgb/btm#285) is the one entry today | loader (adapters); checks |
 | `publishes` | `{kind: payload size}`, the kinds the module may publish through `Emit` (the kind as a decimal string, the size in bytes; wind_meteors': `{"80": 36}`); each is a kind the route table (`data/routes.csv`, `docs/schedule.md`, "Routes") takes from the entry's outbox, its `interface` (its own effect kinds and the routed inbox kinds of other modules), with that kind's payload size | host (the `Emit` import); checks |
 | `fuel_budget` | fuel per tick, section 11; required unless `blocked`; a blocked entry may carry one, provisional and not judged, measured from the clean-room module the game runs (11.3) | host; loader (its range, 11.3); checks |
-| `size_budget` | the most bytes the `.wasm` may be; required unless `blocked`; a blocked entry may carry one, provisional and not judged: 1.3 times that clean-room module's size | checks; loader (a non-negative integer) |
+| `size_budget` | the most bytes the `.wasm` may be, as it ships: after the NaN pass (section 3.3) and the fuel pass (section 11), which the reference's build runs before its size check; required unless `blocked`; a blocked entry may carry one, provisional and not judged: 1.3 times that clean-room module's size | checks; loader (a non-negative integer) |
 | `cxx`, `c` | source files of the module in the reference repository | the reference build only; the kit's manifest leaves them out |
 
 A kind is one of `int`, `f32`, `f64`, `void` (a result only), `linear`, `block`, `scratch`, `handle`
@@ -418,7 +448,7 @@ check uses (section 14).
 
 ### 4.3 The layout version
 
-`layout.json` carries `layout_version`. The manifest states the version a module was built against in the `layout` of the module's entry, and the version of the core in the top-level `layout`. All of them equal `layout_version`, and a change of the layout of any record the block holds (a field added, moved or resized) raises the version, the manifest's fields with it. The manifest checks of the repository and the kit's export refuse a manifest whose fields differ from the version. A module's own manifest, embedded in its `.wasm`, repeats its entry, so a set of modules built against another layout is refused when the set is loaded.
+`layout.json` carries `layout_version`. The manifest states the version a module was built against in the `layout` of the module's entry, and the version of the core in the top-level `layout`. All of them equal `layout_version`, and a change of the layout of any record the block holds (a field added, moved or resized) raises the version, the manifest's fields with it. The manifest checks of the repository and the kit's export refuse a manifest whose fields differ from the version. A module's own manifest, embedded in its `.wasm`, repeats its entry, so a host that reads it can tell a set of modules built against another layout. The reference's loader reads neither the manifest's `layout` nor a module's own manifest, and no vector or run gives a manifest or a module of another version: the core gate's table has no class for such a refusal and section 5.2's order no place, so a host that refuses such a set chooses the class and the place itself (section 17 says the same of the presentation module).
 
 A module's embedded manifest counts towards its size, so a `size_budget` is at least twice the larger of the module's built size without it and the budget before it.
 
@@ -432,7 +462,7 @@ A module's embedded manifest counts towards its size, so a `size_budget` is at l
    by the time a module that needs it is loaded is an instantiation error (the loader can stub missing
    imports as traps; the game does not ask for that).
 4. For each module the game loads: check the interface majors (section 10); zero its window; compile it; check its
-   float operations (section 3.3; the in-repo game leaves this to its engine); link its imports; instantiate it (this runs the start function); look up each name of `exports` as a
+   float operations (section 3.3; the in-repo game's loader does not check them yet); link its imports; instantiate it (this runs the start function); look up each name of `exports` as a
    function export and fill free table entries (2.3); read each name of `data` as an i32 global
    export, whose value is the address of the data word (section 8).
    The game loads every manifest entry that is not `blocked`, in manifest order, and every `blocked` entry
@@ -1223,7 +1253,8 @@ A module's budget belongs to that build.
   the busiest tick (`tools/reference.py` reports both, the load as `load`). The budget covers the larger of the two.
   A blocked entry has them too: ten times the larger window (and 1.3 times the size) of the clean-room module the game ran in the tier,
   provisional where that run stopped early. The oracle gate does not judge them (above). The reference's `statics` run checks its stubbed run against the same budget.
-- `size_budget` is the most bytes the module's `.wasm` may be; the reference's `check` fails above it.
+- `size_budget` is the most bytes the module's `.wasm` may be, judged on the file as it ships, wrapped (section 3.3)
+  and metered; the reference's `check` fails above it.
 
 ## 12. No hidden state
 
@@ -1525,7 +1556,7 @@ The values below are read from the files named; they are copied here for orienta
 | `fuel` | version 1 | none |
 | `nan` | version 1 | none |
 | `majors` | one per interface header, as `wasm/modules.json` records them; they move with the headers | none |
-| module `wind_meteors` | `data_base` 196608 (0x30000), `table_base` 48, `fuel_budget` 250, `size_budget` 13100 | |
+| module `wind_meteors` | `data_base` 196608 (0x30000), `table_base` 48, `fuel_budget` 920, `size_budget` 27000 | |
 | the 14 subsystems | entry *i* (1 to 14, section 2.1): `data_base` 0x30000 + *i* * 0x8000, `table_base` 48 + *i* * 32 | |
 | module `presentation` | entry 15: `data_base` 0xA8000 (688128), `table_base` 528, `blocked`, no budgets | |
 | module `rust` | | `data_base` 65536, `table_base` 16 |
@@ -1608,7 +1639,7 @@ It has no sim seam and no outbox in the glue tables of `tools/wasm_glue.py`: no 
   4.3) are read by the reference's checks and not by its loader, and no vector or run gives a manifest of another layout version, so
   whether a core checks the `layout` of the manifest it carries is its own choice.
 - **The order.** The first of these that applies refuses the module: the interface majors (section 10.2), the compile, the float
-  operations (section 3.3; the in-repo game leaves them to its engine), the import check, the instantiation (an import of a type
+  operations (section 3.3; the in-repo game's loader does not check them yet), the import check, the instantiation (an import of a type
   other than the host's, a memory or table import whose limits do not fit, or a trap in the start function), the exports (`Load`,
   `Frame` and `Shutdown` as function exports of the entry's kinds, class `export`), and last `__fuel_set` and `__fuel_get`, which
   the host needs to meter a frame. These are the steps of section 5.2 in the order `docs/core-gate.md`, "loader and fuel", gives

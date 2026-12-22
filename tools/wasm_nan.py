@@ -25,6 +25,11 @@ moves; it adds no function, loop or global, so the fuel pass (wasm_fuel.py) coun
 two passes give the same bytes in either order. An operation that is already wrapped is left as it is, and a module
 with nothing to wrap comes back byte for byte. A vector float operation has no wrapped form, and the pass refuses the
 module. `--check` lists every operation that is not wrapped and every vector float operation, as a loader refuses them.
+
+`--check` prints a `FAIL` line on standard output for each operation that breaks the rule and exits 1 when there is one,
+0 when there is none. Either mode exits 2, with a message on standard error, when it could not run: the module or the
+output cannot be read or written, wasm-tools is not found, or wasm-tools fails. Wrapping a module with a vector float
+operation exits 1. The pass does not check the version of wasm-tools it runs: the caller does.
 """
 
 import argparse
@@ -54,17 +59,24 @@ class NanError(Exception):
     pass
 
 
+class ToolError(NanError):
+    """wasm-tools could not be found or run, or failed: no verdict on the module."""
+
+
 def find_wasm_tools(path=None):
     found = path or os.environ.get("WASM_TOOLS") or shutil.which("wasm-tools")
     if not found:
-        raise NanError("wasm-tools not found: pass --wasm-tools, set WASM_TOOLS or put wasm-tools on PATH")
+        raise ToolError("wasm-tools not found: pass --wasm-tools, set WASM_TOOLS or put wasm-tools on PATH")
     return found
 
 
 def tool(wasm_tools, args, data):
-    result = subprocess.run([wasm_tools, *args], input=data, capture_output=True)
+    try:
+        result = subprocess.run([wasm_tools, *args], input=data, capture_output=True)
+    except OSError as e:
+        raise ToolError(f"cannot run {wasm_tools}: {e.strerror or e}") from e
     if result.returncode:
-        raise NanError(f"wasm-tools {' '.join(args)} failed: {result.stderr.decode(errors='replace').strip()}")
+        raise ToolError(f"wasm-tools {' '.join(args)} failed: {result.stderr.decode(errors='replace').strip()}")
     return result.stdout
 
 
@@ -220,23 +232,41 @@ def main():
     parser.add_argument("--wasm-tools")
     parser.add_argument("--check", action="store_true", help="list what breaks the rule instead of wrapping")
     args = parser.parse_args()
-    with open(args.module, "rb") as f:
-        data = f.read()
+    if not args.check and not args.output:
+        parser.error("-o is needed")
     try:
+        data = read_module(args.module)
         if args.check:
             problems = check(data, args.wasm_tools)
             for problem in problems:
                 print("FAIL", problem)
             return 1 if problems else 0
-        if not args.output:
-            parser.error("-o is needed")
         result = wrap(data, args.wasm_tools)
+        write_module(args.output, result)
+    except ToolError as e:
+        print(f"wasm_nan.py: could not run: {e}", file=sys.stderr)
+        return 2
     except NanError as e:
-        sys.exit(str(e))
-    with open(args.output, "wb") as f:
-        f.write(result)
+        print(f"wasm_nan.py: {e}", file=sys.stderr)
+        return 1
     print(f"wrapped {args.module}: {len(data)} -> {len(result)} bytes")
     return 0
+
+
+def read_module(path):
+    try:
+        with open(path, "rb") as f:
+            return f.read()
+    except OSError as e:
+        raise ToolError(f"cannot read {path}: {e.strerror or e}") from e
+
+
+def write_module(path, data):
+    try:
+        with open(path, "wb") as f:
+            f.write(data)
+    except OSError as e:
+        raise ToolError(f"cannot write {path}: {e.strerror or e}") from e
 
 
 if __name__ == "__main__":

@@ -218,10 +218,76 @@ class Wrap(unittest.TestCase):
             wrapped = wn.wrap(assemble(broken), tools)
             self.assertEqual(wn.check(wrapped, tools), [])
 
+    def test_an_overlong_local_index_is_the_same_local(self):
+        tools = wasm_tools()
+        data = assemble(wrapped_by_hand())
+        at = data.index(b"\x0a\x18\x01\x16")
+        code = data[at + 4:].replace(b"\x22\x02", b"\x22\x82\x00").replace(b"\x20\x02", b"\x20\x82\x00")
+        overlong = data[:at] + b"\x0a\x1b\x01\x19" + code
+        self.assertEqual(len(code), 0x19)
+        self.assertEqual(wn.check(overlong, tools), [])
+        self.assertEqual(wn.wrap(overlong, tools), overlong)
+
     def test_the_manifest_records_the_rule(self):
         with open(os.path.join(ROOT, "wasm", "modules.json")) as f:
             nan = json.load(f)["nan"]
         self.assertEqual(nan, {"rule": wn.RULE, "version": wn.VERSION})
+
+
+class Command(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        import tempfile
+        cls.dir = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(cls.dir.cleanup)
+        cls.tools = wasm_tools()
+        cls.files = {}
+        for name, data in (("unwrapped", assemble(wrapped_by_hand(between="nop"))), ("wrapped", assemble(wrapped_by_hand())),
+                           ("vector", assemble(VECTOR)), ("junk", b"not a module")):
+            cls.files[name] = os.path.join(cls.dir.name, name + ".wasm")
+            with open(cls.files[name], "wb") as f:
+                f.write(data)
+
+    def run_pass(self, *args, tools=None):
+        cmd = [sys.executable, os.path.join(HERE, "wasm_nan.py"), *args, "--wasm-tools", tools or self.tools]
+        return subprocess.run(cmd, capture_output=True, text=True)
+
+    def assert_could_not_run(self, result, words):
+        self.assertEqual(result.returncode, 2, result.stderr)
+        self.assertEqual(result.stdout, "")
+        self.assertIn(words, result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+
+    def test_check_passes_a_wrapped_module(self):
+        result = self.run_pass(self.files["wrapped"], "--check")
+        self.assertEqual((result.returncode, result.stdout, result.stderr), (0, "", ""))
+
+    def test_check_prints_each_problem_on_standard_output(self):
+        result = self.run_pass(self.files["unwrapped"], "--check")
+        self.assertEqual((result.returncode, result.stdout, result.stderr), (1, "FAIL function 0: f32.add is not wrapped\n", ""))
+
+    def test_a_module_that_cannot_be_read_is_not_a_verdict(self):
+        missing = os.path.join(self.dir.name, "missing.wasm")
+        self.assert_could_not_run(self.run_pass(missing, "--check"), f"cannot read {missing}")
+        self.assert_could_not_run(self.run_pass(missing, "-o", os.path.join(self.dir.name, "out.wasm")), "cannot read")
+
+    def test_no_wasm_tools_is_not_a_verdict(self):
+        missing = os.path.join(self.dir.name, "no-wasm-tools")
+        self.assert_could_not_run(self.run_pass(self.files["unwrapped"], "--check", tools=missing), f"cannot run {missing}")
+
+    def test_a_failing_wasm_tools_is_not_a_verdict(self):
+        self.assert_could_not_run(self.run_pass(self.files["junk"], "--check"), "wasm-tools print - failed")
+
+    def test_wrapping_a_vector_float_operation_is_refused(self):
+        result = self.run_pass(self.files["vector"], "-o", os.path.join(self.dir.name, "out.wasm"))
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("f32x4.add is a vector float operation", result.stderr)
+
+    def test_wrapping_writes_a_module_that_keeps_the_rule(self):
+        out = os.path.join(self.dir.name, "wrapped_out.wasm")
+        result = self.run_pass(self.files["unwrapped"], "-o", out)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.run_pass(out, "--check").returncode, 0)
 
 
 def main():

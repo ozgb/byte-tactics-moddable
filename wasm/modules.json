@@ -179,7 +179,8 @@
     },
     "engine_host": {
       "Fail": [["linear", "int"], "void"],
-      "Log": [["linear", "int"], "void"]
+      "Log": [["linear", "int"], "void"],
+      "TestMode": [[], "int"]
     },
     "features": {
       "UpdateFeatures": [[], "void"],
@@ -587,7 +588,8 @@
       "imports": {
         "engine_host": {
           "Fail": [["linear", "int"], "void"],
-          "Log": [["linear", "int"], "void"]
+          "Log": [["linear", "int"], "void"],
+          "TestMode": [[], "int"]
         }
       }
     },

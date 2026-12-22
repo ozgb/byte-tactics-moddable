@@ -295,7 +295,7 @@ canonical in its own code, after linking, as it carries its own fuel (section 11
 bytes of the module's digest: no host rewrites a module when it loads it, and the loader refuses a module that breaks
 the rule. The rule is `nan` of the game manifest, version 1, so a record that names the manifest names the rule.
 Every module the loader loads keeps it, the presentation module (section 17) included, whose frames are judged byte
-for byte.
+for byte, and the engine module (section 19), whose answers are the other modules' arguments.
 
 **What a module wraps.** These operations, and no others:
 
@@ -437,6 +437,9 @@ valid JSON to the loader, so the whole manifest is refused as not valid JSON. A 
 | `fuel_budget` | fuel per tick, section 11; required unless `blocked`; a blocked entry may carry one, provisional and not judged, measured from the clean-room module the game runs (11.3) | host; loader (its range, 11.3); checks |
 | `size_budget` | the most bytes the `.wasm` may be, as it ships: after the NaN pass (section 3.3) and the fuel pass (section 11), which the reference's build runs before its size check; required unless `blocked`; a blocked entry may carry one, provisional and not judged: 1.3 times that clean-room module's size | checks; loader (a non-negative integer) |
 | `cxx`, `c` | source files of the module in the reference repository | the reference build only; the kit's manifest leaves them out |
+
+The entries' order is the order a host loads them in (section 5.1). The engine module's entry is the first, so a core
+that loads it loads it before every other module, since the others import from it (section 19).
 
 A kind is one of `int`, `f32`, `f64`, `void` (a result only), `linear`, `block`, `scratch`, `handle`
 (section 7). A signature has at most 16 arguments and at most one result. `exports` and `data`
@@ -846,7 +849,7 @@ a TDF record, a bank of saved-game items (`HapiBank`).
 
 ### 8.2 The loader data words
 
-A module exports the **data words** its entry lists: four, five for economy, pathfinding and players (with `g_region`), and four for los_radar (`g_game`, `g_simGlobals`, `g_blockBase` and `g_region`: its entry leaves `g_extTdf` out, since it reads its files itself and builds no data path). Each is an exported i32 global whose value is the address, in
+A module exports the **data words** its entry lists: four, five for economy, pathfinding and players (with `g_region`), four for los_radar (`g_game`, `g_simGlobals`, `g_blockBase` and `g_region`: its entry leaves `g_extTdf` out, since it reads its files itself and builds no data path), and three for the engine module (`g_game`, `g_simGlobals` and `g_blockBase`: it builds no data path and takes no region, section 19). Each is an exported i32 global whose value is the address, in
 the module's window, of a 4-byte location (`g_extTdf`: a 4-byte area). The name list is `data` of the
 module's manifest entry. The loader reads each global once, when the module is loaded. **The host
 writes the words before every slot call, so a module may assume they are set whenever a slot runs**,
@@ -932,8 +935,8 @@ answers `GameRand`, `RandomInt`, `SimAlloc`, `SimFree`, `SimRealloc`, `LoadAlloc
 through the engine module's slot of the same name, `SimAllocTagged` through its `SimAlloc` with the size, and every import of
 the `network` group (`interfaces/network.h`) through its slot of the same name; it answers the rest itself (`FatalError`,
 `BuildDataPath`, the TDF, bank and GAF services, `GetCobChecksum`, `GetSlotDpid`, `FindSlotByDpid`, `SchedPassDeliver` and
-`Emit`). The behaviour below is the same either way, and a module cannot tell which answers: the names, kinds, majors and
-refusal texts do not change. The in-repo game loads no engine module.
+`Emit`). The behaviour below is the same either way, in a test-mode run and in a live run, and a module cannot tell which answers: the
+names, kinds, majors and refusal texts do not change. The in-repo game loads no engine module.
 
 | Import | Signature (kinds) | Behaviour |
 | --- | --- | --- |
@@ -1796,7 +1799,7 @@ of Milestone 2: where it says a later milestone revisits a point, nothing here d
 | process | once, before the first match | `orders.RegisterAllOrderTypes`, inside its own load bracket (section 18.4). It draws nothing and publishes nothing |
 | match load | before tick 1, outside any tick | the 27 steps, then the start units, then the players phase on the load stream (`docs/schedule.md`). What a step publishes with `Emit` is delivered at once |
 | reload | during play, between ticks | `UNITS_RELOAD_TYPE` in units' `Apply`, and `ai.LoadProfiles` after `AI_RELOAD_PROFILES` (section 18.6) |
-| match end | after the last tick | nothing of a module. The engine drops the state block and leaves the load region as it is until the next match's load begins, which resets it (section 18.4); the `Free` slots of the engine are not module slots, since no trace row sees what they do |
+| match end | after the last tick | nothing of a module. The engine drops the state block and leaves the load region as it is until the next match's load begins, which resets it (section 18.4); a host that loads the engine module keeps the three load words of the block's header through the drop (section 19, "What it keeps"); the `Free` slots of the engine are not module slots, since no trace row sees what they do |
 
 ### 18.3 What a load slot may use
 
@@ -1994,6 +1997,7 @@ carries none until a module of it is measured (section 11.3).
 | --- | --- | --- |
 | `Fail` | `[linear, int] -> void` | ends the run with the message, the bytes at the address of the length given (no NUL), once the call has unwound; the call does not return to the module (below) |
 | `Log` | `[linear, int] -> void` | writes the message, given the same way, as a diagnostic line; it changes nothing of the run |
+| `TestMode` | `[] -> int` | returns 1 in a test-mode run and 0 in a live run; the answer is the same for the whole run, and the call changes nothing, so the module may make it whenever it needs the mode |
 
 **How the others reach it.** A host that loads the engine module loads it first, since every other module imports from it, and
 defines each import of section 9.3, "Who answers a service", that the module answers as a call of the slot named there. The
@@ -2004,8 +2008,10 @@ counter, and it counts towards the cap of module calls on the stack.
 
 **What each slot does.** A service's slot does what section 9.3 states for the service, malformed arguments included. A
 network slot does what the network call does outside a net game (`interfaces/network.h`): it sends nothing and writes nothing,
-and `SendScriptCall` and `SendScriptCallByName` return 0. No input tells the module whether the run is in test mode, so
-`RecordSimEvent` and `SimCaptureAlloc` refuse a full queue or arena as a test-mode run does, in every run.
+and `SendScriptCall` and `SendScriptCallByName` return 0. `RecordSimEvent` and `SimCaptureAlloc` take the mode from `TestMode`
+and do what section 9.3 states in either: a full queue or arena ends a test-mode run (`docs/sim-events.md`, "Overflow"),
+and in a live run `RecordSimEvent` drops the event and `SimCaptureAlloc` returns 0 and writes nothing, each counting it in the
+dropped count of the queue or the arena. There is no other difference between the modes.
 
 **Its refusals.** The module makes every refusal of its services through `Fail`, with the text section 13 gives for it, and the
 host ends the run as section 13 says for that text: one that starts `import ` while the host answers an import is that import's
@@ -2026,12 +2032,15 @@ seal stays the host's (section 18.5), which sees every `LoadAlloc` it answers.
 
 **What it keeps.** Section 12 holds for it without an exception: everything it keeps from one call to the next is in the block,
 which a capture carries. That is the random words, the allocator's free list, the sim event queue and its radar arena, and the
-depth of the load brackets, the fill mark and the mark, which it keeps in words of the block outside every record a trace row
-walks. These three outlive a match, as the load region's bytes do (section 18.2), so whatever makes the block new for the next
-match keeps them. Where in the block the module keeps them is its own; no other module reads them.
+depth of the load brackets, the fill mark and the mark, the **load words**. The load words live in the block's header, the
+first 64 bytes of the block, which come before its first allocation and which no trace row walks: the depth at block offset
+0x20, the fill mark at 0x24 and the mark at 0x28, each a 32-bit word (the in-repo engine leaves these three words 0). They
+outlive a match, as the load region's bytes do: when the match ends and the engine drops the block (section 18.2), a host
+that loads the engine module keeps the three words as they are, and the next match's block starts with them. Where in the
+block the module keeps the rest is its own; no other module reads the load words.
 
 **The in-repo game.** The repository builds no engine module, and the game never loads one, even from an `engine.wasm` beside
 the exe (`cmake -DBT_CLEANROOM_MODULES` copies none, section 5.1): its own engine answers every service, so no trace or gate of
 the game changes with the entry. A module of it is judged by a core that embeds it (`docs/core-gate.md`), and
-`uv run tools/wasm_modules.py check-module FILE.wasm --name engine` judges its window, table range, imports, exports, kinds and
-metering surface against the entry, as for any entry, and not its size.
+`uv run tools/wasm_modules.py check-module FILE.wasm --name engine` judges its window, table range, imports, exports, kinds, canonical
+NaNs (section 3.3) and metering surface against the entry, as for any entry, and not its size.

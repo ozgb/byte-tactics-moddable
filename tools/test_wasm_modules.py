@@ -1418,8 +1418,9 @@ class EngineRowTests(unittest.TestCase):
         self.assertEqual(self.entry["slots"]["LoadBegin"], [["int"], "void"])
         self.assertEqual(self.entry["slots"]["LoadEnd"], [["int"], "void"])
 
-    def test_it_imports_only_fail_and_log_and_is_never_loaded(self):
-        self.assertEqual(self.entry["imports"], {"engine_host": {"Fail": [["linear", "int"], "void"], "Log": [["linear", "int"], "void"]}})
+    def test_it_imports_only_fail_log_and_test_mode_and_is_never_loaded(self):
+        self.assertEqual(self.entry["imports"], {"engine_host": {"Fail": [["linear", "int"], "void"], "Log": [["linear", "int"], "void"],
+                                                                 "TestMode": [[], "int"]}})
         self.assertEqual(self.entry["data"], ["g_game", "g_simGlobals", "g_blockBase"])
         self.assertTrue(wm.is_blocked(self.entry))
         for key in ("publishes", "engine", "fuel_budget", "size_budget", "optional_imports"):

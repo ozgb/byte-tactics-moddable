@@ -40,9 +40,9 @@ struct EngineEntries {
     void* (__cdecl* SimRealloc)(void* p, unsigned int size);
     // Answers services.LoadAlloc: allocates size zeroed bytes of the load region, 8-byte aligned, while a bracket of the load is open. Hooks: none.
     void* (__cdecl* LoadAlloc)(unsigned int size);
-    // Answers services.RecordSimEvent: appends a sim event to the sim event queue of the block. Hooks: none.
+    // Answers services.RecordSimEvent: appends a sim event to the sim event queue of the block, or on a full queue ends a test-mode run and counts a live run's drop. Hooks: none.
     void (__stdcall* RecordSimEvent)(SimEventKind kind, unsigned int flags, const unsigned int* args, unsigned int count);
-    // Answers services.SimCaptureAlloc: reserves zeroed bytes of the radar arena of the block and writes their offset. Hooks: none.
+    // Answers services.SimCaptureAlloc: reserves zeroed bytes of the radar arena of the block and writes their offset, or on a full arena ends a test-mode run and counts a live run's drop. Hooks: none.
     void* (__cdecl* SimCaptureAlloc)(unsigned int bytes, unsigned int* offset);
     // Answers network.BroadcastPlayerInfo as outside a net game: sends nothing. Hooks: none.
     void (__stdcall* BroadcastPlayerInfo)(void);
@@ -100,6 +100,8 @@ struct EngineHostCalls {
     void (__stdcall* Fail)(const char* message, unsigned int length);
     // Writes the message, length bytes of the module's memory with no NUL, as a diagnostic line, which changes nothing of the run.
     void (__stdcall* Log)(const char* message, unsigned int length);
+    // Returns 1 in a test-mode run and 0 in a live run, the same answer for the whole run, so RecordSimEvent and SimCaptureAlloc can end or drop on a full queue or arena.
+    int (__stdcall* TestMode)(void);
 };
 
 #endif

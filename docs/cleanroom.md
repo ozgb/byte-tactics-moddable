@@ -28,7 +28,8 @@ tools/cleanroom/build-image.sh build/scratch/cleanroom-image
 ```
 
 `Smolfile` pins the base (`alpine:3.22` by its index digest), Rust 1.100.1 (the version of this repository's CI and of btm's),
-wasm-tools 1.262.0 (a release tarball checked against its sha256), `wasm-ld` 22.1.8 and Claude Code 2.1.311 (npm).
+wasm-tools 1.262.0 (a release tarball checked against its sha256), `wasm-ld` 22.1.8, the Lua module's toolchain (below) and
+Claude Code 2.1.311 (npm).
 Rust comes from the official standalone tarballs of `static.rust-lang.org`, each checked against the sha256 that site publishes
 beside it: `rust-1.100.1-x86_64-unknown-linux-musl.tar.gz` (installed to `/usr/local` with its `rustc`, `cargo`, `rustfmt`
 and `clippy` components and the musl `rust-std`, so a session runs `cargo fmt` and `cargo clippy` itself) and
@@ -40,6 +41,15 @@ linker for host builds, and `scudo-malloc` is the `libscudo.so` that `wasm-ld` l
 into `/usr/lib` by `tar` rather than installed with `apk add`, because edge's `libxml2` package conflicts with the 3.22
 `libxml2` that `libxkbcommon` and Mesa's `llvm20-libs` need; the dependencies they share with 3.22 (`libffi`, `libgcc`, `libstdc++`, `zlib`,
 `zstd-libs`) come from 3.22 by `apk add`. Each edge apk is checked against its sha256, since edge drops old revisions.
+btm's core embeds the Lua runtime module, which its `lua/build.sh` builds with clang 22.1.8, `llvm-ar`, `llvm-nm`,
+`llvm-ranlib`, cmake, ninja and Binaryen 133's `wasm-opt` (ozgb/btm#286), so a session and `headbuild.py --core` need them
+to build any core of btm `main`. clang comes from edge's `clang22`, `clang22-libs` and `clang22-headers` apks (22.1.8-r1)
+and the three binutils from `llvm22` (22.1.8-r2), unpacked by `tar` in the same way (only `clang-22`, the `clang` link and
+`/etc/clang22` of `clang22`, and only the three tools of `llvm22`) and linked into `/usr/local/bin`; their libraries are
+`llvm22-libs` above and `clang22-libs`. cmake (3.31.7-r1) and `samurai` (1.2-r7, Alpine's `ninja`) come from 3.22 by `apk
+add`, and `wasm-opt` is the static binary of Binaryen's `version_133` release tarball, checked against its sha256 and
+installed to `/usr/local/bin`. `build-image.sh` also prints the versions of these and fails unless `clang` is 22.1.8 and
+`wasm-opt` 133.
 The windowed host's build and smoke check (#1678) need `alsa-lib-dev` with `pkgconf` (the library `cpal` links),
 `xvfb` with `xvfb-run` and `xauth` (a virtual X server) and `xdotool` (to send it keys and mouse events), `mesa-vulkan-swrast` (the lavapipe Vulkan driver), `mesa-dri-gallium`
 with `mesa-egl` and `mesa-gl` (llvmpipe for the GL path of `wgpu`), `vulkan-loader`, `vulkan-tools` (`vulkaninfo`, to see
@@ -48,7 +58,7 @@ The VM has no sound device and no GPU, so a session runs the host on `llvmpipe` 
 The build is the only step with network, and it runs in a throwaway build machine whose network is
 opened by `--net` on the command line, not by the Smolfile: smolvm bakes a machine's network setting
 into the packed image, and `launch.py` switches it off again for every session. The result is
-`cleanroom.smolmachine` (about 850 MB), packed from the build machine. The build also copies
+`cleanroom.smolmachine` (about 900 MB), packed from the build machine. The build also copies
 `tools/cleanroom/managed-settings.json` to `/etc/claude-code/managed-settings.json`, the managed
 settings file Claude Code reads on Linux. It denies the `WebSearch` and `WebFetch` tools, and the
 agent (an unprivileged user) can't change it.
@@ -60,7 +70,11 @@ uv run tools/cleanroom/launch.py --tree DIR --datakit DIR --image FILE.smolmachi
     [--session DIR] [--credential-file FILE] [--credential-kind oauth|api-key] [--nanolathe DIR] -- COMMAND [ARG ...]
 ```
 
-`--tree` is the clean-room working tree (its own git repository), `--datakit` the data kit. The
+`--tree` is the clean-room working tree (its own git repository), `--datakit` the data kit. A btm tree needs its
+submodules checked out on the host before the session (`git submodule update --init` in the tree): the core build needs
+`lua/vendor`, and the VM cannot fetch them, since the proxy allows only the hosts of `allowlist.txt` and the launcher refuses
+GitHub there. When a session's branch moves a submodule's pin (or merges a `main` that does), run it again before the next
+session. The
 command runs in the VM as an unprivileged user with the host user's uid, in `/work`. A trial that
 builds a wasm module, uses the mailbox and hands over a git bundle is `tools/cleanroom/trial.sh`:
 `launch.py ... -- sh -c "$(cat tools/cleanroom/trial.sh)"`.
@@ -280,7 +294,12 @@ passes would not help, and the linker would still be Fedora's `gcc` and binutils
 `~/.cache/bt-headbuild/SHA256/root`, about 2.2 GB) and runs the build in a bubblewrap container whose root is that layer,
 read-only: the image's rustc, cargo, `gcc`, binutils and musl, with the committed tree at `/work`, a fresh cargo home at
 `/home/agent/.cargo` and the session's data kit read-only at `/data` (the module crates' `build.sh` read `/data/tools/`),
-the paths the session's build embeds. The container sees no host file outside those. It first fetches the crates with
+the paths the session's build embeds. The container sees no host file outside those. `git archive` leaves git submodules
+out, so before the container starts `headbuild.py` writes each submodule the head pins (btm's `lua/vendor/lua` and
+`lua/vendor/wasi-libc`, not recursively, as btm's workflows check them out) into the tree at the pinned commit: from
+`TREE`'s own submodule objects when they hold that commit (a clone where `git submodule update --init` ran), else fetched on
+the host, that commit only, over https from the url in the head's `.gitmodules`. It refuses (exit 2) a submodule it can
+get neither way. The container first fetches the crates with
 the host's network (`cargo fetch` in each directory of the tree with a `Cargo.toml`, which runs none of the tree's code),
 then builds with no network at all: `sh build_modules.sh` (when the crate has one) and `cargo build --release` in `core/`,
 the procedure the core prompt asks for. The core is `core/target/release/core`, and with `--session S` it is compared with
@@ -293,6 +312,9 @@ or `--core-file` it only builds, which is how a control on the parent is built. 
 Checked on #1928: two VM sessions built ozgb/btm `03918ce` (`impl/engine-play`) into the core `386a949a…`, 12870504
 bytes, and `headbuild.py --core` on the host built the same bytes from the committed tree with the image of those
 sessions.
+Checked on #1946 with the image that first held the Lua module's toolchain: a VM session built ozgb/btm `main` at
+`bb89bd9`, its submodules checked out on the host, into the core `c831e46e…`, 12267600 bytes, and `headbuild.py --core`
+built the same bytes from the committed tree, its submodules fetched.
 
 ## The process that runs a module
 

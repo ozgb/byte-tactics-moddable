@@ -52,6 +52,14 @@ FRAME_LEFT_OUT: dict[tuple[str, int], str] = {
     ("ui-unit-info-picture", 93): "the replay draws the unit picture of the dialog black (#1841)",
     ("ui-unit-info-picture", 123): "the replay draws the unit picture of the dialog black (#1841)",
     ("screen-panels-1024", 32): "the replay draws the unit picture of the dialog black (#1841)",
+    ("frontend-music-orders", 21): "the list starts at the menus, drawn in palettes the replay does not hold (it knows palettes\\PALETTE.PAL and the end mission fade) (#1841)",
+    ("frontend-music-orders", 41): "the list starts at the menus, drawn in palettes the replay does not hold (it knows palettes\\PALETTE.PAL and the end mission fade) (#1841)",
+    ("frontend-music-orders", 61): "the list starts at the menus, drawn in palettes the replay does not hold (it knows palettes\\PALETTE.PAL and the end mission fade) (#1841)",
+    ("frontend-music-orders", 91): "the list starts at the menus, drawn in palettes the replay does not hold (it knows palettes\\PALETTE.PAL and the end mission fade) (#1841)",
+    ("frontend-music-undo", 21): "the list starts at the menus, drawn in palettes the replay does not hold (it knows palettes\\PALETTE.PAL and the end mission fade) (#1841)",
+    ("frontend-music-undo", 25): "the list starts at the menus, drawn in palettes the replay does not hold (it knows palettes\\PALETTE.PAL and the end mission fade) (#1841)",
+    ("frontend-music-undo", 29): "the list starts at the menus, drawn in palettes the replay does not hold (it knows palettes\\PALETTE.PAL and the end mission fade) (#1841)",
+    ("frontend-music-undo", 35): "the list starts at the menus, drawn in palettes the replay does not hold (it knows palettes\\PALETTE.PAL and the end mission fade) (#1841)",
 }
 
 

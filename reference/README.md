@@ -207,6 +207,10 @@ scenarios whose `input` lines drive it (the events are in [docs/commands.md](../
 | The exit menu's Restart button: the restart dialog, its Cancel and Resume | ui-restart-dialog |
 | The end of a match: the fade, the end-of-game statistics, and Main Menu back to the main menu | frontend-endgame |
 | The options menu's music page reached from the menus: the track type and mode buttons, Undo Changes, Restore Defaults and Cancel | frontend-menu-settings |
+| The options menu's music page with no tracks: track 0's type, Undo Changes and Cancel, which put nothing back, and the disc buttons | ui-options-music-no-tracks |
+| The music page's Undo Changes and the options' Cancel with 16 tracks, in the menus and in a match the menus start, with the track display above 1; the in-match options pause and resume the music | frontend-music-undo |
+| The music page's playback order before a pick: Random for a match's load, then Repeat, Play All and Random with the console's `cdplay 0`, and Stop with the order Repeat | frontend-music-orders |
+| A campaign briefing's Shut Up button pressed twice, and the glamour screen of a mission that names a glamour sound (Krogoth Encounter) | frontend-krogoth-glamour |
 | The new game screen's side and difficulty: kept through Previous Menu, and put back by the skirmish screen | frontend-menu-settings |
 | The options panel's speed page in watch mode: the Game slider, Undo Changes and Restore Defaults ask for no speed | ui-watch-speed |
 | Two key codes pending together while the game is paused: the page that the first opens drops the second, and two control groups come in the order of their keys | ui-pending-keys |
@@ -435,6 +439,7 @@ seeds) and runs deterministically: two runs give identical traces.
 | ui-left-click-orders | The Pass | 2 | 260 | Scripted left-click orders and command characters (interface type 0) |
 | ui-message-keys | The Pass | 2 | 160 | Two of the commander's lines in the message log (self-destruct started and ended), F3 three times (the camera aims at the commander), F12 empties the log, and the options menu's game speed slider dragged to its end (speed 20, "Game Speed +10"), in frames |
 | ui-options-music-page | The Pass | 2 | 20 | The options menu's music page opened four times with no disc: the track mode, the track type, the disc buttons, the volume, Undo, Restore and Cancel, in frames |
+| ui-options-music-no-tracks | The Pass | 2 | 12 | The options menu's music page in a session with no tracks: track 0's track type changed, then Undo Changes keeps it, the disc buttons with the display at `NO DISC`, Play leaving the player playing (the options' close resumes it and their next opening pauses it), the track type changed again and Cancel, which keeps it too, in frames, then a box selects the commander |
 | ui-options-sound-pages | The Pass | 2 | 55 | The options menu's sound page: the sound mode, the effects volume, speech and Test, Undo, Restore and Cancel (the sound log's `play_file`, `stop_all` and the speech that is left out), in frames |
 | ui-options-speed-undo | The Pass | 2 | 40 | The options menu's interface page: Left Click and Unit Chat changed, then Undo puts back every value (interface type, unit chat), so a right click does not give an order and a left click does, in frames |
 | ui-options-visual-restore | The Pass | 2 | 102 | Console lines typed in the chat line (`+dither`, `+tshadow`, `+fshadow`, `+shadow`), then the visual page's Shadows button, Undo, Restore and Cancel put back the values that the console set, in frames |
@@ -515,7 +520,10 @@ A core is judged on the scenarios marked `judged`; the others are `left out` for
 | frontend-console-music | left out | has `input` lines: it needs the presentation, and the menus set up its match |
 | frontend-endgame | left out | has `input` lines: it needs the presentation, and the menus set up its match |
 | frontend-endmission | left out | has `input` lines: it needs the presentation, and the menus set up its match |
+| frontend-krogoth-glamour | left out | has `input` lines: it needs the presentation, and the menus set up its match |
 | frontend-menu-settings | left out | has `input` lines: it needs the presentation, and the menus set up its match |
+| frontend-music-orders | left out | has `input` lines: it needs the presentation, and the menus set up its match |
+| frontend-music-undo | left out | has `input` lines: it needs the presentation, and the menus set up its match |
 | frontend-skirmish | left out | has `input` lines: it needs the presentation, and the menus set up its match |
 | frontend-still-mouse | left out | has `input` lines: it needs the presentation, and the menus set up its match |
 | hailstorm-los-off | judged | - |
@@ -611,6 +619,7 @@ A core is judged on the scenarios marked `judged`; the others are `left out` for
 | ui-keys | left out | has `input` lines: it needs the presentation |
 | ui-left-click-orders | left out | has `input` lines: it needs the presentation |
 | ui-message-keys | left out | has `input` lines: it needs the presentation |
+| ui-options-music-no-tracks | left out | has `input` lines: it needs the presentation |
 | ui-options-music-page | left out | has `input` lines: it needs the presentation |
 | ui-options-sound-pages | left out | has `input` lines: it needs the presentation |
 | ui-options-speed-undo | left out | has `input` lines: it needs the presentation |

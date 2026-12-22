@@ -534,7 +534,7 @@ struct CommandCalls {
 
 // What the host plays of the music and the briefing narration: 3.1c's music category and track picks, its stops, pauses and volume, and its narration requests, as the sound log records them (docs/sound-log.md); the fades and the gaps between tracks are the host's, on the wall clock. Hooks: none.
 struct MusicCalls {
-    // Returns the number of tracks the module may pick from, numbered 1 to that count from the host's first audio track; 0 when the host plays no music, and 0 for the whole of a session that starts in a match. The answer does not change during a run, a device change included (the device is the host's); the gate's host answers 16, and 0 in a session that starts in a match.
+    // Returns the number of tracks the module may pick from, 0 to 99 (a disc holds at most 99), numbered 1 to that count from the host's first audio track; 0 when the host plays no music, and 0 for the whole of a session that starts in a match. The answer does not change during a run, a device change included (the device is the host's); the gate's host answers 16, and 0 in a session that starts in a match.
     int (__stdcall* TrackCount)(void);
     // Returns 1 when a track the module asked for is still playing, 0 when none is; the gate's host plays nothing, as a test-mode run's does, and answers 0.
     int (__stdcall* Playing)(void);

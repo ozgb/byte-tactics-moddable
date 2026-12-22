@@ -242,7 +242,7 @@ battle played with a still mouse after the menus (`frontend-still-mouse`), and t
 screen's side and difficulty (`frontend-menu-settings`), and the end of a campaign mission from the menus (`frontend-endmission`: New Campaign and
 Start, `iwin`, the glamour screen's key press, a click on Start while the end-of-mission bars grow, the next briefing and Previous, Difficulty and
 Main Menu), and the menus to the first mission of Core Contingency, a campaign whose name ends in a space (`frontend-cc-mission`: New Campaign, the Core side,
-the campaign list scrolled to its end, the campaign's row and Start in the briefing), and the console's music commands in the skirmish the menus start (`frontend-console-music`). The multiplayer lobby is not covered. The campaign briefing's panorama and planet read the frame clock in test mode, so a run
+the campaign list scrolled to its end, the campaign's row and Start in the briefing), and the console's music commands in the skirmish the menus start (`frontend-console-music`), the music page's Undo Changes and the options' Cancel in the menus and in the skirmish they start (`frontend-music-undo`), the music page's playback orders with the picks they make (`frontend-music-orders`), and the briefing's Shut Up button and a glamour screen that names its sound (`frontend-krogoth-glamour`: New Campaign, the campaign list scrolled to its end, the Krogoth Encounter row, Start, `iwin` and the glamour screen). The multiplayer lobby is not covered. The campaign briefing's panorama and planet read the frame clock in test mode, so a run
 through it repeats.
 
 ### 3.6 The setup log

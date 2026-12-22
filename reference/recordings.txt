@@ -70,8 +70,14 @@ b842ec58df6eaf91563deb3baf5ac34e0873a757eee5ff114caf617d1b8af771  2552  referenc
 cabb8ad7d82864d8964274aed56a074238807e35ff9cf3ad128a13fb06e97811  6164  reference/presentation/frontend-endgame/scopes.txt.xz  recordings-d7c96b40ac8eec07
 5c34e986c5fc423b6d4123a7ec3c1a1b6df6b463b420216628627660dd36cb87  18104  reference/presentation/frontend-endmission/presentation.bin.xz  recordings-d7c96b40ac8eec07
 c4e884430d3fa0be2feb6322d96f497647f29127ebf09dcc4816dfc1bbd1c584  7528  reference/presentation/frontend-endmission/scopes.txt.xz  recordings-d7c96b40ac8eec07
+5515554ed7509c534382dab4fe3daa7ff286cd71a19fcae9b14d646f72f6ee85  25512  reference/presentation/frontend-krogoth-glamour/presentation.bin.xz  recordings-1827aa3582d9ab30
+5e7f134443a9b356cec68071c8474d172de083d7b72365f046c6d8f524e7b1b0  6920  reference/presentation/frontend-krogoth-glamour/scopes.txt.xz  recordings-1827aa3582d9ab30
 84196d71c3e506a8893164a9cf6113b297db0cd8ccee2e1f96dbbea3d90fd526  2620  reference/presentation/frontend-menu-settings/presentation.bin.xz  recordings-d7c96b40ac8eec07
 58da9ff6b53d6c6e9ad6e9bc23f1efbdd3d708c0528b0e2b1de8a9a15d1de221  10328  reference/presentation/frontend-menu-settings/scopes.txt.xz  recordings-d7c96b40ac8eec07
+eafddd9405c771e62da9d8f748c6d1bfbb053c20bcd0d58d1a3700f2106f4b6e  3044  reference/presentation/frontend-music-orders/presentation.bin.xz  recordings-1827aa3582d9ab30
+cb93e5df698d3e413feee031e10962d47a98224f4a66bcef3f7e63a30bd9cb01  9128  reference/presentation/frontend-music-orders/scopes.txt.xz  recordings-1827aa3582d9ab30
+dade449c57ce2bf967f2e9cfdcfbca4060af74b75036f18e26778633293c263a  2804  reference/presentation/frontend-music-undo/presentation.bin.xz  recordings-1827aa3582d9ab30
+42a42af95dbbfe89e64fae4f4775294899da38dda38f04061b9514f26fb00e34  10820  reference/presentation/frontend-music-undo/scopes.txt.xz  recordings-1827aa3582d9ab30
 c2b93600240d5ad3470107ad1b49cf59fe478f784e8477e6fef9df842730659a  3748  reference/presentation/frontend-skirmish/presentation.bin.xz  recordings-d7c96b40ac8eec07
 e20016edbb5721cfc8c238b93dc21a860948ce39d9d08ad24d62a47120a7cc0b  7904  reference/presentation/frontend-skirmish/scopes.txt.xz  recordings-d7c96b40ac8eec07
 7be52e0b660407db87ea0e996b7f38d7745cb80b2d935c08c44d56258653c0ff  2604  reference/presentation/frontend-still-mouse/presentation.bin.xz  recordings-d7c96b40ac8eec07
@@ -262,6 +268,8 @@ c42add92b54698044da4af2d5bf865a21e03841e61aeb82070ca9b873d27af3a  19688  referen
 733bf27dddd64474d45b7adbfd9210ea4104ce9e17e926d629bd8794f77f22fd  6396  reference/presentation/ui-left-click-orders/scopes.txt.xz  recordings-a7394ce3fbe8f829
 c030cc08fd43fff2b07cff968c6593b16d4474ea335f0b8bba7351bcb9637d63  5880  reference/presentation/ui-message-keys/presentation.bin.xz  recordings-994e15e5a4ee47e2
 920e82436569d5f919875f21d076adb6eebd91ef4532ebec4706152793775495  4512  reference/presentation/ui-message-keys/scopes.txt.xz  recordings-a7394ce3fbe8f829
+ccb8826ed9468e38bc91c4d7b9edc6841ed1c247655ef76f984d17000ef877fc  2404  reference/presentation/ui-options-music-no-tracks/presentation.bin.xz  recordings-9edf40356859ea88
+ff51e03ee5b45610429ab88c8a8e8e5e5f4109ba32f4f22d7394daede33366f6  2224  reference/presentation/ui-options-music-no-tracks/scopes.txt.xz  recordings-9edf40356859ea88
 0bc47566d6930cde90b5e27d63a092af4d25147fac4d39806241a30d3d18113c  2724  reference/presentation/ui-options-music-page/presentation.bin.xz  recordings-da76f5885fe72279
 73944fe6b7f49d329120b1452dbf63bd6316174a3f04eb0f3f8bc5871d882aaf  4656  reference/presentation/ui-options-music-page/scopes.txt.xz  recordings-a7394ce3fbe8f829
 1073bc2426c95fcc6a976adeaa6b0418f1fdde16f2fb3615d7fd17c566cc4bd3  5160  reference/presentation/ui-options-sound-pages/presentation.bin.xz  recordings-1a210a47fbe43d03

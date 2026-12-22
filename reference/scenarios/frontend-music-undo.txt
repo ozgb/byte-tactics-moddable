@@ -1,0 +1,142 @@
+# A session with 16 tracks, the music page's Undo Changes and the options' Cancel: on the menus' page track 16 set to Battle and kept, then Undo Changes, track 15 set to Battle and Cancel, and the page again; in a skirmish the menus start, whose options pause and resume the music, track 15 set to Battle and kept, then Undo Changes, tracks 16 and 1 shown, track 1 changed and Cancel, and the page again on tracks 1 and 16.
+frontend 1
+game_seed 1926
+crt_seed 2926
+view_seed 3926
+ticks 40
+input 0.20 mouse move 188 402
+input 0.21 mouse left down 188 402
+input 0.22 mouse left up 188 402
+input 0.52 mouse move 506 229
+input 0.53 mouse left down 506 229
+input 0.54 mouse left up 506 229
+input 0.94 mouse move 128 142
+input 0.95 mouse left down 128 142
+input 0.96 mouse left up 128 142
+input 0.126 mouse move 289 270
+input 0.127 mouse left down 289 270
+input 0.128 mouse left up 289 270
+input 0.138 mouse move 340 323
+input 0.139 mouse left down 340 323
+input 0.140 mouse left up 340 323
+input 0.150 mouse move 538 295
+input 0.151 mouse left down 538 295
+input 0.152 mouse left up 538 295
+input 0.182 mouse move 506 229
+input 0.183 mouse left down 506 229
+input 0.184 mouse left up 506 229
+input 0.224 mouse move 128 142
+input 0.225 mouse left down 128 142
+input 0.226 mouse left up 128 142
+input 0.256 mouse move 538 415
+input 0.257 mouse left down 538 415
+input 0.258 mouse left up 538 415
+input 0.272 mouse move 289 270
+input 0.273 mouse left down 289 270
+input 0.274 mouse left up 289 270
+input 0.284 mouse move 289 270
+input 0.285 mouse left down 289 270
+input 0.286 mouse left up 289 270
+input 0.296 mouse move 340 323
+input 0.297 mouse left down 340 323
+input 0.298 mouse left up 340 323
+input 0.308 mouse move 538 335
+input 0.309 mouse left down 538 335
+input 0.310 mouse left up 538 335
+input 0.340 mouse move 506 229
+input 0.341 mouse left down 506 229
+input 0.342 mouse left up 506 229
+input 0.382 mouse move 128 142
+input 0.383 mouse left down 128 142
+input 0.384 mouse left up 128 142
+input 0.414 mouse move 289 270
+input 0.415 mouse left down 289 270
+input 0.416 mouse left up 289 270
+input 0.426 mouse move 289 270
+input 0.427 mouse left down 289 270
+input 0.428 mouse left up 289 270
+input 0.438 mouse move 538 335
+input 0.439 mouse left down 538 335
+input 0.440 mouse left up 538 335
+input 0.470 mouse move 506 187
+input 0.471 mouse left down 506 187
+input 0.472 mouse left up 506 187
+input 0.520 mouse move 322 388
+input 0.521 mouse left down 322 388
+input 0.522 mouse left up 322 388
+input 0.570 mouse move 190 167
+input 0.571 mouse left down 190 167
+input 0.572 mouse left up 190 167
+input 0.590 mouse move 485 346
+input 0.591 mouse left down 485 346
+input 0.592 mouse left up 485 346
+input 0.620 mouse move 500 276
+input 0.621 mouse left down 500 276
+input 0.622 mouse left up 500 276
+input 0.670 mouse move 550 445
+input 0.671 mouse left down 550 445
+input 0.672 mouse left up 550 445
+input 20 key down f2
+input 21 key up f2
+input 21.2 mouse move 61 248
+input 21.3 mouse left down 61 248
+input 21.4 mouse left up 61 248
+input 21.6 mouse move 61 207
+input 21.7 mouse left down 61 207
+input 21.8 mouse left up 61 207
+input 21.10 mouse move 154 285
+input 21.11 mouse left down 154 285
+input 21.12 mouse left up 154 285
+input 21.14 mouse move 200 338
+input 21.15 mouse left down 200 338
+input 21.16 mouse left up 200 338
+input 21.18 mouse move 61 392
+input 21.19 mouse left down 61 392
+input 21.20 mouse left up 61 392
+input 21.22 mouse move 62 434
+input 21.23 mouse left down 62 434
+input 21.24 mouse left up 62 434
+input 24 key down f2
+input 25 key up f2
+input 25.2 mouse move 61 248
+input 25.3 mouse left down 61 248
+input 25.4 mouse left up 61 248
+input 25.6 mouse move 61 207
+input 25.7 mouse left down 61 207
+input 25.8 mouse left up 61 207
+input 25.10 mouse move 200 441
+input 25.11 mouse left down 200 441
+input 25.12 mouse left up 200 441
+input 25.14 mouse move 248 285
+input 25.15 mouse left down 248 285
+input 25.16 mouse left up 248 285
+input 25.18 mouse move 248 285
+input 25.19 mouse left down 248 285
+input 25.20 mouse left up 248 285
+input 25.22 mouse move 200 338
+input 25.23 mouse left down 200 338
+input 25.24 mouse left up 200 338
+input 25.26 mouse move 62 434
+input 25.27 mouse left down 62 434
+input 25.28 mouse left up 62 434
+input 25.30 mouse move 62 434
+input 25.31 mouse left down 62 434
+input 25.32 mouse left up 62 434
+input 28 key down f2
+input 29 key up f2
+input 29.2 mouse move 61 248
+input 29.3 mouse left down 61 248
+input 29.4 mouse left up 61 248
+input 29.6 mouse move 61 207
+input 29.7 mouse left down 61 207
+input 29.8 mouse left up 61 207
+input 29.10 mouse move 154 285
+input 29.11 mouse left down 154 285
+input 29.12 mouse left up 154 285
+input 29.14 mouse move 61 392
+input 29.15 mouse left down 61 392
+input 29.16 mouse left up 61 392
+input 29.18 mouse move 62 434
+input 29.19 mouse left down 62 434
+input 29.20 mouse left up 62 434
+frames 21 25 29 35

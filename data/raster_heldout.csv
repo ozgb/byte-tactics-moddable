@@ -1,6 +1,7 @@
 scenario
 commander-death
 display-debug-overlay
+frontend-music-undo
 orders-air-fights
 screen-options-1024
 screen-panels-1024

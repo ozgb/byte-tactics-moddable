@@ -279,7 +279,7 @@ or by category, draws once from the view stream, as the draws of tick 2 of the f
 `View` count includes them. The playback order by category picks from the music page's table of track categories, which every run starts the
 same way (`docs/scenario-format.md`, section 3.5): track 0, which is never played, at Battle (category 1, the busy mood) and every other track at
 Building (category 0, the calm mood). A live host offers no way to give another table, so a module starts it so in every session.
-`TrackCount` is the number of tracks the module may pick from, and `PlayTrack` numbers them from 1, starting at the host's first
+`TrackCount` is the number of tracks the module may pick from, 0 to 99, since a disc holds at most 99 tracks (a host that answers more is outside the contract, and no run judges it), and `PlayTrack` numbers them from 1, starting at the host's first
 audio track: a disc whose first track holds data, as the game's does, has one track fewer to pick from than it holds. A live host knows
 its own disc or files, so the interface has no call for what they hold. The gate's host answers 16, the tracks the stored `music_track`
 lines number. A session that starts in a match has no tracks: `TrackCount` answers 0 for the whole of it, its matches started later from
@@ -369,10 +369,10 @@ amounts and its current one) is reset, at each match's load; the other three kee
   mood was 1, no later match of the session turns busy, since the new mood 1 is then the last mood, unless a console line
   sets category 1 and a sample turns it calm.
 
-The 171 stored recordings hold 11 mood changes, all in matches that begin in their scenario, and this rule gives exactly
+The 175 stored recordings hold 11 mood changes, all in matches that begin in their scenario, and this rule gives exactly
 those (`long-great-divide-2p` frames 29874, 35104, 37609, 41867, 44560 and 50384, `long-greenhaven-8p` frames 33538, 40489,
 50040 and 52921, and `skirmish4-long` frame 21514, the first to 1 and each later one to the other mood) and none in the other
-168. No stored run judges the live clock, the frames between a menu start and the match's first view, game type 3's last
+172. No stored run judges the live clock, the frames between a menu start and the match's first view, game type 3's last
 frames or a second match in one session.
 
 **When a fade ends.** For the module a fade is in progress from the `SetCategory` that asks for it (`fade` 1) until the first of
@@ -399,7 +399,27 @@ makes no `PlayTrack` call there and otherwise changes its player as 3.1c does: t
 the last for that pick, and the pick then sets it back to 1, so the next pick asks for track 2. No `PRESENTATION_INPUT_TRACK_END`
 follows, so the music is silent until the module's next pick, as 3.1c's is (with this order only a category change that fades, to 2
 or 3, which only a console line gives, makes one; a match's load and the music page's controls are the usual sources). The host
-still refuses any track outside 1 to `TrackCount`. No stored run uses this order.
+still refuses any track outside 1 to `TrackCount`. `frontend-music-orders` picks twice in this order (tracks 2 and 3), and no stored run
+reaches the track after the last.
+
+**The music page's table, track display and locked track.** The options save the table of track categories, the playback
+order and the locked track as they open, and the music page's Undo Changes and the options' Cancel put the three back. They put
+the table back shifted by one track, as 3.1c does: for each track k from 1 to `TrackCount`, k's category becomes the saved
+category of track k − 1, so track 1 takes track 0's (Battle in every run) and the last track's saved category is lost; track 0
+and the tracks above `TrackCount` keep theirs, and in a session with no tracks nothing is put back. The page's track display
+follows the current track, and shows `NO DISC` for track 0, the only track of a session with no tracks. Next and Previous move it
+by one, from `TrackCount` round to 1 and from 1 round to `TrackCount`: while the player plays they ask for the new track
+(`PlayTrack`), and otherwise (stopped, or paused while the in-match options are open) they only make it the current track. Stop
+stops the music (`StopMusic`) and sets the display and the current track to 1, or `NO DISC` with no tracks. The track type
+button shows and sets the category of the displayed track, track 0 with no tracks. Play asks for the displayed track, and with
+no tracks asks for nothing but still leaves the player playing, so the in-match options' close resumes it (`music_resume`) and
+their next opening pauses it (`music_pause`). With the playback order Repeat the display starts at the locked track as the order
+is chosen, and every track it shows from then on becomes the locked track, Stop's track 1 included, so the next pick in that
+order asks for track 1. The music page closing in a match makes a pick (outside a match it stops the music, as below), and a pick
+while the player is paused asks for nothing: in `frontend-music-orders` the page closes paused after Next and asks for
+nothing, and closes stopped after Stop and asks for the locked track 1. `frontend-music-undo` (16 tracks, in the menus and in a match the menus start), `ui-options-music-no-tracks`
+(no tracks) and `frontend-music-orders` (picks with the orders Play All, Random and Repeat, and Stop with the order Repeat) judge
+these through their frames, their sound logs and the view stream's draws.
 
 **Stops, pauses and the volume** (since 1.19). The module calls `StopMusic` where 3.1c stops its music: when a match ends, whatever
 ends it (its end by the game's rules, a leave, a restart, a saved game's load, a quit), when the options' music page closes outside a
@@ -484,7 +504,7 @@ controller) and the start positions are enums, and the map, the campaign and the
 and the host writes the setup log from it: it leaves out a value that is its default and the keys a mission decides (game
 type 1 reads `campaign` and `map` and the slots' `controller`, `side`, `team` and `color`), as section 3.6 says. The seeds are
 the scenario's and not in the record. The call returns 0 when the host accepts the setup and 1 when it refuses it; a refused call changes nothing and the session
-stays as it was, the one refusal of a call that does not end the run. The gate's host answers 0 to the one `StartMatch` of a recording whose match the menus start (`frontend 1`: `frontend-skirmish`, `frontend-endgame`, `frontend-cc-mission`, `frontend-endmission`, `frontend-menu-settings`, `frontend-still-mouse` and `frontend-console-music`) when the setup log it writes from the record equals the scenario's (`docs/presentation-gate.md`, "The match the menus start"), and 1 to every other call: the first call of any other recording, a call after one it accepted, a setup that differs, and a side the data does not hold. The host refuses it while a match is loaded: 3.1c starts a match only from its menus, so a start between a
+stays as it was, the one refusal of a call that does not end the run. The gate's host answers 0 to the one `StartMatch` of a recording whose match the menus start (`frontend 1`: `frontend-skirmish`, `frontend-endgame`, `frontend-cc-mission`, `frontend-endmission`, `frontend-menu-settings`, `frontend-still-mouse`, `frontend-console-music`, `frontend-music-undo`, `frontend-music-orders` and `frontend-krogoth-glamour`) when the setup log it writes from the record equals the scenario's (`docs/presentation-gate.md`, "The match the menus start"), and 1 to every other call: the first call of any other recording, a call after one it accepted, a setup that differs, and a side the data does not hold. The host refuses it while a match is loaded: 3.1c starts a match only from its menus, so a start between a
 `PRESENTATION_MATCH_LOADED` and the `PRESENTATION_MATCH_ENDED` that follows it is always refused. It also refuses a map or side
 the data does not hold, and fewer start positions than slots. The module is told what became of a match by `matchEvent`, whoever started it. `PRESENTATION_MATCH_LOADED` is on the first
 frame of every match (tick 0, with its view): of a match the module started with `StartMatch`, and equally of the match a
@@ -512,6 +532,6 @@ loaded definitions of units, weapons and features by the indices the view gives 
 
 A presentation module is judged on its display lists, its sound log, its UI log and its commands (the gate of #1286): the
 view and the input in, and those four out. The stored data is `reference/display`, `reference/displaylists`,
-`reference/views`, `reference/frames`, `reference/sounds`, `reference/ui` and `reference/commands` (`display`, `sounds` and `ui` cover 171 scenarios, `displaylists`, `views` and `frames` 62 and `commands` 68).
+`reference/views`, `reference/frames`, `reference/sounds`, `reference/ui` and `reference/commands` (`display`, `sounds` and `ui` cover 175 scenarios, `displaylists`, `views` and `frames` 65 and `commands` 72).
 
 A module is judged on the stored recordings by `tools/presentationgate.py` (`docs/presentation-gate.md`).

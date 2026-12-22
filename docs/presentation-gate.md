@@ -150,13 +150,13 @@ that tick. A digest says that a frame differs, not which item: when the host als
 
 ### Which scenarios exercise each scope
 
-`--list` prints, for each of the 171 stored recordings, its frames and the number of them in which each scope is non-empty:
+`--list` prints, for each of the 175 stored recordings, its frames and the number of them in which each scope is non-empty:
 
 - `frontend`: every scenario has 3 frames of loading screen before its match, so the loading screens are compared in all
-  171. `frontend-skirmish`, `frontend-endgame`, `frontend-still-mouse` and `frontend-console-music` (`frontend 1`) play the menus: 275 frames of each have no view, from the
+  175. `frontend-skirmish`, `frontend-endgame`, `frontend-still-mouse` and `frontend-console-music` (`frontend 1`) play the menus: 275 frames of each have no view, from the
   main menu through Single, Skirmish and Select Map to Start, and `frontend-endgame` has 126 more after the end of its match
   (`after_end`), from the fade through the statistics screen and Main Menu to the main menu. `frontend-endmission` (`frontend 1`, game type 1) has 162 before its match, from the main menu through New Campaign and the briefing to Start, and 270 after it, from the glamour screen's fade in from black through the end mission screen and the next mission's briefing to the main menu. `frontend-menu-settings` (`frontend 1`) has 833: it plays the options panel's music page and the new game screen
-  before its skirmish. `frontend-cc-mission` (`frontend 1`, game type 1) has 260 before its match, from the main menu through New Campaign, the Core side and the campaign list to the first mission's briefing and Start, and none after it. `endgame-army`, which starts
+  before its skirmish. `frontend-music-undo` and `frontend-music-orders` (`frontend 1`) have 675 and 387 before theirs, from the main menu through the options panel's music page to Start. `frontend-krogoth-glamour` (`frontend 1`, game type 1) has 290 before its match, from the main menu through New Campaign, the campaign list and the briefing to Start, and 52 after it, of the glamour screen. `frontend-cc-mission` (`frontend 1`, game type 1) has 260 before its match, from the main menu through New Campaign, the Core side and the campaign list to the first mission's briefing and Start, and none after it. `endgame-army`, which starts
   in its match, has 3 after the end of it, the first with the removal's events. `view-victory` and `view-defeat` have 11
   after the end of theirs, 4 of them with `frontend` items.
 - `battle` and `interface`: every other scenario draws the battle view and its panels from the first tick; the two are
@@ -165,12 +165,12 @@ that tick. A digest says that a frame differs, not which item: when the host als
   that open the interface's own screens are `ui-dialogs` (pause, options, exit menu), `ui-exit-to-menu` (the exit menu's Exit to Menu), `ui-unit-info-picture` (the unit information dialog), `screen-options-1600`, `screen-options-1024` and `screen-panels-1024` (the options panel and the unit information dialog at larger screen sizes), `screen-chat-1024` (the chat line, the tab menu and the share dialog at 1024 by 768), `ui-build-menu`, `ui-build-place`,
   `ui-share-chat`, `ui-held-timers`, `ui-groups`, `ui-groups-switchalt`, `ui-chat-right-click`, `ui-keys`, `ui-click-select`, `ui-drag-select`, `ui-left-click-orders`, `ui-right-click`,
   `ui-scroll-groups`, `ui-antinuke-range`, `ui-message-keys`, `ui-view-place`, `ui-score-panel`, `display-tab-menu`, `display-chat-dither`, `display-debug-overlay` and
-  `view-overlays`. These, `ai-squads`, `frontend-skirmish`, `frontend-endgame`, `frontend-cc-mission`, `frontend-endmission`, `frontend-menu-settings`, `frontend-still-mouse`, `frontend-console-music`, `los-radar-cloak`, `save-camera`,
-  `ui-console-unit-at-cursor`, `ui-debug-keys`, `ui-pending-keys`, `view-fog-edges` and `view-follow-structure` have a stored interface command log.
+  `view-overlays`. These, `ai-squads`, `frontend-skirmish`, `frontend-endgame`, `frontend-cc-mission`, `frontend-endmission`, `frontend-menu-settings`, `frontend-still-mouse`, `frontend-console-music`, `frontend-music-undo`, `frontend-music-orders`, `frontend-krogoth-glamour`, `los-radar-cloak`, `save-camera`,
+  `ui-console-unit-at-cursor`, `ui-debug-keys`, `ui-options-music-no-tracks`, `ui-pending-keys`, `view-fog-edges` and `view-follow-structure` have a stored interface command log.
 - `sound`: every scenario asks for sounds (at least the stop at load). The ones that ask for many are the long and
   combat scenarios: `long-great-divide-2p` and `long-greenhaven-8p` (over 2,400 frames with sounds each), `skirmish4-long`,
   `orders-guard-attacked`, `edges-targeting-lead`, `mission-radius`, `edges-economy-targeting`, `save-targets`, `load-targets`,
-  `conditions-dark-side` and `mission-build-unit`; `frontend-skirmish`, `frontend-menu-settings`, `frontend-still-mouse` and `frontend-console-music` carry the menus' sounds, `frontend-endgame` the statistics screen's, and `frontend-endmission` the glamour screen's and the end mission screen's.
+  `conditions-dark-side` and `mission-build-unit`; `frontend-skirmish`, `frontend-menu-settings`, `frontend-still-mouse`, `frontend-console-music`, `frontend-music-undo` and `frontend-music-orders` carry the menus' sounds, `frontend-endgame` the statistics screen's, `frontend-endmission` the glamour screen's and the end mission screen's, and `frontend-krogoth-glamour` the briefing's and the glamour screen's.
 
 ## The known gaps of the view
 
@@ -216,7 +216,7 @@ The 11 menu rows are the ones that matter here: `Player::alliedBy`, `Player::id`
 `Player::rejectReason`, `PlayerInfoEntry::info`, `UnitDef::fbiChecksum`, `UnitDef::norestrict`, `difficulty`, `g_quirks` and
 `sides`. The view says that they are read only by the menus and setup screens, and that the match setup supplies them. The
 `frontend` scope compares the frames with no view: the 3 loading frames of each scenario, which draw no menu, the 275 menu
-frames of each of `frontend-skirmish`, `frontend-endgame`, `frontend-still-mouse` and `frontend-console-music`, the 162 of `frontend-endmission`, the 833 of `frontend-menu-settings`, the 126 end-of-game frames of `frontend-endgame`, the 270 end-of-mission frames of `frontend-endmission`, the 3 of `endgame-army` and the 11 each of `view-victory` and `view-defeat`.
+frames of each of `frontend-skirmish`, `frontend-endgame`, `frontend-still-mouse` and `frontend-console-music`, the 162 of `frontend-endmission`, the 833 of `frontend-menu-settings`, the 675 of `frontend-music-undo`, the 387 of `frontend-music-orders`, the 290 before and 52 after the match of `frontend-krogoth-glamour`, the 126 end-of-game frames of `frontend-endgame`, the 270 end-of-mission frames of `frontend-endmission`, the 3 of `endgame-army` and the 11 each of `view-victory` and `view-defeat`.
 
 | Rows | Reached by `frontend`? | Handled |
 | --- | --- | --- |
@@ -230,7 +230,7 @@ The loading frames draw from the data files only, with the 3 frames' items in ev
 
 | Rows | Function and scenarios | Handled |
 | --- | --- | --- |
-| `bits_2a44`, `flags_38d75` | the music's activity update, in all 171 scenarios (reader `presentation`) | They decide which frames sample the music's mood (a match has started and is not loading), which the module asks the host for as a `music_category` request (`MusicCalls.SetCategory`), so the sound scope compares the moods' changes. In their place the module samples from the frame after a match's start to the last frame before its units are removed (`docs/presentation-interface.md`, section 4, "`music`", "The battle's mood"). |
+| `bits_2a44`, `flags_38d75` | the music's activity update, in all 175 scenarios (reader `presentation`) | They decide which frames sample the music's mood (a match has started and is not loading), which the module asks the host for as a `music_category` request (`MusicCalls.SetCategory`), so the sound scope compares the moods' changes. In their place the module samples from the frame after a match's start to the last frame before its units are removed (`docs/presentation-interface.md`, section 4, "`music`", "The battle's mood"). |
 | `flags_2a44`, `loaded`, `netGameFlags` | None in the access data of the presentation (judgement: the same music mood and the network lines, as the view says) | Never reached, as above. |
 
 A module that asks for another music category, track, narration file or volume, or stops, pauses or resumes the music where 3.1c does not, or at another time, is caught by `sound`, as one that
@@ -249,11 +249,11 @@ leaves it running. 38 frames of 33 ms are the fade's 38 timer units (19 steps of
 frames are the gap's 120 units, each count rounded to the frame clock as 3.1c's timers would count those units on it. 3.1c's own fade
 runs on the wall clock in a test-mode run, and lasted 300 to 435 ticks on `long-great-divide-2p` (#1906), so no frame count copies it;
 the counts were chosen so that a module that follows the kit asks for what the reference logged in every stored run. The check,
-over the 171 stored runs: each `music_category` line's `fade` is the one the kit's rule gives with the host's ends at these frames
+over the 175 stored runs: each `music_category` line's `fade` is the one the kit's rule gives with the host's ends at these frames
 (1 at each change of the battle's mood and at each change to 4 from 0, 0 at each change from 4 to 0), each stored
 `PRESENTATION_INPUT_TRACK_END` is at the frame the host's rule gives, and no end reaches a module whose fade has already ended
 outside category 4 in a session with tracks, where the module would pick a track that 3.1c does not. In the sessions with tracks
-every fade is to category 4 (frame 3 of each `frontend 1` run, the end of the match in `frontend-endgame` and `frontend-endmission`,
+every fade is to category 4 (frame 3 of each `frontend 1` run, the end of the match in `frontend-endgame`, `frontend-endmission` and `frontend-krogoth-glamour`,
 and the console's `musicmode 4` at frame 575 of `frontend-console-music`) but one, the fade to 2 at frame 825 of `frontend-console-music`,
 which the `cdstop` of the same frame ends; the fades to 0 and 1 are in the sessions with a map, which have no tracks. The counts are
 bounded only where a change ends the module's fade before the host's end: the console's change to 0 at frame 725 of
@@ -264,47 +264,59 @@ the ends of the reference's own fades, which the gate's host writes from the sou
 calls; a host that hosts a module sends the ends of the module's fades, never the recording's.
 
 **What no stored run judges of the music.** Each behaviour below is the module's (`docs/presentation-interface.md`, section 4,
-"`music`"), and a module that gets it wrong still passes, since no stored output can differ. The first four cannot be judged by
-any stored run as the logs, the recording and the interface stand. The others are judged by no stored run yet: the next two need
-a host answer or a host input that no scenario can set, and a scenario of the game's own inputs reaches each of the last four.
+"`music`"), and a module that gets it wrong still passes, since no stored output can differ. The first seven cannot be judged by
+any stored run as the logs, the recording, the game's data and the interface stand. The last three are judged by no stored run
+yet: they need a host input, a host answer or saved settings that no scenario can set.
 
 - **The reads of `TrackCount` and `Playing`.** A read is no request: neither the host nor 3.1c's test-mode run logs one, so what
   the module decides from them is judged only through what it decides, the picks (the `music_track` lines and the draws of the
   view stream that the `View` counts hold) and the requests that follow. A module that skips a read, or reads more often than
   3.1c, is not caught.
 - **The directory of a narration file.** The sound log's `narration` line holds the file's name without its directory
-  (`narration arm01.WAV`, `docs/sound-log.md`), so no stored output shows the directory a module built, in any run, and the
-  mission's stored load records name no narration or glamour sound file. The rule is stated in `docs/presentation-interface.md`,
-  section 4, "Where a narration file is".
-- **A `frameTime` above 0.** The host passes 0 in every frame and a recording holds no frame time ("Running a module", "The frame
-  time"), so the music clock's reading from the frame time (`docs/presentation-interface.md`, section 4, "The battle's mood") is
-  never reached.
+  (`narration arm01.WAV`, and the glamour screen's `narration Exp1kevs.WAV` in `frontend-krogoth-glamour`, `docs/sound-log.md`),
+  so no stored output shows the directory a module built, in any run, and the mission's stored load records name no narration
+  or glamour sound file. The rule is stated in `docs/presentation-interface.md`, section 4, "Where a narration file is".
+- **A narration path that the host refuses, or that names no file.** Every mission of the game's data that names a narration or
+  a glamour sound names a plain file name, so no run asks for a path with a byte outside 0x20 to 0x7e, an empty name or one that
+  ends in a slash or backslash; an empty entry names no file and asks for nothing. Only a mission file made for the purpose
+  reaches them, and the gate plays the game's data only.
+- **A `frameTime` other than 0.** The host passes 0 in every frame and a recording holds no frame time ("Running a module", "The
+  frame time"), so the music clock's reading from the frame time (`docs/presentation-interface.md`, section 4, "The battle's
+  mood") is never reached, nor is a frame whose `frameTime` is negative, which neither makes the clock live nor moves it.
 - **A console music command with a value outside its range** (`musicmode` outside 0 to 4, `cdplay` below 0 or above the track
   count). The module drops it (`docs/presentation-interface.md`, section 4, "The console's music commands"), where 3.1c's own run
   asks for the category or the track it was given, a request the host refuses. A stored run of it would hold a request no module
-  may make, so none is recorded; `frontend-console-music` gives values in range only.
-- **A `Playing` answer of 1, and a `TrackCount` other than 16 or 0.** The gate's host answers `Playing` 0 in every run, as a
-  test-mode run's music device does, which never plays a track, and `TrackCount` 16 in a session that starts at the menus and 0
-  in one that starts in a match; no scenario line sets another answer. A run that judges another answer needs a host whose
-  answers a scenario sets, with the reference's run given the same answers.
+  may make, so none is recorded; `frontend-console-music` and `frontend-music-orders` give values in range only. So no stored
+  run holds a request that the host refuses (`a music track is outside 1 to the track count` and the category and volume
+  sentences): no other request of 3.1c is outside its range, and the one past the last track that Play All makes is not asked
+  for (`docs/presentation-interface.md`, section 4, "Play all's track after the last").
+- **A console music line that the game refuses.** 3.1c runs `musicmode`, `cdplay` and `cdstop` from the console whatever the
+  line's permissions, so no line of the three is refused and every one gives its music input in the tick of the line.
+- **The track display's redraw after Next, Previous and Stop with no tracks.** In a session with no tracks the three leave the
+  display at `NO DISC` and the track type at track 0's category, so the redraw draws the picture already drawn, and a module that
+  skips it draws the same frames. `ui-options-music-no-tracks` presses the four disc buttons with the display visible and judges
+  Stop's `music_stop` and Play's player state (the `music_resume` as the options close, the `music_pause` as they open again).
 - **An end that finds no fade in progress.** Every `PRESENTATION_INPUT_TRACK_END` of the stored recordings is the end of a fade
   ("The music's fades"): a test-mode run never plays a track, so no recording holds a track's end, and no stored run has a host
   fade that runs on after the module's fade ended early (`docs/presentation-interface.md`, section 4, "When a fade ends"). A run
   that reaches it needs the end of a track, which no scenario can give.
-- **A pick with the playback order 1 to 3.** Every stored pick is made by category (4), the order every run starts with. A run
-  that starts at the menus reaches the others with the music page's playback order button before a pick. Orders 0 and 5 or more
-  come only from saved settings, which the interface does not carry.
-- **The briefing's `SHUTUP` button, and the glamour screen's narration.** No stored run presses `SHUTUP`, and the one stored
-  glamour screen (`frontend-endmission`) is of a mission whose file names no glamour sound. Of the game's missions, three name
-  one: `Krogoth Encounter`, `EXP1AC12` and `EXP1CC12`. A run that wins one of them and plays on through its glamour screen
-  reaches it; the directory of its file is still not judged (above).
-- **`music_pause` and `music_resume`.** No stored session opens the in-match options menu while its player plays or is paused:
-  the sessions that open it (`ui-dialogs` among them) start in a match, which has no tracks, and their player is stopped there,
-  and no session that starts at the menus opens it in its match.
-- **The music page's Undo Changes and the options' Cancel with tracks in a match, or with the track display above 1.** A
-  session with tracks starts at the menus, and no stored one opens the music page in its match (a session that starts in a match
-  has no tracks, `docs/presentation-interface.md`, section 4); `frontend-menu-settings`, the one that opens it in its menus,
-  shows track 1 when it presses them.
+- **A `Playing` answer of 1, and a `TrackCount` other than 16 or 0.** The gate's host answers `Playing` 0 in every run, as a
+  test-mode run's music device does, which never plays a track, and `TrackCount` 16 in a session that starts at the menus and 0
+  in one that starts in a match; no scenario line sets another answer. So no run reaches a session of 99 tracks, the most a
+  disc holds, and with it the tracks above 16 in the music page's table, Next and Previous round at 99, or a random pick
+  that draws from 99. A run that judges another answer needs a scenario line that sets the host's answers, read by the gate's
+  host and by the reference's own music host (the harness answers 3.1c's music device as the gate's host does), so that 3.1c's
+  run is given the same answers.
+- **Orders 0 and 5 or more.** They come only from saved settings, which the interface does not carry; every run starts at order
+  4, and the music page's button sets 1 to 4.
+
+The music behaviours that the scenarios of the game's inputs reach are each judged by a stored run: a pick with the playback
+order Play All, Random or Repeat, and Stop with the order Repeat (`frontend-music-orders`), the briefing's `SHUTUP` button and the
+glamour screen's narration (`frontend-krogoth-glamour`), `music_pause` and `music_resume` (the three runs that open the
+in-match options with the player playing or paused), and the music page's Undo Changes and the options' Cancel with 16 tracks,
+in the menus and in a match, with the track display above 1 (`frontend-music-undo`), and with no tracks
+(`ui-options-music-no-tracks`). A session with no tracks starts in a match, so no run has the music page's restore with no
+tracks in the menus.
 
 ### The three others
 
@@ -378,7 +390,7 @@ and its exit code from the run's result, never from the log, which cuts a long b
 (the line of `Console`, the names in the backtrace). A control character of a `Console` line or of a trap's message is logged as
 a space.
 
-**The match the menus start.** A recording of a scenario with `frontend 1` (`frontend-skirmish`, `frontend-endgame`, `frontend-cc-mission`, `frontend-endmission`, `frontend-menu-settings`, `frontend-still-mouse` and `frontend-console-music`) holds the match the menus
+**The match the menus start.** A recording of a scenario with `frontend 1` (`frontend-skirmish`, `frontend-endgame`, `frontend-cc-mission`, `frontend-endmission`, `frontend-menu-settings`, `frontend-still-mouse`, `frontend-console-music`, `frontend-music-undo`, `frontend-music-orders` and `frontend-krogoth-glamour`) holds the match the menus
 set up, and the module sets it up again with `StartMatch`. The host answers 0 to the one call of such a recording that is the first one
 whose setup log equals the scenario's, and 1 to every other call, with the setup it refused unchanged: a call in a recording whose
 match no menu starts (a refusal, as 3.1c starts a match only from its menus), a call after the host accepted one, a call while a match is
@@ -512,7 +524,7 @@ The recording holds a frame's inputs and nothing else, so a frame-driven module 
 - **Sounds asked after the last frame of a run that quits.** A run that ends by quitting has no `tail` row (`ui-dialogs`, through the exit menu's `Yes`: `docs/presentation-recordings.md`), so the requests it makes after its last frame (four at tick 61: the `music_stop` of the match's shutdown, then `MessageArrived`, `xplomed2` and `MessageArrived`) are counted nowhere in `scopes.txt`. They fall under the tail's rule below: the gate compares the stored sound log cut to the requests `scopes.txt` counts (`accounted_sounds`), the whole-game `--check` compares them, and a module whose `Frame` returns 1 at that `Yes` is not judged on them.
 - **The tail's sound requests.** A run stops at its last tick, or with `after_end` at its last frame after the end, or quits, and draws no frame after it, so the requests made after its last frame (the `tail` row of `scopes.txt`) have no frame to come in: in a game the next frame plays them. The `sound` scope leaves out the tail's requests of both sides and does not compare the tail row, for every scenario by rule.
 - **Scripted qbuild sounds.** The scenario script gives an `order ... qbuild`, and the recording holds no input for it, where a player's order comes through an input a module sees. Of such an order a module sees only a unit of the viewer's (`local_player`, 0 when unset), and a stockpile weapon's build (`MAKENUKE`, `MAKEANTI`) is no queue of units. The `sound` scope leaves out, by `reference/scenarios/<name>.txt` alone, as many `play ADDBUILD` lines stamped at the tick of such an order as there are such orders at that tick from the stored log, so a host line there is a difference. The qbuild of a viewer's unit is compared: `orders-factory`, `orders-air` and `units-transport` leave out nothing. A native proof (`--native`) leaves out no scripted qbuild request: the native run plays the scenario's script, so its host plays them all.
-- **The harness's StopAll.** The stored `stop_all` at frame 2 is the harness's scenario start. In a run that starts in the menus (`frontend 1`: `frontend-skirmish`, `frontend-endgame`, `frontend-cc-mission`, `frontend-endmission`, `frontend-menu-settings`, `frontend-still-mouse` and `frontend-console-music`) frames 1 to 3 have no view, input or match event, as in a scenario run, but frame 2 carries no load events, and the game's own StopAll is at the match load. The `sound` scope leaves out the `stop_all` of tick 0 in frame 2 of such a run, and compares it in every other. A module tells the two kinds of run apart by `PresentationLoad.map` (`docs/presentation-interface.md`, section 2), empty only for a session that starts at the menus: `frontend-skirmish`, `frontend-endgame`, `frontend-cc-mission`, `frontend-endmission`, `frontend-menu-settings`, `frontend-still-mouse` and `frontend-console-music` are the stored recordings whose header map is empty, the other 164 of the 171 hold the map their match loads.
+- **The harness's StopAll.** The stored `stop_all` at frame 2 is the harness's scenario start. In a run that starts in the menus (`frontend 1`: `frontend-skirmish`, `frontend-endgame`, `frontend-cc-mission`, `frontend-endmission`, `frontend-menu-settings`, `frontend-still-mouse`, `frontend-console-music`, `frontend-music-undo`, `frontend-music-orders` and `frontend-krogoth-glamour`) frames 1 to 3 have no view, input or match event, as in a scenario run, but frame 2 carries no load events, and the game's own StopAll is at the match load. The `sound` scope leaves out the `stop_all` of tick 0 in frame 2 of such a run, and compares it in every other. A module tells the two kinds of run apart by `PresentationLoad.map` (`docs/presentation-interface.md`, section 2), empty only for a session that starts at the menus: `frontend-skirmish`, `frontend-endgame`, `frontend-cc-mission`, `frontend-endmission`, `frontend-menu-settings`, `frontend-still-mouse`, `frontend-console-music`, `frontend-music-undo`, `frontend-music-orders` and `frontend-krogoth-glamour` are the stored recordings whose header map is empty, the other 165 of the 175 hold the map their match loads.
 - **UI records after the last frame.** A run without `after_end` ends at the tick that ends the match and draws no frame after it, so the `view` record of that tick has no frame to carry it. The gate cuts the stored UI log to the records stamped at or before the last frame's tick (`frame_driven_ui`).
 - **The `end` line of `commands.txt`**, which is not derivable from the recording: the gate decodes interface events only and never reads it.
 - **A native `scopes.txt` with no `tail` line** (a run that ends at the quit dialog) is read as a tail of no sounds.

@@ -724,7 +724,15 @@ and `link.py` applies that to patched copies of the objects under
 - A name no object defines is aliased to the symbol at the address the
   original's code holds wherever the name is used, in a placed function or in
   a byte-identical copy of one (4,952 names), rather than guessed from its
-  spelling.
+  spelling. The carve stops the link where a position is not to be trusted:
+  a site that no longer lines up with a reference of the original's code (a
+  call inserted above it shifts the rest), and a function name that only
+  functions in `reference/changed.txt` use, that `data/symbols.csv` has no
+  address for, and whose member name is not that of what the original calls
+  there. So a new function called from a changed function must be defined by
+  an object: placed where the original calls `Sound::SetAuxVolume`, an
+  undefined `Sound::SetAuxVolumeLogged` would link to `SetAuxVolume` and run
+  without its log.
 - A placed function's references to file statics, and to other functions of
   its own file, point where the original's code points (1,176 references).
   Many files keep a global as a file-scope `static` because that makes their

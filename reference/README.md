@@ -2,7 +2,10 @@
 
 `uv run tools/reference.py HEAD` builds `build/reference/HEAD/TotalA.exe`: the
 current commit, with the harness in `src/harness/harness.cpp`. The game functions
-the harness changes are listed in `changed.txt`.
+the harness changes are listed in `changed.txt`. A new function called from one
+of them must be defined by an object: the carve link refuses to bind an
+undefined name only changed functions use to whatever the original calls at its
+place (`docs/linking.md`, "The ordinary link").
 
 ## Running a scenario
 

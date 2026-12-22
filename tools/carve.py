@@ -42,7 +42,10 @@ which tools/link.py --carve applies to copies of them (patch_objects):
 
   * a name no object defines is aliased to the symbol at the address the
     original's code holds wherever the name is used (in a placed function, or
-    in a byte-identical copy of one another file keeps so that it inlines);
+    in a byte-identical copy of one another file keeps so that it inlines),
+    but a function name that only changed functions use, that
+    data/symbols.csv does not know and whose member name is not its
+    target's is refused (unconfirmed_functions);
   * a name that points inside a global (a field, an entry) has its
     references pointed at that global with the offset added;
   * every other definition of a placed global or vtable (another file's
@@ -78,6 +81,7 @@ from place import (CODE, COPIED, DATASRC, FUNCTIONS, GAPCODE, GLOBALDATA, GLOBAL
                    undecorate)
 
 OUT = ROOT / "build/link"
+CHANGED = ROOT / "reference/changed.txt"
 THIRD_PARTY_OBJS = sorted((ROOT / "toolchain/thirdparty/zlib-1.0.4").glob("*.obj"))
 IMAGE_SYM_CLASS_EXTERNAL, IMAGE_SYM_CLASS_STATIC = 2, 3
 SCN_MEM_WRITE = 0x80000000
@@ -968,7 +972,7 @@ class Positional:
             lines = sorted(self.problems.values())
             raise SystemExit(
                 f"carve: {len(lines):,} reference(s) would bind to what the original holds at their "
-                "offset, where the original's code has no such reference. Define the name (a declaration "
+                "offset, and nothing confirms that is what they mean. Define the name (a declaration "
                 "that binds to a defined symbol) or move the change out of placed code:\n" + "\n".join(lines))
 
 
@@ -987,6 +991,77 @@ def code_work(placer: Placer, copies: list) -> list[tuple]:
             if p.source in (CODE, GAPCODE) and not p.obj.library]
     work += [(c.obj, c.sec, 0, c.size, piece.va - piece.lo, f"copy of {piece.label}") for c, piece in copies]
     return work
+
+
+def changed_functions(path: Path = CHANGED) -> set[int]:
+    """The addresses reference/changed.txt lists: the placed functions whose
+    code differs from the original's."""
+    if not path.is_file():
+        return set()
+    out = set()
+    for line in path.read_text().splitlines():
+        line = line.strip()
+        if line and not line.startswith("#"):
+            out.add(int(line.split()[0], 16))
+    return out
+
+
+def using_functions(placer: Placer, copies: list) -> dict[str, set[int]]:
+    """Name -> the address of each placed function whose code uses it (for an
+    identical copy, the placed function it copies): the sites that vote for
+    what a name no object defines means."""
+    work = [(p.obj, p.sec, p.lo, p.hi, p.va) for p in placer.pieces
+            if p.source in (CODE, GAPCODE) and not p.obj.library]
+    work += [(c.obj, c.sec, 0, c.size, piece.va) for c, piece in copies]
+    out: dict[str, set[int]] = defaultdict(set)
+    for obj, sec, lo, hi, func in work:
+        for off, symidx, rtype in sec.relocs:
+            sym = obj.syms[symidx]
+            if (rtype in (REL_DIR32, REL_REL32) and lo <= off <= hi - 4
+                    and (sym.sclass == IMAGE_SYM_CLASS_EXTERNAL or sym.section == 0)):
+                out[sym.name].add(func)
+    return out
+
+
+def member_name(name: str) -> str:
+    """The unqualified name a symbol spells: the method or function of
+    ?Name@Class@@..., the template of ??$Name@..., the operator code of
+    ??0Class@@... (??_G for ??_GClass@@...), a C name without its leading
+    underscore and argument size; an import's is its function's."""
+    if name.startswith("__imp_"):
+        name = name[len("__imp_"):]
+    if name.startswith("??$"):
+        return name[3:].split("@", 1)[0]
+    if name.startswith("??"):
+        return name[:4] if name.startswith("??_") else name[:3]
+    if name.startswith("?"):
+        return name[1:].split("@", 1)[0]
+    m = re.fullmatch(r"_?([^@]+)(@\d+)?", name)
+    return m.group(1) if m else name
+
+
+def unconfirmed_functions(truth: dict, data_refs: set[str], symbols: dict[str, int],
+                          users: dict[str, set[int]], changed: set[int]) -> dict[str, str]:
+    """The function names truth binds by position alone where nothing
+    confirms the binding: no object defines the name (it is in truth),
+    data/symbols.csv has no address for it, every function that uses it is in
+    reference/changed.txt (so no matching code says what it is), and its
+    member name is not the target's. A call to a new method placed where the
+    original calls an old one (SetAuxVolumeLogged where SetAuxVolume was)
+    would otherwise link to the old one. Returns name -> what is wrong."""
+    out = {}
+    for name, target in truth.items():
+        if not isinstance(target, tuple) or name in data_refs or address_of(name, symbols) is not None:
+            continue
+        funcs = users.get(name, set())
+        if not funcs or not funcs <= changed or member_name(name) == member_name(target[0]):
+            continue
+        where = ", ".join(f"{a:#x}" for a in sorted(funcs))
+        out[name] = (f"  {name} would bind to {target[0]}, what the original calls at its place: only "
+                     f"functions in reference/changed.txt use it ({where}), data/symbols.csv has no address "
+                     "for it, and its member name is not the target's [define it, or keep the original's "
+                     "call where it was]")
+    return out
 
 
 def retargets(img: Image, placer: Placer, namer: Namer, copies: list,
@@ -1199,6 +1274,8 @@ def carve(objects: list[Path], verbose: bool = False) -> Carved:
                                        if any(a <= t < a + size for a, size in namer.gaps)}
     for name in bound & set(unsupported):
         guard.problems[name] = unsupported[name][0] + " [no other use of the name lines up]"
+    users = using_functions(placer, copies)
+    guard.problems.update(unconfirmed_functions(truth, data_refs, placer.symbols, users, changed_functions()))
     guard.fail()
     aliases = {n: (t[0] if isinstance(t, tuple) else data_names[t]) for n, t in truth.items()
                if isinstance(t, tuple) or t in data_names}

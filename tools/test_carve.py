@@ -5,12 +5,15 @@
 """
 
 import struct
+import tempfile
 import unittest
 
 from collections import Counter, defaultdict
+from pathlib import Path
 from types import SimpleNamespace
 
-from carve import Positional, marker_address, marker_table, original_refs, reference_problem, target_problem
+from carve import (Positional, changed_functions, marker_address, marker_table, member_name, original_refs,
+                   reference_problem, target_problem, unconfirmed_functions, using_functions)
 from place import CODE, REL_DIR32, REL_REL32, Obj, Sec, Sym
 
 BASE = 0x400000
@@ -179,6 +182,66 @@ class MarkerBinding(unittest.TestCase):
         self.assertIn(hex(VA + 0x200), message)
         self.assertIn(hex(VA + 0x300), message)
         self.assertEqual(placer.learned, {})
+
+
+class NewFunctionNames(unittest.TestCase):
+    LOGGED = "?SetAuxVolumeLogged@Sound@@QAEHHH@Z"
+    ORIGINAL = "?SetAuxVolume@Sound@@QAEHHH@Z"
+    COPY = "?insert@List_004737c0@@QAEXPAUTeleportParticle@@IABU2@@Z"
+    VECTOR = ("?insert@?$vector@UTeleportParticle@@V?$allocator@UTeleportParticle@@@@@@"
+              "QAEXPAUTeleportParticle@@IABU2@@Z")
+    CHANGED_FUNC, UNCHANGED_FUNC = 0x45c820, 0x401000
+
+    def placer(self, uses: dict[int, list[str]]):
+        pieces = []
+        for va, names in uses.items():
+            syms = {i: Sym(i, name, 0, 0, 2, False) for i, name in enumerate(names)}
+            code = b"".join(call(0) for _ in names)
+            sec = Sec(1, ".text", 0x60000020, code, [(5 * i + 1, i, REL_REL32) for i in syms])
+            obj = SimpleNamespace(syms=syms, library=False)
+            pieces.append(SimpleNamespace(obj=obj, sec=sec, lo=0, hi=len(code), va=va, source=CODE))
+        return SimpleNamespace(pieces=pieces)
+
+    def refused(self, truth, uses, symbols=None, data_refs=frozenset()):
+        users = using_functions(self.placer(uses), [])
+        return unconfirmed_functions(truth, set(data_refs), symbols or {}, users, {self.CHANGED_FUNC})
+
+    def test_new_method_at_an_original_call_in_a_changed_function_is_refused(self):
+        truth = {self.LOGGED: (self.ORIGINAL, 0)}
+        found = self.refused(truth, {self.CHANGED_FUNC: [self.LOGGED]})
+        self.assertEqual(list(found), [self.LOGGED])
+        self.assertIn(self.ORIGINAL, found[self.LOGGED])
+        self.assertIn("0x45c820", found[self.LOGGED])
+
+    def test_respelled_insert_copy_still_binds(self):
+        self.assertEqual(self.refused({self.COPY: (self.VECTOR, 0)}, {self.CHANGED_FUNC: [self.COPY]}), {})
+
+    def test_name_an_unchanged_function_uses_binds(self):
+        truth = {self.LOGGED: (self.ORIGINAL, 0)}
+        uses = {self.CHANGED_FUNC: [self.LOGGED], self.UNCHANGED_FUNC: [self.LOGGED]}
+        self.assertEqual(self.refused(truth, uses), {})
+
+    def test_known_or_data_names_bind(self):
+        truth = {self.LOGGED: (self.ORIGINAL, 0)}
+        uses = {self.CHANGED_FUNC: [self.LOGGED]}
+        self.assertEqual(self.refused(truth, uses, symbols={"Sound::SetAuxVolumeLogged": 0x4b0000}), {})
+        self.assertEqual(self.refused(truth, uses, data_refs={self.LOGGED}), {})
+        self.assertEqual(self.refused({self.LOGGED: 0x4f0000}, uses), {})
+
+    def test_member_names(self):
+        self.assertEqual(member_name(self.LOGGED), "SetAuxVolumeLogged")
+        self.assertEqual(member_name(self.VECTOR), "insert")
+        self.assertEqual(member_name("??0Class_0044e2d0@@QAE@XZ"), member_name("??0PathOrder@@QAE@XZ"))
+        self.assertEqual(member_name("??_GPathOrder@@UAEPAXI@Z"), "??_G")
+        self.assertEqual(member_name("??$max@H@std@@YAABHABH0@Z"), "max")
+        self.assertEqual(member_name("__imp__SmackWait@4"), "SmackWait")
+        self.assertEqual(member_name("_memset"), "memset")
+
+    def test_changed_functions_reads_the_allowlist(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "changed.txt"
+            path.write_text("# comment\n0x45c820 HandleMusicOptionsClick\n\n0x406f80 ReactToAttack\n")
+            self.assertEqual(changed_functions(path), {0x45c820, 0x406f80})
 
 
 if __name__ == "__main__":

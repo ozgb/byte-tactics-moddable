@@ -1,0 +1,25 @@
+bt-ui 2
+1 scroll 304 32
+1 view 1
+1 select -
+3 input mouse move 90 64
+4 input mouse left down 90 64
+5 input mouse move 108 64
+6 input mouse move 126 64
+6 scroll 2788 586
+7 input mouse left up 126 64
+7 scroll 3040 586
+8 input mouse move 620 240
+10 input char 13
+12 input char 43
+14 input char 97
+16 input char 114
+18 input char 109
+20 input char 102
+22 input char 97
+24 input char 42
+26 input char 13
+30 input mouse left down 620 240
+31 input mouse left up 620 240
+32 select 2
+33 view 2

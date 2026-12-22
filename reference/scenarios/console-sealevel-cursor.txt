@@ -1,0 +1,19 @@
+# Console lines of one tick that change what the next line's cursor reads: +armpw at the console point, +sealevel 40 and +armpw again (made at the new sea level), +sealevel 0 and +corak (back on the ground), then +feature Tree1 and +burnone (which finds the tree); 60 ticks on The Pass.
+game_seed 1949
+crt_seed 2949
+view_seed 3949
+map The Pass
+start_positions fixed
+ticks 60
+player0.controller human
+player0.side Arm
+player1.controller ai
+player1.side Core
+console 1 +now Film Chris Include Reload Assert
+console 5 +armpw 0
+console 5 +sealevel 40
+console 5 +armpw 0
+console 20 +sealevel 0
+console 20 +corak 1
+console 30 +feature Tree1
+console 30 +burnone

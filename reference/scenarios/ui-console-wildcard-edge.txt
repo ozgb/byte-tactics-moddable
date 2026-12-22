@@ -1,0 +1,30 @@
+# After the cheat code, a minimap drag scrolls the view to the right edge of The Pass, and +armfa* typed through the chat line with the pointer near that edge makes its three matching types, the second and third past the edge, then a click selects the first.
+game_seed 1948
+crt_seed 2948
+view_seed 3948
+map The Pass
+start_positions fixed
+ticks 40
+player0.controller human
+player0.side Arm
+player1.controller ai
+player1.side Core
+console 1 +now Film Chris Include Reload Assert
+console 1 +iface 1
+input 3 mouse move 90 64
+input 4 mouse left down 90 64
+input 5 mouse move 108 64
+input 6 mouse move 126 64
+input 7 mouse left up 126 64
+input 8 mouse move 620 240
+input 10 char 13
+input 12 char +
+input 14 char a
+input 16 char r
+input 18 char m
+input 20 char f
+input 22 char a
+input 24 char *
+input 26 char 13
+input 30 mouse left down 620 240
+input 31 mouse left up 620 240

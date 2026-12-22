@@ -236,6 +236,7 @@ REPLAY_LEFT_OUT: dict[str, str] = {
 }
 COMMANDS_LEFT_OUT: dict[str, tuple[str, str]] = {
     "ui-console-unit-at-cursor": ("UNITS_CREATE", "the reference build writes no interface record for the unit that a chat line makes, and the modern build's log holds it (#1840)"),
+    "ui-console-wildcard-edge": ("UNITS_CREATE", "the reference build writes no interface record for the units that a chat line makes, and the modern build's log holds them (#1840)"),
 }
 EVENT_LOGS: dict[str, str | None] = {}
 SETUP_LOGS: dict[str, str | None] = {}

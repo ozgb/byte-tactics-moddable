@@ -30,6 +30,8 @@ ca97aeba1d38139296b4ff4bf1b3fef5f9e07ea86179bd4c4ea243fab72ff5df  140836  refere
 801864ba8764671879432c0fd0b8a97f760765e07f1ca25d811cac0ba31786ef  980  reference/presentation/console-ilose/scopes.txt.xz  recordings-a7394ce3fbe8f829
 4e2bf82e666f1d11583075520331cd72eef3ab17183bc172bc7fcb8130c56d0c  2248  reference/presentation/console-iwin/presentation.bin.xz  recordings-994e15e5a4ee47e2
 8891dc4625bb4a60a2ac825abc2e2de1fdea5f7a99296a6a66ae0faac4ca22b0  980  reference/presentation/console-iwin/scopes.txt.xz  recordings-a7394ce3fbe8f829
+77e7f42f2aec3a7b90b1c550e85a5b434a70b7583ce2a05cfb94b2eb40f4e168  7564  reference/presentation/console-sealevel-cursor/presentation.bin.xz  recordings-066e3a34a1a7d554
+50a06c1bc1b8570e62462cc89d4a380d14f1453f8a6aebe2152c22b43f4c77c9  2268  reference/presentation/console-sealevel-cursor/scopes.txt.xz  recordings-066e3a34a1a7d554
 97d1bdf8e6c69c11bff918dad603ebfa5e44fb0848a27c49eff5c5599a0624cc  7620  reference/presentation/console-sight/presentation.bin.xz  recordings-994e15e5a4ee47e2
 cb670bc5603a860dd2cf9922cfc67c8a41bb01992e92e9e1761db6b46bcfc115  4240  reference/presentation/console-sight/scopes.txt.xz  recordings-a7394ce3fbe8f829
 5859f444af3514a22167d726a73f46d8b08a54b831493c1ab05242e126018207  96732  reference/presentation/console-units/presentation.bin.xz  recordings-994e15e5a4ee47e2
@@ -78,6 +80,8 @@ eafddd9405c771e62da9d8f748c6d1bfbb053c20bcd0d58d1a3700f2106f4b6e  3044  referenc
 cb93e5df698d3e413feee031e10962d47a98224f4a66bcef3f7e63a30bd9cb01  9128  reference/presentation/frontend-music-orders/scopes.txt.xz  recordings-1827aa3582d9ab30
 dade449c57ce2bf967f2e9cfdcfbca4060af74b75036f18e26778633293c263a  2804  reference/presentation/frontend-music-undo/presentation.bin.xz  recordings-1827aa3582d9ab30
 42a42af95dbbfe89e64fae4f4775294899da38dda38f04061b9514f26fb00e34  10820  reference/presentation/frontend-music-undo/scopes.txt.xz  recordings-1827aa3582d9ab30
+4dac7775265ce0d7138ac96b1a674b98f848f7ca8ef601e2fd2f2b62b59ba6eb  3444  reference/presentation/frontend-side0-after-core/presentation.bin.xz  recordings-066e3a34a1a7d554
+7cb3acd7814e2ebc191450f634a1ad4607b70edb12d27e650c6a35eb8ca0bc5a  4712  reference/presentation/frontend-side0-after-core/scopes.txt.xz  recordings-066e3a34a1a7d554
 c2b93600240d5ad3470107ad1b49cf59fe478f784e8477e6fef9df842730659a  3748  reference/presentation/frontend-skirmish/presentation.bin.xz  recordings-d7c96b40ac8eec07
 e20016edbb5721cfc8c238b93dc21a860948ce39d9d08ad24d62a47120a7cc0b  7904  reference/presentation/frontend-skirmish/scopes.txt.xz  recordings-d7c96b40ac8eec07
 7be52e0b660407db87ea0e996b7f38d7745cb80b2d935c08c44d56258653c0ff  2604  reference/presentation/frontend-still-mouse/presentation.bin.xz  recordings-d7c96b40ac8eec07
@@ -244,6 +248,8 @@ e46e9b5758a5475e53217884d9c18c51956ae464ebe09160fbe6bd36eb33fbac  3540  referenc
 5a1518b82f09beb6448b2a50e9b98c0d6e72770b08e4ef906e18efa19c9e5480  3116  reference/presentation/ui-click-select/scopes.txt.xz  recordings-a7394ce3fbe8f829
 da44e68e2221c1f552719fdd0c452ec561e296a70bbaefbdad222e2508aa7d6b  3340  reference/presentation/ui-console-unit-at-cursor/presentation.bin.xz  recordings-b310b71d654fed78
 563e10e8d2149b7573255e9c234c38f8037f15b1c8d25b20429c9c488dd0c3c7  1364  reference/presentation/ui-console-unit-at-cursor/scopes.txt.xz  recordings-a7394ce3fbe8f829
+00d5b3a1ef3587c95deb2e05762e0627dda07827203c34ddb8b2f74c33f5d8b1  3516  reference/presentation/ui-console-wildcard-edge/presentation.bin.xz  recordings-066e3a34a1a7d554
+d4532940ffc246f2bd3dfac356e6b8f17f7cc797e93384fba012660cbf9dd183  1388  reference/presentation/ui-console-wildcard-edge/scopes.txt.xz  recordings-066e3a34a1a7d554
 3c94fbfce19907a83ef256dd934488fdfea5fc27cc0643038368a1b42c1642d8  3472  reference/presentation/ui-ctrl-window/presentation.bin.xz  recordings-ec525400a0f1d0de
 4d5bfa1e26e6291998045f6db58a8afe8d74a3a38603323c2f43ba01140a6ce5  2156  reference/presentation/ui-ctrl-window/scopes.txt.xz  recordings-a7394ce3fbe8f829
 e4498f97997cf505b090695458fd4293475e12043789a5612771d4cd757d50f9  5356  reference/presentation/ui-debug-keys/presentation.bin.xz  recordings-994e15e5a4ee47e2

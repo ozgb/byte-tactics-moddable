@@ -188,9 +188,11 @@ scenarios whose `input` lines drive it (the events are in [docs/commands.md](../
 | The share dialog of game type 3 (`h`): metal, energy, the selected units and the map | ui-share-chat |
 | The chat line (Enter): a message | ui-share-chat |
 | The chat line: a `+` console command | none: the console scenarios cover the commands as `console` lines, and the reference hook in `CmdATM` changes the code of other functions of its file |
+| The chat line: a unit-name word with a wildcard typed near the map's right edge, whose later units start past the edge | ui-console-wildcard-edge |
 | The defeated player's dialog: the watch prompt (a hosted match, the host watching, no computer player alive) and its second choice (PLAYERS_LEAVE_GAME) | ui-watch-prompt |
 | The watch-mode notice: the host's commander lost while a computer player lives | ui-watch-notice |
 | The menus before the battle: the main menu to a skirmish, the map from the list, an option changed | frontend-skirmish |
+| The new campaign screen's side pictures: Side1 pressed (Core), then Side0 pressed with Core selected (Arm again) | frontend-side0-after-core |
 | A match started from the menus and played with a still mouse: the pointer is where the cursor was | frontend-still-mouse |
 | The console's music commands (`musicmode`, `cdplay`, `cdstop`) in a match the menus start, and the end of a fade to category 4 | frontend-console-music |
 | Input in the first frames after a load | load-input |
@@ -352,6 +354,7 @@ seeds) and runs deterministically: two runs give identical traces.
 | console-features | The Pass | 2 | 300 | Console: `feature`, `burnone`, `burnall`, `treedeath`, `meteor` (a shower, meteors on and off) and `sealevel` |
 | console-ilose | The Pass | 2 | 100 | Console: `ilose`, so the local side loses its units and the run ends at tick 30 |
 | console-iwin | The Pass | 2 | 100 | Console: `iwin`, so the other side loses its units and the run ends at tick 30 |
+| console-sealevel-cursor | The Pass | 2 | 60 | Console lines of one tick that change what the next line's cursor reads: `armpw` before and after `sealevel 40` (the second unit made at the new sea level), `sealevel 0` then `corak` (back on the ground), and `feature Tree1` then `burnone`, which finds the tree |
 | console-sight | The Pass | 2 | 200 | Console: `los`, `lostype`, `mapping`, `radar`, `nowisee`, then `ai` and `reloadaiprofiles` |
 | console-units | The Pass | 2 | 300 | Console: unit names typed alone, `move`, `reload`, `kill`, the damage toggles, `search`, `edge`, `assign` and `selectable` |
 | display-chat-dither | The Pass | 2 | 120 | The chat line types and sends `+dither`, so the fog is dithered (`sprite_lit`, `sprite_erase`, `dither`) |
@@ -426,6 +429,7 @@ seeds) and runs deterministically: two runs give identical traces.
 | ui-chat-right-click | The Pass | 2 | 200 | A right click leaves the chat line, the options menu and the pause open: Enter opens the chat line (SmallButton), a right click and two typed characters leave it open; F2's options menu stays open after a right click until Escape |
 | ui-click-select | The Pass | 2 | 120 | Scripted click selection (`input`, interface type 1), the commander and unit panels in frames |
 | ui-console-unit-at-cursor | The Pass | 2 | 40 | After the cheat code, the mouse moves away from the console point and `+armcom` typed through the chat line creates the unit under the cursor, which a click then selects |
+| ui-console-wildcard-edge | The Pass | 2 | 40 | After the cheat code, a minimap drag scrolls the view to the map's right edge, and `+armfa*` typed through the chat line with the pointer near that edge makes its three matching unit types: the shift after the first puts the next position past the edge, so the second and third units start again at the left of the map, 160 units further down; a click then selects the first |
 | ui-ctrl-window | The Pass | 2 | 70 | While the game is paused two key events of one frame window reach the game together: Ctrl is read as the frame leaves it, so 1 with Ctrl released in the same window makes no group, and 2 with Ctrl pressed in the same window makes group 2 |
 | ui-debug-keys | The Pass | 2 | 80 | Scripted debug mode (F11, `debug_keys 1`) and its hotkeys: `=` fills every player's stores, `]` makes the unit under the cursor forget its attacker, the frame rate in frames |
 | ui-dialogs | The Pass | 2 | 300 | Scripted pause and resume, the options menu (interface type, text lines) and the exit menu to Exit Game, which ends the run at tick 61; input while no tick runs (`input <tick>.<frame>`), the dialogs in frames |
@@ -500,6 +504,7 @@ A core is judged on the scenarios marked `judged`; the others are `left out` for
 | console-features | judged | - |
 | console-ilose | judged | - |
 | console-iwin | judged | - |
+| console-sealevel-cursor | judged | - |
 | console-sight | judged | - |
 | console-units | judged | - |
 | display-chat-dither | left out | has `input` lines: it needs the presentation |
@@ -524,6 +529,7 @@ A core is judged on the scenarios marked `judged`; the others are `left out` for
 | frontend-menu-settings | left out | has `input` lines: it needs the presentation, and the menus set up its match |
 | frontend-music-orders | left out | has `input` lines: it needs the presentation, and the menus set up its match |
 | frontend-music-undo | left out | has `input` lines: it needs the presentation, and the menus set up its match |
+| frontend-side0-after-core | left out | has `input` lines: it needs the presentation, and the menus set up its match |
 | frontend-skirmish | left out | has `input` lines: it needs the presentation, and the menus set up its match |
 | frontend-still-mouse | left out | has `input` lines: it needs the presentation, and the menus set up its match |
 | hailstorm-los-off | judged | - |
@@ -607,6 +613,7 @@ A core is judged on the scenarios marked `judged`; the others are `left out` for
 | ui-chat-right-click | left out | has `input` lines: it needs the presentation |
 | ui-click-select | left out | has `input` lines: it needs the presentation |
 | ui-console-unit-at-cursor | left out | has `input` lines: it needs the presentation |
+| ui-console-wildcard-edge | left out | has `input` lines: it needs the presentation |
 | ui-ctrl-window | left out | has `input` lines: it needs the presentation |
 | ui-debug-keys | left out | has `input` lines: it needs the presentation |
 | ui-dialogs | left out | has `input` lines: it needs the presentation |

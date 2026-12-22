@@ -268,8 +268,8 @@ c42add92b54698044da4af2d5bf865a21e03841e61aeb82070ca9b873d27af3a  19688  referen
 733bf27dddd64474d45b7adbfd9210ea4104ce9e17e926d629bd8794f77f22fd  6396  reference/presentation/ui-left-click-orders/scopes.txt.xz  recordings-a7394ce3fbe8f829
 c030cc08fd43fff2b07cff968c6593b16d4474ea335f0b8bba7351bcb9637d63  5880  reference/presentation/ui-message-keys/presentation.bin.xz  recordings-994e15e5a4ee47e2
 920e82436569d5f919875f21d076adb6eebd91ef4532ebec4706152793775495  4512  reference/presentation/ui-message-keys/scopes.txt.xz  recordings-a7394ce3fbe8f829
-36842a99271b7967d545dbcb470e16aab4bf0080087ff6ea0d3d5f9b62de56ce  2356  reference/presentation/ui-options-music-no-tracks/presentation.bin.xz  recordings-1827aa3582d9ab30
-882a8ee1c348d5b58d908c0911ec435e7a3fc1d791e28bac806498e1cdcfe07b  2084  reference/presentation/ui-options-music-no-tracks/scopes.txt.xz  recordings-1827aa3582d9ab30
+ccb8826ed9468e38bc91c4d7b9edc6841ed1c247655ef76f984d17000ef877fc  2404  reference/presentation/ui-options-music-no-tracks/presentation.bin.xz  recordings-9edf40356859ea88
+ff51e03ee5b45610429ab88c8a8e8e5e5f4109ba32f4f22d7394daede33366f6  2224  reference/presentation/ui-options-music-no-tracks/scopes.txt.xz  recordings-9edf40356859ea88
 0bc47566d6930cde90b5e27d63a092af4d25147fac4d39806241a30d3d18113c  2724  reference/presentation/ui-options-music-page/presentation.bin.xz  recordings-da76f5885fe72279
 73944fe6b7f49d329120b1452dbf63bd6316174a3f04eb0f3f8bc5871d882aaf  4656  reference/presentation/ui-options-music-page/scopes.txt.xz  recordings-a7394ce3fbe8f829
 1073bc2426c95fcc6a976adeaa6b0418f1fdde16f2fb3615d7fd17c566cc4bd3  5160  reference/presentation/ui-options-sound-pages/presentation.bin.xz  recordings-1a210a47fbe43d03

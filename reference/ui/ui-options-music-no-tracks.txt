@@ -51,3 +51,8 @@ bt-ui 2
 7 input mouse move 62 434
 7 input mouse left down 62 434
 7 input mouse left up 62 434
+12 input mouse left down 200 100
+13 input mouse move 400 250
+14 input mouse move 560 400
+15 input mouse left up 560 400
+16 select 1

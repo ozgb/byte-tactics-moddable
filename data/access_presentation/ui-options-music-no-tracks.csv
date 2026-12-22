@@ -15,7 +15,7 @@ LoadTntMap: GameAllocIgnoreTag PLOT MEMORY,features,GetCellFeature,LoadTntMap: G
 LoadTntMap: GameAllocIgnoreTag PLOT MEMORY,map,GetGroundHeight,LoadTntMap: GameAllocIgnoreTag PLOT MEMORY,1,
 LoadTntMap: GameAllocIgnoreTag PLOT MEMORY,presentation,BlitFeatureGaf,LoadTntMap: GameAllocIgnoreTag PLOT MEMORY,1,
 LoadTntMap: GameAllocIgnoreTag PLOT MEMORY,presentation,DrawBattleFrame,LoadTntMap: GameAllocIgnoreTag PLOT MEMORY,1,
-LoadUnitTypes: GameAllocIgnoreTag MODEL PTRS,presentation,HitTestUnitScreenHull,LoadUnitTypes: GameAllocIgnoreTag MODEL PTRS,0,-
+LoadUnitTypes: GameAllocIgnoreTag MODEL PTRS,presentation,HitTestUnitScreenHull,LoadUnitTypes: GameAllocIgnoreTag MODEL PTRS,0,
 Mission::type,mission,Mission::GetGameType,SetMissionType: new Mission,1,
 ModelState::animDirty,harness,ModelItem,CreatePlayerObjectState: GameAllocIgnoreTag ModelState,1,
 ModelState::animDirty,platform,RotateByAngles,CreatePlayerObjectState: GameAllocIgnoreTag ModelState,0,-
@@ -98,13 +98,14 @@ ModelState::shadow,scripts,RestorePieceVertices,CreatePlayerObjectState: GameAll
 ModelState::shadow,scripts,TransformPieces,CreatePlayerObjectState: GameAllocIgnoreTag ModelState,0,-
 Unit::activateFlags,harness,ModelItem,AllocateUnitMemory: GameAllocIgnoreTag UNIT MEMORY,1,
 Unit::activateFlags,presentation,CMemoryCache::DrawObjectPicture,AllocateUnitMemory: GameAllocIgnoreTag UNIT MEMORY,1,
-Unit::bank,platform,RotateByAngles,AllocateUnitMemory: GameAllocIgnoreTag UNIT MEMORY,0,-
+Unit::bank,platform,RotateByAngles,AllocateUnitMemory: GameAllocIgnoreTag UNIT MEMORY,0,
 Unit::bank,scripts,UpdateObjectState,AllocateUnitMemory: GameAllocIgnoreTag UNIT MEMORY,1,
 Unit::cargo,harness,DisplayLogModel,AllocateUnitMemory: GameAllocIgnoreTag UNIT MEMORY,1,
 Unit::cargo,presentation,CMemoryCache::DrawObjectPicture,AllocateUnitMemory: GameAllocIgnoreTag UNIT MEMORY,1,
 Unit::cargo,presentation,CMemoryCache::MergeIntoComposite,AllocateUnitMemory: GameAllocIgnoreTag UNIT MEMORY,1,
 Unit::cargo,presentation,DrawUnit,AllocateUnitMemory: GameAllocIgnoreTag UNIT MEMORY,1,
 Unit::carrier,presentation,DrawUnit,AllocateUnitMemory: GameAllocIgnoreTag UNIT MEMORY,1,
+Unit::carrier,presentation,SelectUnitsInBox,AllocateUnitMemory: GameAllocIgnoreTag UNIT MEMORY,0,-
 Unit::def,harness,ModelItem,AllocateUnitMemory: GameAllocIgnoreTag UNIT MEMORY,1,
 Unit::def,presentation,CMemoryCache::DrawObjectPicture,AllocateUnitMemory: GameAllocIgnoreTag UNIT MEMORY,1,
 Unit::def,presentation,CollectVisibleUnitIds,AllocateUnitMemory: GameAllocIgnoreTag UNIT MEMORY,1,
@@ -114,50 +115,59 @@ Unit::flags,presentation,CMemoryCache::DrawObjectPicture,AllocateUnitMemory: Gam
 Unit::flags,presentation,CMemoryCache::DrawObjectState,AllocateUnitMemory: GameAllocIgnoreTag UNIT MEMORY,1,
 Unit::flags,presentation,CollectVisibleUnitIds,AllocateUnitMemory: GameAllocIgnoreTag UNIT MEMORY,1,
 Unit::flags,presentation,DrawBattleFrame,AllocateUnitMemory: GameAllocIgnoreTag UNIT MEMORY,1,
-Unit::flags,presentation,ResolveCursorModeForSelection,AllocateUnitMemory: GameAllocIgnoreTag UNIT MEMORY,0,-
+Unit::flags,presentation,QueueUnitSpeech,AllocateUnitMemory: GameAllocIgnoreTag UNIT MEMORY,0,-
+Unit::flags,presentation,ResolveCursorModeForSelection,AllocateUnitMemory: GameAllocIgnoreTag UNIT MEMORY,0,
+Unit::flags,presentation,SelectUnitsInBox,AllocateUnitMemory: GameAllocIgnoreTag UNIT MEMORY,0,-
 Unit::flags,presentation,UnitTable::BuildObjectPicture,AllocateUnitMemory: GameAllocIgnoreTag UNIT MEMORY,0,-
 Unit::flags,presentation,UnitTable::DrawPieces,AllocateUnitMemory: GameAllocIgnoreTag UNIT MEMORY,1,
 Unit::group,presentation,DrawBattleFrame,AllocateUnitMemory: GameAllocIgnoreTag UNIT MEMORY,1,
-Unit::heading,platform,RotateByAngles,AllocateUnitMemory: GameAllocIgnoreTag UNIT MEMORY,0,-
+Unit::heading,platform,RotateByAngles,AllocateUnitMemory: GameAllocIgnoreTag UNIT MEMORY,0,
 Unit::heading,scripts,UpdateObjectState,AllocateUnitMemory: GameAllocIgnoreTag UNIT MEMORY,1,
 Unit::id,harness,ModelItem,AllocateUnitMemory: GameAllocIgnoreTag UNIT MEMORY,1,
 Unit::id,presentation,CollectVisibleUnitIds,AllocateUnitMemory: GameAllocIgnoreTag UNIT MEMORY,1,
 Unit::motion,harness,ModelItem,AllocateUnitMemory: GameAllocIgnoreTag UNIT MEMORY,1,
 Unit::motion,presentation,CMemoryCache::DrawObjectState,AllocateUnitMemory: GameAllocIgnoreTag UNIT MEMORY,1,
-Unit::pitch,platform,RotateByAngles,AllocateUnitMemory: GameAllocIgnoreTag UNIT MEMORY,0,-
+Unit::pitch,platform,RotateByAngles,AllocateUnitMemory: GameAllocIgnoreTag UNIT MEMORY,0,
 Unit::pitch,scripts,UpdateObjectState,AllocateUnitMemory: GameAllocIgnoreTag UNIT MEMORY,1,
 Unit::playerIndex,harness,ModelItem,AllocateUnitMemory: GameAllocIgnoreTag UNIT MEMORY,1,
 Unit::playerIndex,presentation,CMemoryCache::DrawObjectPicture,AllocateUnitMemory: GameAllocIgnoreTag UNIT MEMORY,1,
 Unit::playerIndex,presentation,CollectVisibleUnitIds,AllocateUnitMemory: GameAllocIgnoreTag UNIT MEMORY,1,
+Unit::playerIndex,presentation,QueueUnitSpeech,AllocateUnitMemory: GameAllocIgnoreTag UNIT MEMORY,0,-
+Unit::playerIndex,presentation,SelectUnitsInBox,AllocateUnitMemory: GameAllocIgnoreTag UNIT MEMORY,0,-
 Unit::playerIndex,presentation,UnitTable::BuildObjectPicture,AllocateUnitMemory: GameAllocIgnoreTag UNIT MEMORY,0,-
 Unit::pos,harness,ModelItem,AllocateUnitMemory: GameAllocIgnoreTag UNIT MEMORY,1,
 Unit::pos,map,GetGroundHeight,AllocateUnitMemory: GameAllocIgnoreTag UNIT MEMORY,1,
 Unit::pos,presentation,CMemoryCache::DrawObjectPicture,AllocateUnitMemory: GameAllocIgnoreTag UNIT MEMORY,1,
-Unit::pos,presentation,HitTestUnitScreenHull,AllocateUnitMemory: GameAllocIgnoreTag UNIT MEMORY,0,-
+Unit::pos,presentation,HitTestUnitScreenHull,AllocateUnitMemory: GameAllocIgnoreTag UNIT MEMORY,0,
+Unit::postTransferHoldoff,presentation,SelectUnitsInBox,AllocateUnitMemory: GameAllocIgnoreTag UNIT MEMORY,0,-
 Unit::script,presentation,DrawBattleFrame,AllocateUnitMemory: GameAllocIgnoreTag UNIT MEMORY,1,
 Unit::speed,harness,ModelItem,AllocateUnitMemory: GameAllocIgnoreTag UNIT MEMORY,1,
 Unit::speed,presentation,CMemoryCache::ShadeByIntensity,AllocateUnitMemory: GameAllocIgnoreTag UNIT MEMORY,1,
+Unit::speed,presentation,SelectUnitsInBox,AllocateUnitMemory: GameAllocIgnoreTag UNIT MEMORY,0,-
 Unit::speed,presentation,UnitTable::DrawPieces,AllocateUnitMemory: GameAllocIgnoreTag UNIT MEMORY,1,
 Unit::state,presentation,DrawUnit,AllocateUnitMemory: GameAllocIgnoreTag UNIT MEMORY,1,
 Unit::state,scripts,UpdateObjectState,AllocateUnitMemory: GameAllocIgnoreTag UNIT MEMORY,1,
 Unit::unitDefIndex,harness,ModelItem,AllocateUnitMemory: GameAllocIgnoreTag UNIT MEMORY,1,
 Unit::unitDefIndex,presentation,CollectVisibleUnitIds,AllocateUnitMemory: GameAllocIgnoreTag UNIT MEMORY,1,
-Unit::unitDefIndex,presentation,HitTestUnitScreenHull,AllocateUnitMemory: GameAllocIgnoreTag UNIT MEMORY,0,-
-Unit::unitDefIndex,presentation,PickUnitUnderCursor,AllocateUnitMemory: GameAllocIgnoreTag UNIT MEMORY,0,-
+Unit::unitDefIndex,presentation,HitTestUnitScreenHull,AllocateUnitMemory: GameAllocIgnoreTag UNIT MEMORY,0,
+Unit::unitDefIndex,presentation,PickUnitUnderCursor,AllocateUnitMemory: GameAllocIgnoreTag UNIT MEMORY,0,
 Unit::xWhole,presentation,CollectVisibleUnitIds,AllocateUnitMemory: GameAllocIgnoreTag UNIT MEMORY,1,
+Unit::xWhole,presentation,SelectUnitsInBox,AllocateUnitMemory: GameAllocIgnoreTag UNIT MEMORY,0,-
 Unit::yFraction,harness,ModelItem,AllocateUnitMemory: GameAllocIgnoreTag UNIT MEMORY,1,
 Unit::yFraction,presentation,CMemoryCache::DrawObjectPicture,AllocateUnitMemory: GameAllocIgnoreTag UNIT MEMORY,1,
-Unit::yFraction,presentation,HitTestUnitScreenHull,AllocateUnitMemory: GameAllocIgnoreTag UNIT MEMORY,0,-
+Unit::yFraction,presentation,HitTestUnitScreenHull,AllocateUnitMemory: GameAllocIgnoreTag UNIT MEMORY,0,
 Unit::yWhole,presentation,CollectVisibleUnitIds,AllocateUnitMemory: GameAllocIgnoreTag UNIT MEMORY,1,
+Unit::yWhole,presentation,SelectUnitsInBox,AllocateUnitMemory: GameAllocIgnoreTag UNIT MEMORY,0,-
 Unit::zBufferFlag,harness,ModelItem,AllocateUnitMemory: GameAllocIgnoreTag UNIT MEMORY,1,
 Unit::zBufferFlag,presentation,CMemoryCache::DrawObjectState,AllocateUnitMemory: GameAllocIgnoreTag UNIT MEMORY,1,
 Unit::zBufferFlag,presentation,UnitTable::BuildObjectPicture,AllocateUnitMemory: GameAllocIgnoreTag UNIT MEMORY,0,-
 Unit::zFraction,harness,ModelItem,AllocateUnitMemory: GameAllocIgnoreTag UNIT MEMORY,1,
 Unit::zFraction,map,GetGroundHeight,AllocateUnitMemory: GameAllocIgnoreTag UNIT MEMORY,1,
 Unit::zFraction,presentation,CMemoryCache::DrawObjectPicture,AllocateUnitMemory: GameAllocIgnoreTag UNIT MEMORY,1,
-Unit::zFraction,presentation,HitTestUnitScreenHull,AllocateUnitMemory: GameAllocIgnoreTag UNIT MEMORY,0,-
+Unit::zFraction,presentation,HitTestUnitScreenHull,AllocateUnitMemory: GameAllocIgnoreTag UNIT MEMORY,0,
 Unit::zWhole,presentation,CollectVisibleUnitIds,AllocateUnitMemory: GameAllocIgnoreTag UNIT MEMORY,1,
 Unit::zWhole,presentation,DrawBattleFrame,AllocateUnitMemory: GameAllocIgnoreTag UNIT MEMORY,1,
+Unit::zWhole,presentation,SelectUnitsInBox,AllocateUnitMemory: GameAllocIgnoreTag UNIT MEMORY,0,-
 UnitDef::flags1,harness,ModelItem,LoadUnitInfo: GameAllocIgnoreTag UnitDef,1,
 UnitDef::flags1,presentation,CMemoryCache::DrawObjectPicture,LoadUnitInfo: GameAllocIgnoreTag UnitDef,1,
 UnitDef::flags1,presentation,UnitTable::DrawPieces,LoadUnitInfo: GameAllocIgnoreTag UnitDef,0,-
@@ -213,7 +223,8 @@ height,los_radar,GetMapCell,height,1,
 height,map,GetGroundHeight,height,1,
 height,presentation,DrawBattleFrame,height,1,
 localPlayer,presentation,DrawBattleFrame,localPlayer,1,
-localPlayer,presentation,ResolveCursorModeForSelection,localPlayer,0,-
+localPlayer,presentation,ResolveCursorModeForSelection,localPlayer,0,
+localPlayer,presentation,SelectUnitsInBox,localPlayer,0,-
 net,seams,GetGameTypeNative,net,1,
 p1b8a,harness,ModelItem,p1b8a,1,
 p1b8a,presentation,DrawBattleFrame,p1b8a,1,
@@ -224,6 +235,7 @@ playerIndex,los_radar,BuildFogTiles,playerIndex,0,-
 playerIndex,presentation,CollectVisibleUnitIds,playerIndex,1,
 playerIndex,presentation,DrawBattleFrame,playerIndex,1,
 playerIndex,presentation,DrawUnitInfoPanel,playerIndex,0,
+playerIndex,presentation,QueueUnitSpeech,playerIndex,0,-
 projectileCount,presentation,DrawProjectiles,projectileCount,1,
 seaLevel,los_radar,ClampWorldPosToTerrain,seaLevel,1,
 seaLevel,presentation,CMemoryCache::DrawObjectPicture,seaLevel,1,
@@ -235,15 +247,19 @@ ticks,harness,HarnessDisplayFrame,ticks,1,
 ticks,harness,HarnessFrameDrawn,ticks,0,
 ticks,harness,HarnessSoundEvent,ticks,0,-
 ticks,presentation,DrawProjectiles,ticks,1,
-types,presentation,HitTestUnitScreenHull,types,0,-
+ticks,presentation,SpeechQueue::EnqueueSpeech,ticks,0,-
+types,presentation,HitTestUnitScreenHull,types,0,
 unitDefCount,units,FindUnitTypeId,unitDefCount,0,-
 units,presentation,CollectVisibleUnitIds,units,1,
 units,presentation,DrawBattleFrame,units,1,
-units,presentation,PickUnitUnderCursor,units,0,-
+units,presentation,PickUnitUnderCursor,units,0,
+units,presentation,SelectUnitsInBox,units,0,-
 unitsEnd,presentation,CollectVisibleUnitIds,unitsEnd,1,
+unitsEnd,presentation,SelectUnitsInBox,unitsEnd,0,-
 unknown_1b8e,los_radar,BuildFogTiles,unknown_1b8e,0,-
 unknown_1b8e,presentation,DrawBattleFrame,unknown_1b8e,1,
-unknown_1b8e,presentation,ResolveCursorModeForSelection,unknown_1b8e,0,-
+unknown_1b8e,presentation,ResolveCursorModeForSelection,unknown_1b8e,0,
+unknown_1b8e,presentation,SelectUnitsInBox,unknown_1b8e,0,-
 width,los_radar,BuildFogTiles,width,0,-
 width,los_radar,GetMapCell,width,1,
 width,map,GetGroundHeight,width,1,

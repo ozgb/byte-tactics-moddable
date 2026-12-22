@@ -1,10 +1,10 @@
-# The options panel's music page in a session with no tracks (it starts in a match): the track type of the track display's track 0 changed and then Undo Changes, the disc buttons Next, Previous, Stop and Play with the display visible, the track type changed again and then Cancel, and the page opened again.
+# The options panel's music page in a session with no tracks (it starts in a match): the track type of the track display's track 0 changed and then Undo Changes, the disc buttons Next, Previous, Stop and Play with the display visible, the track type changed again and then Cancel, and the page opened again; then a box selects the commander.
 game_seed 1925
 crt_seed 2925
 view_seed 3925
 map The Pass
 start_positions fixed
-ticks 12
+ticks 16
 player0.controller human
 player0.side Arm
 player1.controller ai
@@ -58,4 +58,8 @@ input 7.12 mouse left up 61 392
 input 7.14 mouse move 62 434
 input 7.15 mouse left down 62 434
 input 7.16 mouse left up 62 434
+input 12 mouse left down 200 100
+input 13 mouse move 400 250
+input 14 mouse move 560 400
+input 15 mouse left up 560 400
 frames 4 7 10

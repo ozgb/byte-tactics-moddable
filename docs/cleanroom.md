@@ -281,10 +281,12 @@ itself: the build runs the agent's build scripts, and the broker would need the 
 request.
 
 A core is checked the same way, but not with the host's toolchain: `--core` builds it in the session image's own
-userland, so the core the host builds is the core the session built, byte for byte. Two things keep a host toolchain
-from building it. The VM is a musl host, so a session runs `cargo build --release` with no `--target`, and a glibc host
-has to pass `--target x86_64-unknown-linux-musl`; and cargo hashes the whole of `rustc -vV` into every crate's `-C
-metadata`, the `host:` line with it, so even with the same `--target` a glibc-hosted rustc 1.100.1 gives other crate
+userland, so the core the host builds is the core the session built, byte for byte. A core is built with `cargo build --release --target x86_64-unknown-linux-musl`, the form btm's
+`core/.cargo/config.toml` names for its gate (a static, non-PIE executable), in a session as on any host: that file gives
+its static flags to that target only, and without `--target` cargo passes a target's flags to the procedural macros too,
+which wasmtime's cannot be built with (#1951: since `jit` became btm's default feature, a plain `cargo build --release`
+in the image fails with `cannot produce proc-macro for async-trait`). A host toolchain can't build the same bytes even with that `--target`:
+cargo hashes the whole of `rustc -vV` into every crate's `-C metadata`, the `host:` line with it, so a glibc-hosted rustc 1.100.1 gives other crate
 metadata than the VM's musl-hosted one. The metadata feeds the symbol names, the type ids and the code (#1926: the core
 of ozgb/btm#316 at `517ad70` came out 4632 bytes longer on the host with its paths remapped; #1928: a two-line crate
 gives another `-C metadata` and other bytes when only the `host:` line of `rustc -vV` changes). Changing what the VM
@@ -296,13 +298,15 @@ read-only: the image's rustc, cargo, `gcc`, binutils and musl, with the committe
 `/home/agent/.cargo` and the session's data kit read-only at `/data` (the module crates' `build.sh` read `/data/tools/`),
 the paths the session's build embeds. The container sees no host file outside those. `git archive` leaves git submodules
 out, so before the container starts `headbuild.py` writes each submodule the head pins (btm's `lua/vendor/lua` and
-`lua/vendor/wasi-libc`, not recursively, as btm's workflows check them out) into the tree at the pinned commit: from
+`lua/vendor/wasi-libc`, not recursively, as btm's workflows check them out: the build needs no submodule of a submodule) into the tree at the pinned commit: from
 `TREE`'s own submodule objects when they hold that commit (a clone where `git submodule update --init` ran), else fetched on
 the host, that commit only, over https from the url in the head's `.gitmodules`. It refuses (exit 2) a submodule it can
 get neither way. The container first fetches the crates with
-the host's network (`cargo fetch` in each directory of the tree with a `Cargo.toml`, which runs none of the tree's code),
-then builds with no network at all: `sh build_modules.sh` (when the crate has one) and `cargo build --release` in `core/`,
-the procedure the core prompt asks for. The core is `core/target/release/core`, and with `--session S` it is compared with
+the host's network (`cargo fetch` in each directory of the tree with a `Cargo.toml` outside the submodules, which runs none
+of the tree's code; wasi-libc's `tools/wasi-headers` crate needs a nested submodule and the build does not use it),
+then builds with no network at all: `sh build_modules.sh` (when the crate has one) and `cargo build --release --target
+x86_64-unknown-linux-musl` in `core/`, the procedure the core prompt asks for. The core is
+`core/target/x86_64-unknown-linux-musl/release/core`, and with `--session S` it is compared with
 every core request's `S/gate/ID/core`: the run ends `headbuild: same core, judged VERDICT in ID`, with `(fast)` after a
 verdict on the fast set. `launch.py` writes the image's path and sha256 and the `/data` directory to `S/launch.json`, so
 `--image` and `--datakit` default to the session's, and an `--image` of another sha256 is refused. Without `--session`
@@ -315,6 +319,9 @@ sessions.
 Checked on #1946 with the image that first held the Lua module's toolchain: a VM session built ozgb/btm `main` at
 `bb89bd9`, its submodules checked out on the host, into the core `c831e46e…`, 12267600 bytes, and `headbuild.py --core`
 built the same bytes from the committed tree, its submodules fetched.
+Checked on #1951 with that image, after btm made `jit` its default feature: `headbuild.py --core` built ozgb/btm `main` at
+`05b4087` twice into the core `f4ec7239…`, 27429656 bytes, and the head of ozgb/btm#355 (`80ee092`) twice into
+`1ea10c63…`, 28500560 bytes, each a static, non-PIE executable.
 
 ## The process that runs a module
 

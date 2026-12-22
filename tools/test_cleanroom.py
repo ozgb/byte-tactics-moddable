@@ -2990,8 +2990,9 @@ core = os.path.join(tree, "core")
 if os.path.exists(os.path.join(core, "fail")):
     print("error: could not compile")
     sys.exit(5)
-os.makedirs(os.path.join(core, "target", "release"), exist_ok=True)
-shutil.copy(os.path.join(core, "core.bin"), os.path.join(core, "target", "release", "core"))
+release = os.path.join(core, "target", "x86_64-unknown-linux-musl", "release")
+os.makedirs(release, exist_ok=True)
+shutil.copy(os.path.join(core, "core.bin"), os.path.join(release, "core"))
 print("Finished release")
 """
 
@@ -3063,7 +3064,7 @@ class HeadBuildCoreTests(unittest.TestCase):
         self.assertIn("(cd /work/files && cargo fetch)", fetch)
         self.assertNotIn("target", fetch)
         self.assertTrue(build.startswith("offline cd /work/core && "), build)
-        self.assertTrue(build.endswith("sh build_modules.sh && cargo build --release"), build)
+        self.assertTrue(build.endswith("sh build_modules.sh && cargo build --release --target x86_64-unknown-linux-musl"), build)
 
     def test_launch_record_gives_the_image_and_data_kit(self):
         self.judged("req1", b"\x7fELF head", "equal")
@@ -3188,6 +3189,25 @@ class HeadBuildCoreTests(unittest.TestCase):
         self.assertEqual((exported / "lapi.c").read_text(), "lua\n")
         self.assertFalse((exported / ".git").exists())
         self.assertEqual(hb.gitlinks(self.repo, "HEAD"), [("lua/vendor/lua", commit)])
+
+    def test_crates_inside_a_submodule_are_not_fetched(self):
+        self.add_submodule()
+        nested = self.tmp / "sub" / "tools" / "headers"
+        nested.mkdir(parents=True)
+        (nested / "Cargo.toml").write_text("[package]\n")
+        subprocess.run(["git", "-C", str(self.tmp / "sub"), "add", "-A"], check=True, env=self.env)
+        subprocess.run(["git", "-C", str(self.tmp / "sub"), "commit", "-qm", "crate"], check=True, env=self.env)
+        vendored = self.repo / "lua" / "vendor" / "lua"
+        subprocess.run(["git", "-C", str(vendored), "pull", "-q"], check=True, env=self.env, capture_output=True)
+        subprocess.run(["git", "-C", str(self.repo), "commit", "-qam", "bump"], check=True, env=self.env)
+        code, out, _ = self.headbuild()
+        self.assertEqual(code, 0, out)
+        self.assertTrue((self.tmp / "out" / "tree" / "lua" / "vendor" / "lua" / "tools" / "headers" / "Cargo.toml").is_file())
+        fetch = self.calls()[0]
+        self.assertIn("(cd /work/core && cargo fetch)", fetch)
+        self.assertNotIn("/work/lua/vendor", fetch)
+        self.assertEqual(hb.crate_dirs(self.tmp / "out" / "tree", ["lua/vendor"]), ["/work/core", "/work/files"])
+        self.assertIn("/work/lua/vendor/lua/tools/headers", hb.crate_dirs(self.tmp / "out" / "tree"))
 
     def test_submodule_with_no_objects_and_no_https_url_is_refused(self):
         self.add_submodule()

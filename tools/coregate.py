@@ -191,26 +191,19 @@ class NotRegular(Exception):
 
 
 def run_core(argv: list[str], cwd: Path, timeout: float, env=None) -> tuple[int, str]:
-    """Run the core with no input: (its exit status, the first STDERR_KEPT bytes of its standard error). The rest of
-    the standard error is read and dropped, so a core that writes without end holds no more of the host's memory."""
-    with subprocess.Popen(argv, cwd=cwd, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
-                          env=env) as proc:
-        kept = bytearray()
-
-        def drain() -> None:
-            while chunk := proc.stderr.read1(1 << 16):
-                kept.extend(chunk[:max(0, STDERR_KEPT - len(kept))])
-
-        reader = threading.Thread(target=drain, daemon=True)
-        reader.start()
+    """Run the core with no input: (its exit status, the first STDERR_KEPT bytes of its standard error). The standard
+    error goes to a file read after the core exits, so a child that keeps it open (wineserver) holds up nothing."""
+    with tempfile.TemporaryFile() as err:
+        proc = subprocess.Popen(argv, cwd=cwd, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=err, env=env)
         try:
             status = proc.wait(timeout)
         except subprocess.TimeoutExpired:
             proc.kill()
             proc.wait()
             raise
-        reader.join(5)
-        return status, " ".join(bytes(kept).decode("utf-8", "replace").split())
+        err.seek(0)
+        kept = err.read(STDERR_KEPT)
+    return status, " ".join(kept.decode("utf-8", "replace").split())
 
 
 def exit_reason(status: int, said: str) -> str:

@@ -17,6 +17,8 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -178,6 +180,18 @@ class Fake(unittest.TestCase):
     def test_the_stderr_in_a_reason_is_cut(self) -> None:
         reason = next(iter(self.run_fake("spew", "rand")["vectors"].values()))["reason"]
         self.assertEqual(reason, "exit status 2: " + "x" * coregate.PLAY_SHOWN + "...")
+
+    def test_a_child_that_keeps_stderr_open_does_not_hold_up_the_run(self) -> None:
+        script = ("import subprocess, sys; subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(15)']); "
+                  "sys.stderr.write('left a child'); sys.stderr.flush(); sys.exit(2)")
+        done: list[tuple[int, str]] = []
+        runner = threading.Thread(target=lambda: done.append(coregate.run_core([sys.executable, "-c", script], self.tmp, 10)),
+                                  daemon=True)
+        began = time.time()
+        runner.start()
+        runner.join(8)
+        self.assertEqual(done, [(2, "left a child")])
+        self.assertLess(time.time() - began, 8)
 
     def test_a_group_that_differs_has_no_reason(self) -> None:
         result = self.run_fake("wrong")

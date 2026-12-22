@@ -234,6 +234,36 @@ command by `--secret-env` and never written to disk (see Credentials).
   host loads it with a table of its own: it shares the game's memory but reaches no other module's table entry
   (`docs/presentation-interface.md`, section 4).
 
+## The head's own build
+
+The gate judges the module the agent submits, not a module built from the branch the broker pushes. The two are the same
+bytes when the host builds the pushed head with the toolchain the image installs (`Smolfile`: Rust 1.100.1, `wasm-ld`
+22.1.8, wasm-tools 1.262.0), so the gate goes on judging the submitted module, and the hand-over checks that the head
+builds it. A module names the rustc that built it in its `producers` section, and another rustc also changes its code,
+data and name sections. The host builds of ozgb/btm#306 that differed by 13 bytes from the session's gate modules (#1926)
+were made by Fedora's rustc 1.99.1: `/usr/bin/cargo` ignores `RUSTUP_TOOLCHAIN`, and it comes first whenever
+`PATH=/usr/bin:$PATH` is set for `wine` (Host setup) or for the `wasm_runtime` build. Built with rustc 1.100.1, the two heads
+give the gate modules byte for byte (`6d0dc690` at `c9b664e`, `b9743606` at `f21fe6d`).
+
+```sh
+uv run tools/cleanroom/headbuild.py --repo TREE --commit SHA --crate DIR --out DIR (--session S | --module FILE)
+```
+
+`headbuild.py` exports the committed tree of `SHA` (`git archive`, so uncommitted files take no part) into `OUT/tree` and
+runs `sh build.sh` in the crate directory with `RUSTUP_TOOLCHAIN` set to the `Smolfile`'s Rust version. It refuses (exit 2)
+before the build when `rustc`, `cargo`, `wasm-ld` or `wasm-tools`, as the build finds them on `PATH`, reports another
+version than the `Smolfile`'s, and after it when the module's `producers` section names another rustc. It prints build.sh's
+exit status and last line (exit 3 when build.sh fails) and the module's sha256 and size. With `--session S` it compares
+the module with each request's `S/gate/ID/module.wasm`, the bytes the gate judged, prints each request with the same bytes
+and its verdict, and ends `headbuild: same module, judged VERDICT in ID` with the last such request (exit 0). A head whose
+module matches no request exits 1 and prints the sections that differ and both `producers` sections. The host needs
+rustup with that Rust version and its `wasm32-unknown-unknown` target, `wasm-ld` 22.1.8 and wasm-tools 1.262.0 for this
+check; the sessions themselves need none of them.
+
+A verdict carries over to a pushed head only when `headbuild.py` on that head ends `same module`: then the head builds the
+judged module, and no second gate run of a host build is needed. The broker does not build the head itself: the build runs
+the agent's build scripts, and the broker would need the host toolchain the check needs, for every request.
+
 ## The process that runs a module
 
 A submitted sim or presentation module is loaded by the game (or by the replayer) on the host, in one process that shares

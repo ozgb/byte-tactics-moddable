@@ -225,11 +225,18 @@ class WindowTests(unittest.TestCase):
         others = [("c", 131072, 196608, 32, 49)]
         self.assertTrue(self.check(202688, [(196608, 1960)], 17, others))
 
-    def test_the_fixtures_and_the_game_module_are_disjoint(self):
+    def test_the_game_modules_are_disjoint(self):
         game = wm.game_manifest()
         for entry in game["modules"]:
             self.assertEqual(wm.check_window(entry, game, {"memory_min": 4, "stack_top": entry["data_base"] + 8,
-                                                           "segments": [], "elements": []}, wm.fixture_ranges()), [])
+                                                           "segments": [], "elements": []}, wm.game_ranges(game, entry["name"])), [])
+
+    def test_the_fixtures_are_not_judged_against_the_game_modules(self):
+        game = wm.game_manifest()
+        engine = next(m for m in game["modules"] if m["name"] == "engine")
+        self.assertTrue(all(name != "rust" and name != "c" for name, *_ in wm.game_ranges(game, "engine")))
+        self.assertEqual(wm.check_window(engine, game, {"memory_min": 4, "stack_top": engine["data_base"] + 8, "segments": [],
+                                                        "elements": [(engine["table_base"], game["table_slots"])]}, wm.game_ranges(game, "engine")), [])
 
 
 class LayoutTests(unittest.TestCase):
@@ -238,8 +245,7 @@ class LayoutTests(unittest.TestCase):
 
     def test_the_game_manifest_layout_passes(self):
         game = wm.game_manifest()
-        ranges = [(n, lo, hi) for n, lo, hi, _, _ in wm.fixture_ranges()]
-        self.assertEqual(wm.check_layout(game, ranges + [("wind_meteors", game["modules"][0]["data_base"], game["modules"][0]["data_base"] + game["window"])]), [])
+        self.assertEqual(wm.check_layout(game, [(n, lo, hi) for n, lo, hi, _, _ in wm.game_ranges(game, None)]), [])
 
     def test_disjoint_ranges_pass(self):
         self.assertEqual(wm.check_layout(self.PINS, self.RANGES), [])
@@ -950,7 +956,7 @@ class GlueManifestTests(unittest.TestCase):
         cls.tables = open(wasm_glue.TABLES).read()
 
     def test_every_subsystem_has_an_entry(self):
-        self.assertEqual([m["name"] for m in self.game["modules"]], self.glue.MODULES + [self.glue.PRESENTATION])
+        self.assertEqual([m["name"] for m in self.game["modules"]], [self.glue.ENGINE] + self.glue.MODULES + [self.glue.PRESENTATION])
 
     def test_every_load_data_slot_argument_is_annotated_or_listed(self):
         self.assertEqual(self.glue.load_data_mismatches(self.seams), [])
@@ -971,14 +977,14 @@ class GlueManifestTests(unittest.TestCase):
 
     def test_the_windows_and_table_ranges_do_not_meet(self):
         ranges = [(m["name"], m["data_base"], m["data_base"] + self.game["window"], m["table_base"], m["table_base"] + self.game["table_slots"])
-                  for m in self.game["modules"]] + wm.fixture_ranges()
+                  for m in self.game["modules"]]
         self.assertEqual(wm.check_layout(self.game, [r[:3] for r in ranges]), [])
         tables = sorted(r[3:] for r in ranges)
         self.assertTrue(all(a[1] <= b[0] for a, b in zip(tables, tables[1:])), tables)
         self.assertLessEqual(tables[-1][1], self.game["table_size"])
 
     def test_exports_and_engine_slots_are_the_header_in_order(self):
-        for entry in self.game["modules"][:-1]:
+        for entry in self.game["modules"][1:-1]:
             header = [s.name for s in self.seams[entry["name"]]]
             self.assertEqual(entry["exports"], [n for n in header if n not in entry.get("engine", {})], entry["name"])
             self.assertTrue(set(entry.get("engine", {})) <= set(header), entry["name"])
@@ -1379,6 +1385,77 @@ class PresentationRowTests(unittest.TestCase):
         self.assertTrue(any("lists files.Seek, which the module does not import" in p for p in problems), problems)
         problems = judge(extra_exports='  (func (export "Update"))')
         self.assertTrue(any("exports differ from the manifest" in p for p in problems), problems)
+
+
+class EngineRowTests(unittest.TestCase):
+    """The engine entry of the game manifest (docs/module-abi.md, section 19) and what check-module judges against it."""
+
+    @classmethod
+    def setUpClass(cls):
+        import wasm_glue
+        cls.glue = wasm_glue
+        cls.game = wm.game_manifest()
+        cls.entry = cls.game["modules"][0]
+
+    def test_the_row_is_the_first_below_wind_meteors(self):
+        self.assertEqual(self.entry["name"], "engine")
+        self.assertEqual((self.entry["data_base"], self.entry["table_base"]), (0x28000, 16))
+        wind = next(m for m in self.game["modules"] if m["name"] == "wind_meteors")
+        self.assertEqual((wind["data_base"], wind["table_base"]), (self.entry["data_base"] + self.game["window"], 16 + self.game["table_slots"]))
+        self.assertEqual(self.game["table_size"], 560)
+
+    def test_the_slots_fill_the_table_range_and_answer_the_imports_with_their_kinds(self):
+        network = list(self.game["signatures"]["network"])
+        self.assertEqual(len(self.entry["exports"]), self.game["table_slots"])
+        self.assertEqual(self.entry["exports"], self.glue.ENGINE_SERVICES + [s[0] for s in self.glue.seam_slots("network.h", "NetworkSeam")]
+                         + ["LoadBegin", "LoadEnd"])
+        self.assertEqual(sorted(self.entry["exports"][8:30]), sorted(network))
+        for name in self.glue.ENGINE_SERVICES:
+            self.assertEqual(self.entry["slots"][name], self.game["signatures"]["services"][name], name)
+        for name in network:
+            self.assertEqual(self.entry["slots"][name], self.game["signatures"]["network"][name], name)
+        self.assertNotIn("SimAllocTagged", self.entry["exports"])
+        self.assertEqual(self.entry["slots"]["LoadBegin"], [["int"], "void"])
+        self.assertEqual(self.entry["slots"]["LoadEnd"], [["int"], "void"])
+
+    def test_it_imports_only_fail_log_and_test_mode_and_is_never_loaded(self):
+        self.assertEqual(self.entry["imports"], {"engine_host": {"Fail": [["linear", "int"], "void"], "Log": [["linear", "int"], "void"],
+                                                                 "TestMode": [[], "int"]}})
+        self.assertEqual(self.entry["data"], ["g_game", "g_simGlobals", "g_blockBase"])
+        self.assertTrue(wm.is_blocked(self.entry))
+        for key in ("publishes", "engine", "fuel_budget", "size_budget", "optional_imports"):
+            self.assertNotIn(key, self.entry)
+        with tempfile.TemporaryDirectory() as directory:
+            open(os.path.join(directory, "engine.wasm"), "wb").close()
+            self.assertNotIn("engine", [m["name"] for m in wm.loaded_modules(self.game, directory)])
+            self.assertNotIn("engine", wm.cleanroom_loaded(self.game, directory))
+        tables = open(self.glue.TABLES).read()
+        self.assertNotIn("GlueEngine", tables)
+
+    def test_the_majors_are_the_engine_header(self):
+        majors = wm.header_majors()
+        self.assertEqual(self.entry["majors"], {"engine": majors["engine"], "engine_host": majors["engine"]})
+        self.assertEqual(wm.check_majors(self.game, majors), [])
+
+    def test_check_module_judges_a_built_module_against_the_row(self):
+        try:
+            wasm_tools = wm.find_wasm_tools(self.game["tools"]["wasm-tools"])
+        except SystemExit:
+            self.skipTest("needs wasm-tools")
+
+        def judge(**kwargs):
+            built = subprocess.run([wasm_tools, "parse", "-"], input=entry_wat(self.entry, **kwargs).encode(), capture_output=True, check=True).stdout
+            with tempfile.TemporaryDirectory() as directory:
+                path = os.path.join(directory, "engine.wasm")
+                with open(path, "wb") as f:
+                    f.write(wm.wasm_fuel.instrument(built, wasm_tools))
+                return wm.check_module_file(self.game, self.entry, path, wasm_tools)
+
+        self.assertEqual(judge(), [])
+        problems = judge(extra_imports='  (import "files" "ReadAt" (func (param i32 i32 i32 i32) (result i32)))')
+        self.assertTrue(any("imports files.ReadAt, which its manifest does not list" in p for p in problems), problems)
+        problems = judge(skip=("engine_host", "Log"))
+        self.assertTrue(any("lists engine_host.Log, which the module does not import" in p for p in problems), problems)
 
 
 OPTIONAL_SPEC = dict(SPEC, optional_imports={"mission": {"GetMissionParams": [["linear"], "void"]}})

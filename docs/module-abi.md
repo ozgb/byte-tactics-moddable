@@ -27,6 +27,7 @@ Contents:
 16. [Appendix: values in the manifests](#16-appendix-values-in-the-manifests)
 17. [The presentation module](#17-the-presentation-module)
 18. [The load](#18-the-load)
+19. [The engine module](#19-the-engine-module)
 
 ## 1. Conventions
 
@@ -36,7 +37,8 @@ Contents:
   (a function table the engine calls a subsystem through). A **module** implements the slots of one
   interface.
 - An **import group** is a WebAssembly import module name other than `env`. A group is either an
-  interface the module calls (`weapons`) or the engine services (`services`).
+  interface the module calls (`weapons`) or the engine services (`services`); the engine module's one group is `engine_host`
+  (section 19).
 - The **loader** reads the manifest, creates the shared memory and table, and instantiates modules.
   The **host** is the engine that owns the loader: it defines the imports, calls the slots, and
   writes the loader data words. The two are separate only in this text; the in-repo host links the
@@ -104,10 +106,13 @@ do not create or grow them.
 ### 2.2 A module's window
 
 A **window** is the `window` bytes (32768 in the game manifest) starting at the module's
-`data_base`. The game manifest has an entry for each of the 16 modules, wind_meteors first, then the
-14 subsystems in the manifest's order, then the presentation module (section 17): entry *i* has its window at `0x30000 + i * 0x8000`
-and its table range at `48 + i * 32`, so the windows fill `0x30000..0xB0000`, below the scratch area, and the
-ranges fill the table. A module's data, bss and stack must lie entirely inside its window:
+`data_base`. The game manifest has an entry for each of the 17 modules: the engine module first (section 19), with its window
+at `0x28000` and its table range at 16, then wind_meteors, the 14 subsystems in the manifest's order and the presentation module
+(section 17), the *i*-th of which (wind_meteors the 0th) has its window at `0x30000 + i * 0x8000` and its table range at
+`48 + i * 32`. So the windows fill `0x28000..0xB0000`, below the scratch area, and the ranges fill the table from entry 16.
+The fixture manifest's modules have a memory and a table of their own (section 16), so the windows and ranges of one
+manifest are judged against each other only: the engine module's lie inside the fixtures' and meet none of the game's.
+A module's data, bss and stack must lie entirely inside its window:
 
 - `data_base` is the address wasm-ld is told to start the module's data at (`--global-base`, section 3).
   Data comes first, then bss.
@@ -290,7 +295,7 @@ canonical in its own code, after linking, as it carries its own fuel (section 11
 bytes of the module's digest: no host rewrites a module when it loads it, and the loader refuses a module that breaks
 the rule. The rule is `nan` of the game manifest, version 1, so a record that names the manifest names the rule.
 Every module the loader loads keeps it, the presentation module (section 17) included, whose frames are judged byte
-for byte.
+for byte, and the engine module (section 19), whose answers are the other modules' arguments.
 
 **What a module wraps.** These operations, and no others:
 
@@ -419,25 +424,29 @@ valid JSON to the loader, so the whole manifest is refused as not valid JSON. A 
 | `name` | a non-empty string, unique in the manifest | loader, required |
 | `data_base`, `table_base` | the module's window and table range (section 2) | loader, required |
 | `exports` | the slot names, in the interface's slot order, without the engine slots | loader; checks |
-| `engine` | `{slot: reason}`, the slots of the interface that stay in the engine (section 6): the host calls the native default for them, and the module does not export them | host; checks |
-| `blocked` | the subsystem's default does not build to WASM yet: the reason (a non-empty string), or `true` in the data kit, whose manifest leaves the reason out (it names source files); the loader refuses any other value, `false` included, as a manifest fault, and an entry that is not blocked has no `blocked`. Such an entry has no `.wasm` of the repository's own build, and the host runs the native default for every slot, unless a clean-room `NAME.wasm` of the entry is beside the exe (section 5.1), which the host then loads as it loads any module and runs on the entry's budgets; the gate judges no fuel or size for a module of a blocked entry, whether the entry carries budgets or not: a blocked entry's `fuel_budget` and `size_budget` are provisional (11.3) and are kept in the manifest so that they are there when the entry is unblocked (the `presentation` entry is blocked in the same way, for the reason section 17 gives, carries none and is never loaded this way) | build and checks; host; gate |
+| `engine` | `{slot: reason}`, the slots of the interface that stay in the engine (section 6): the host calls the native default for them, and the module does not export them. The key has nothing to do with the entry named `engine`, the engine module of section 19, which has no such key | host; checks |
+| `blocked` | the subsystem's default does not build to WASM yet: the reason (a non-empty string), or `true` in the data kit, whose manifest leaves the reason out (it names source files); the loader refuses any other value, `false` included, as a manifest fault, and an entry that is not blocked has no `blocked`. Such an entry has no `.wasm` of the repository's own build, and the host runs the native default for every slot, unless a clean-room `NAME.wasm` of the entry is beside the exe (section 5.1), which the host then loads as it loads any module and runs on the entry's budgets; the gate judges no fuel or size for a module of a blocked entry, whether the entry carries budgets or not: a blocked entry's `fuel_budget` and `size_budget` are provisional (11.3) and are kept in the manifest so that they are there when the entry is unblocked (the `presentation` and `engine` entries are blocked in the same way, for the reasons sections 17 and 19 give, carry none and are never loaded this way) | build and checks; host; gate |
 | `data` | the loader data words (section 8.2), in order: the four every module has, then `g_region` for a module whose slots take its region | loader; checks |
 | `interface` | the interface whose slots the module implements | loader (majors) |
 | `majors` | the major of each interface it uses, section 10 | loader |
 | `layout` | the version of the state block layout the module was built against; it equals the top-level `layout` and `layout.json`'s `layout_version` (section 4.3) | checks; a module's own manifest |
 | `slots` | `{slot: [[argument kinds], result kind]}` | loader (adapters); checks |
-| `imports` | `{group: {import: [[argument kinds], result kind]}}`; a group is `services`, an interface (section 9.2), or a world view of an interface header (`econworld`, the `EconomyWorldView` of `economy.h`; `pathworld`, the `PathWorldView` of `pathfinding.h`), whose major is its header's | loader (adapters); checks |
+| `imports` | `{group: {import: [[argument kinds], result kind]}}`; a group is `services`, an interface (section 9.2), or a world view of an interface header (`econworld`, the `EconomyWorldView` of `economy.h`; `pathworld`, the `PathWorldView` of `pathfinding.h`), whose major is its header's; the engine module's is `engine_host`, whose major is `engine.h`'s (section 19) | loader (adapters); checks |
 | `optional_imports` | the same shape as `imports`: the calls a module may import or not (section 9.1), for calls only a modded module makes; a name is in at most one of `imports` and `optional_imports`, and an entry with none has no `optional_imports`. Scripts' `{"mission": {"GetMissionParams": [["linear"], "void"]}}` (ozgb/btm#285) is the one entry today | loader (adapters); checks |
 | `publishes` | `{kind: payload size}`, the kinds the module may publish through `Emit` (the kind as a decimal string, the size in bytes; wind_meteors': `{"80": 36}`); each is a kind the route table (`data/routes.csv`, `docs/schedule.md`, "Routes") takes from the entry's outbox, its `interface` (its own effect kinds and the routed inbox kinds of other modules), with that kind's payload size | host (the `Emit` import); checks |
 | `fuel_budget` | fuel per tick, section 11; required unless `blocked`; a blocked entry may carry one, provisional and not judged, measured from the clean-room module the game runs (11.3) | host; loader (its range, 11.3); checks |
 | `size_budget` | the most bytes the `.wasm` may be, as it ships: after the NaN pass (section 3.3) and the fuel pass (section 11), which the reference's build runs before its size check; required unless `blocked`; a blocked entry may carry one, provisional and not judged: 1.3 times that clean-room module's size | checks; loader (a non-negative integer) |
 | `cxx`, `c` | source files of the module in the reference repository | the reference build only; the kit's manifest leaves them out |
 
+The entries' order is the order a host loads them in (section 5.1). The engine module's entry is the first, so a core
+that loads it loads it before every other module, since the others import from it (section 19).
+
 A kind is one of `int`, `f32`, `f64`, `void` (a result only), `linear`, `block`, `scratch`, `handle`
 (section 7). A signature has at most 16 arguments and at most one result. `exports` and `data`
 must be lists of names.
 
-`tools/wasm_glue.py` writes every entry but wind_meteors' budgets and sources from the subsystem's interface header (the
+`tools/wasm_glue.py` writes the engine module's entry from `interfaces/engine.h` and the kinds of the imports it answers (section 19),
+and every other entry but wind_meteors' budgets and sources from the subsystem's interface header (the
 slots in its order and their kinds), the replay schema (`data/replay_schema.json`: the argument modes, the services, the
 header's imports and the engine slots, `record: false` with a load, save, network, presentation or query reason) and the
 subsystem's recordings (the services they import; an import of another subsystem's load- or save-class engine slot is
@@ -468,12 +477,14 @@ A module's embedded manifest counts towards its size, so a `size_budget` is at l
    function export and fill free table entries (2.3); read each name of `data` as an i32 global
    export, whose value is the address of the data word (section 8).
    The game loads every manifest entry that is not `blocked`, in manifest order, and every `blocked` entry
-   (the `presentation` excepted) that has a clean-room `NAME.wasm` beside the exe, or with
+   (the `presentation` and `engine` entries excepted) that has a clean-room `NAME.wasm` beside the exe, or with
    `-modules=<name>[,<name>...]` only the entries named; the others run their native defaults. A name
    that is not in the manifest, that is `blocked` with no `NAME.wasm` beside the exe or that is given twice ends the game at start-up.
    `cmake -DBT_CLEANROOM_MODULES=DIR` makes the `wasm_runtime` target copy the `NAME.wasm` files of DIR (`tools/btm_modules.py build`
-   makes them from a checkout of ozgb/btm) beside the exe, in place of the built modules, and refuses a file that imports
-   anything its manifest entry does not list under `imports` or `optional_imports` (section 9.1). Before
+   makes them from a checkout of ozgb/btm) beside the exe, in place of the built modules (never the `presentation` or `engine`
+   module's), and refuses a file that imports anything its manifest entry does not list under `imports` or `optional_imports`
+   (section 9.1). A core that loads the engine module loads it first, as the manifest's order has it, since the
+   others import from it (section 19). Before
    step 4 the game checks, for every entry, that the manifest and the glue tables agree on `blocked`.
 5. Before each slot call the host writes the data words (section 8). At the first slot call of a
    tick the host sets the fuel counter (section 11). A slot call made while an import runs is a nested call, and
@@ -838,7 +849,7 @@ a TDF record, a bank of saved-game items (`HapiBank`).
 
 ### 8.2 The loader data words
 
-A module exports the **data words** its entry lists: four, five for economy, pathfinding and players (with `g_region`), and four for los_radar (`g_game`, `g_simGlobals`, `g_blockBase` and `g_region`: its entry leaves `g_extTdf` out, since it reads its files itself and builds no data path). Each is an exported i32 global whose value is the address, in
+A module exports the **data words** its entry lists: four, five for economy, pathfinding and players (with `g_region`), four for los_radar (`g_game`, `g_simGlobals`, `g_blockBase` and `g_region`: its entry leaves `g_extTdf` out, since it reads its files itself and builds no data path), and three for the engine module (`g_game`, `g_simGlobals` and `g_blockBase`: it builds no data path and takes no region, section 19). Each is an exported i32 global whose value is the address, in
 the module's window, of a 4-byte location (`g_extTdf`: a 4-byte area). The name list is `data` of the
 module's manifest entry. The loader reads each global once, when the module is loaded. **The host
 writes the words before every slot call, so a module may assume they are set whenever a slot runs**,
@@ -918,6 +929,14 @@ of the engine's services (the scheduler's publishing and synchronous calls, the 
 whole TDF and console command classes) are in an engine header outside `interfaces/`, which only the native engine
 includes; a module reaches the scheduler's calls through the imports of "Routes in the recordings" below. The imports'
 signatures are below.
+
+**Who answers a service.** The host answers every service, unless it loads the engine module (section 19). A host that does
+answers `GameRand`, `RandomInt`, `SimAlloc`, `SimFree`, `SimRealloc`, `LoadAlloc`, `RecordSimEvent` and `SimCaptureAlloc`
+through the engine module's slot of the same name, `SimAllocTagged` through its `SimAlloc` with the size, and every import of
+the `network` group (`interfaces/network.h`) through its slot of the same name; it answers the rest itself (`FatalError`,
+`BuildDataPath`, the TDF, bank and GAF services, `GetCobChecksum`, `GetSlotDpid`, `FindSlotByDpid`, `SchedPassDeliver` and
+`Emit`). The behaviour below is the same either way, in a test-mode run and in a live run, and a module cannot tell which answers: the
+names, kinds, majors and refusal texts do not change. The in-repo game loads no engine module.
 
 | Import | Signature (kinds) | Behaviour |
 | --- | --- | --- |
@@ -1277,6 +1296,8 @@ the synchronisation hash, by saved games, by rejoining a game and by snapshots.
   does not change. The buffer counts against the module's `window` (section 2.2), with the rest of its statics.
 - A module may keep constants in its data, and values that are rebuilt every tick from the block
   (for instance, a pointer it computes each call). It must not keep anything the next tick reads.
+- The engine module (section 19) has no exception: what it keeps from one call to the next, its load bracket and the load
+  region's fill mark included, is in the block.
 
 ## 13. Errors and traps
 
@@ -1559,9 +1580,10 @@ The values below are read from the files named; they are copied here for orienta
 | `fuel` | version 1 | none |
 | `nan` | version 1 | none |
 | `majors` | one per interface header, as `wasm/modules.json` records them; they move with the headers | none |
+| module `engine` | the first entry (section 19): `data_base` 163840 (0x28000), `table_base` 16, `blocked`, no budgets | |
 | module `wind_meteors` | `data_base` 196608 (0x30000), `table_base` 48, `fuel_budget` 920, `size_budget` 27000 | |
-| the 14 subsystems | entry *i* (1 to 14, section 2.1): `data_base` 0x30000 + *i* * 0x8000, `table_base` 48 + *i* * 32 | |
-| module `presentation` | entry 15: `data_base` 0xA8000 (688128), `table_base` 528, `blocked`, no budgets | |
+| the 14 subsystems | row *i* (1 to 14, wind_meteors' row 0, section 2.2): `data_base` 0x30000 + *i* * 0x8000, `table_base` 48 + *i* * 32 | |
+| module `presentation` | row 15, the last entry: `data_base` 0xA8000 (688128), `table_base` 528, `blocked`, no budgets | |
 | module `rust` | | `data_base` 65536, `table_base` 16 |
 | module `c` | | `data_base` 131072, `table_base` 32 |
 
@@ -1576,7 +1598,7 @@ entry may hold.
 `int` otherwise): `Load` `[linear] -> int`; `Frame` `[linear] -> int`; `Shutdown` `[] -> void`. Its `majors` name `presentation`, the
 five groups that are structs of its header (`display`, `sound`, `interface`, `commands` and `music`, each with the header's major, as `econworld`
 has the major of `economy.h`), `files` and `view`, the interface of the view it reads (section 2.1); `signatures` has a table for each group.
-Its row is the sixteenth, `data_base` 0xA8000 and `table_base` 528, which made `table_size` 560.
+Its row is the last of the manifest, `data_base` 0xA8000 and `table_base` 528, which made `table_size` 560.
 
 **What it shares.** The memory, not the table. Its `env.memory` is the one memory of every module of the game (section 2.1), and
 its `env.__indirect_function_table` is a table of its own of the same size, with its range at the same indices (section 2.3). The
@@ -1777,7 +1799,7 @@ of Milestone 2: where it says a later milestone revisits a point, nothing here d
 | process | once, before the first match | `orders.RegisterAllOrderTypes`, inside its own load bracket (section 18.4). It draws nothing and publishes nothing |
 | match load | before tick 1, outside any tick | the 27 steps, then the start units, then the players phase on the load stream (`docs/schedule.md`). What a step publishes with `Emit` is delivered at once |
 | reload | during play, between ticks | `UNITS_RELOAD_TYPE` in units' `Apply`, and `ai.LoadProfiles` after `AI_RELOAD_PROFILES` (section 18.6) |
-| match end | after the last tick | nothing of a module. The engine drops the state block and leaves the load region as it is until the next match's load begins, which resets it (section 18.4); the `Free` slots of the engine are not module slots, since no trace row sees what they do |
+| match end | after the last tick | nothing of a module. The engine drops the state block and leaves the load region as it is until the next match's load begins, which resets it (section 18.4); a host that loads the engine module keeps the three load words of the block's header through the drop (section 19, "What it keeps"); the `Free` slots of the engine are not module slots, since no trace row sees what they do |
 
 ### 18.3 What a load slot may use
 
@@ -1944,3 +1966,81 @@ A module whose own load is not written yet is not changed to fit: it stays pinne
 it is judged `equal` today, and moves its pin to the first tag that carries its load when its own load part lands.
 The rule is a pin, not a code path of `check-module`: a module is judged against one kit, a check that
 accepted a module without its load exports would judge a different contract at the same tag.
+
+## 19. The engine module
+
+The engine module implements no subsystem and plays no part of the tick of its own. It answers, for the other modules, the
+engine services whose state is in the block: the random words, the allocators (the load allocator included), the sim event
+queue and its radar arena, and the `network` group, which a lockstep engine answers with a stub. The host answers the
+other services itself (section 9.3, "Who answers a service").
+
+**The entry.** It is named `engine` and its `interface` is `engine` (`interfaces/engine.h`, `ENGINE_VERSION_MAJOR` 1). It is
+the first entry of the manifest, `data_base` 0x28000 and `table_base` 16: the window and range just below wind_meteors', so no
+other entry, the scratch area or `table_size` moved for it. Its `exports` are the 32 slots of `EngineEntries` in the header's
+order, which fill its table range:
+
+- `GameRand`, `RandomInt`, `SimAlloc`, `SimFree`, `SimRealloc`, `LoadAlloc`, `RecordSimEvent` and `SimCaptureAlloc`, each with
+  the kinds of the service it answers (section 9.3);
+- the 22 calls of `NetworkSeam` (`interfaces/network.h`), in that header's order, each with the kinds of the `network` import
+  it answers (`signatures.network` of the manifest);
+- `LoadBegin` and `LoadEnd`, `[int] -> void`, which only the host calls (below).
+
+Its `data` is `g_game`, `g_simGlobals` and `g_blockBase` (section 8.2): it builds no data path. Its `majors` name `engine` and
+`engine_host`, the group of its imports, whose major is the header's. It has no `publishes`, no `engine` key (section 4.2: that
+key names the slots another entry leaves to the host's native engine) and, like every blocked entry, no judged budgets: it
+carries none until a module of it is measured (section 11.3).
+
+**What it imports.** The calls of `EngineHostCalls`, as the group `engine_host`, and nothing else besides `env.memory` and
+`env.__indirect_function_table`: no `services`, no `files`, no clock, no random source and no network.
+
+| Import | Signature (kinds) | What the host does |
+| --- | --- | --- |
+| `Fail` | `[linear, int] -> void` | ends the run with the message, the bytes at the address of the length given (no NUL), once the call has unwound; the call does not return to the module (below) |
+| `Log` | `[linear, int] -> void` | writes the message, given the same way, as a diagnostic line; it changes nothing of the run |
+| `TestMode` | `[] -> int` | returns 1 in a test-mode run and 0 in a live run; the answer is the same for the whole run, and the call changes nothing, so the module may make it whenever it needs the mode |
+
+**How the others reach it.** A host that loads the engine module loads it first, since every other module imports from it, and
+defines each import of section 9.3, "Who answers a service", that the module answers as a call of the slot named there. The
+importing modules do not change: the names and kinds are those of section 9.3, and `services` and `network` keep their majors.
+The host's own checks of an import's arguments (section 7.2) come before its call of the slot, as for any import. The call is a
+slot call made while an import runs, under every rule of section 9.3: it nests, it burns from the engine module's own fuel
+counter, and it counts towards the cap of module calls on the stack.
+
+**What each slot does.** A service's slot does what section 9.3 states for the service, malformed arguments included. A
+network slot does what the network call does outside a net game (`interfaces/network.h`): it sends nothing and writes nothing,
+and `SendScriptCall` and `SendScriptCallByName` return 0. `RecordSimEvent` and `SimCaptureAlloc` take the mode from `TestMode`
+and do what section 9.3 states in either: a full queue or arena ends a test-mode run (`docs/sim-events.md`, "Overflow"),
+and in a live run `RecordSimEvent` drops the event and `SimCaptureAlloc` returns 0 and writes nothing, each counting it in the
+dropped count of the queue or the arena. There is no other difference between the modes.
+
+**Its refusals.** The module makes every refusal of its services through `Fail`, with the text section 13 gives for it, and the
+host ends the run as section 13 says for that text: one that starts `import ` while the host answers an import is that import's
+refusal, a trap of the calling module (`<module> trapped at tick <tick>: import <name>: ...`); one that starts `load_data: ` is
+a load data error, and one that starts `sim block: ` the end of the sim block; any other, and any `Fail` in a call the host makes
+itself, ends the run as `FatalError` does. So a run ends at the same call with the same text whichever answers the service, and
+the core gate's `host` vectors judge either.
+
+**The load bracket.** The host calls `LoadBegin(kind)` where section 18.4 opens a bracket of the load and `LoadEnd(kind)` where it
+closes one, with the same kind, an `EngineLoadKind`: 0 the process-start load, 1 a match load, 2 a reload. The module counts the
+brackets as the depth of section 18.4, refuses `LoadAlloc` at depth 0 with `load_data: LoadAlloc outside a load`, and keeps the
+region's fill mark: when the outermost bracket of a match load opens, the fill mark returns to the mark, and when the outermost
+bracket of the process-start load closes, the fill mark becomes the mark (section 18.4, "The reset between matches"). The class
+word table and the host's copies take their bytes from the same fill mark: the host allocates them by calling the module's
+`LoadAlloc` slot itself, inside a bracket (a reload bracket that it opens for a copy when none is open), and it opens the
+process-start bracket before it writes the class word table, so the table is the first allocation, at the region's base. The
+seal stays the host's (section 18.5), which sees every `LoadAlloc` it answers.
+
+**What it keeps.** Section 12 holds for it without an exception: everything it keeps from one call to the next is in the block,
+which a capture carries. That is the random words, the allocator's free list, the sim event queue and its radar arena, and the
+depth of the load brackets, the fill mark and the mark, the **load words**. The load words live in the block's header, the
+first 64 bytes of the block, which come before its first allocation and which no trace row walks: the depth at block offset
+0x20, the fill mark at 0x24 and the mark at 0x28, each a 32-bit word (the in-repo engine leaves these three words 0). They
+outlive a match, as the load region's bytes do: when the match ends and the engine drops the block (section 18.2), a host
+that loads the engine module keeps the three words as they are, and the next match's block starts with them. Where in the
+block the module keeps the rest is its own; no other module reads the load words.
+
+**The in-repo game.** The repository builds no engine module, and the game never loads one, even from an `engine.wasm` beside
+the exe (`cmake -DBT_CLEANROOM_MODULES` copies none, section 5.1): its own engine answers every service, so no trace or gate of
+the game changes with the entry. A module of it is judged by a core that embeds it (`docs/core-gate.md`), and
+`uv run tools/wasm_modules.py check-module FILE.wasm --name engine` judges its window, table range, imports, exports, kinds, canonical
+NaNs (section 3.3) and metering surface against the entry, as for any entry, and not its size.

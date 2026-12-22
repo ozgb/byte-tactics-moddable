@@ -203,7 +203,7 @@ def ref_add_command(_args):
     import wasmtime
     game = wasm_modules.game_manifest()
     wasm_tools = wasm_modules.find_wasm_tools(game["tools"]["wasm-tools"])
-    path = os.path.join(wasm_modules.OUT, game["modules"][0]["name"] + ".wasm")
+    path = os.path.join(wasm_modules.OUT, "wind_meteors.wasm")
     wasm = open(path, "rb").read()
     wat = wasm_fuel.tool(wasm_tools, ["print", "-"], wasm).decode()
     address, sites = base_sites(wat)

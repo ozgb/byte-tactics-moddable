@@ -35,6 +35,14 @@ PRESENTATION_GROUPS = {"display": "DisplayCalls", "sound": "SoundCalls", "interf
 PRESENTATION_FILES = ["OpenRead", "Close", "Seek", "Tell", "Read", "Length", "LengthByName", "ReadAt", "FindFirst", "FindNext",
                       "FindClose", "CountDirectoryEntries", "MatchWildcard"]
 PRESENTATION_BLOCKED = "a clean-room module only: the native presentation is behind no seam, so the repository builds no module of it"
+ENGINE = "engine"
+ENGINE_BLOCKED = "a clean-room module only: the game's own engine answers these services natively, so the repository builds no module of it"
+ENGINE_DATA_BASE = 0x28000
+ENGINE_TABLE_BASE = 16
+ENGINE_SERVICES = ["GameRand", "RandomInt", "SimAlloc", "SimFree", "SimRealloc", "LoadAlloc", "RecordSimEvent", "SimCaptureAlloc"]
+ENGINE_HOST_SLOTS = ["LoadBegin", "LoadEnd"]
+ENGINE_HOST_GROUP = "engine_host"
+ENGINE_WORDS = ["g_game", "g_simGlobals", "g_blockBase"]
 FIRST_DATA_BASE = 0x30000
 FIRST_TABLE_BASE = 48
 WINDOW = 0x8000
@@ -490,12 +498,40 @@ def presentation_entry(index):
     return entry
 
 
+def engine_entry(all_seams, service_sigs):
+    """The manifest entry of the engine module (docs/module-abi.md, section 19): the services and network calls it answers, with the
+    kinds of the imports it answers, and the host's load bracket; no outbox, no budgets and no build in this repository."""
+    entries = {s[0]: Slot(ENGINE, *s, Schema()) for s in seam_slots("engine.h", "EngineEntries")}
+    network = [s.name for s in all_seams["network"]]
+    want = ENGINE_SERVICES + network + ENGINE_HOST_SLOTS
+    if list(entries) != want:
+        sys.exit(f"interfaces/engine.h: EngineEntries is {list(entries)}, not the services {ENGINE_SERVICES}, the network calls in network.h's order "
+                 f"and {ENGINE_HOST_SLOTS}")
+    slots = {**import_signatures("services", ENGINE_SERVICES, all_seams, service_sigs), **import_signatures("network", network, all_seams, service_sigs),
+             **{name: call_signature(entries[name]) for name in ENGINE_HOST_SLOTS}}
+    for name, (args, result) in slots.items():
+        declared = call_signature(entries[name])
+        if len(declared[0]) != len(args) or any(("f" in a) != ("f" in b) for a, b in zip(declared[0] + [declared[1]], args + [result])) \
+                or (declared[1] == "void") != (result == "void"):
+            sys.exit(f"interfaces/engine.h: {name} is declared {declared}, which does not fit the kinds {[args, result]} of the import it answers")
+    calls = {s[0]: Slot(ENGINE_HOST_GROUP, *s, Schema()) for s in seam_slots("engine.h", "EngineHostCalls")}
+    entry = {"name": ENGINE, "interface": ENGINE, "layout": wasm_modules.LAYOUT_VERSION}
+    entry["data_base"] = ENGINE_DATA_BASE
+    entry["table_base"] = ENGINE_TABLE_BASE
+    entry["blocked"] = ENGINE_BLOCKED
+    entry["exports"] = want
+    entry["data"] = list(ENGINE_WORDS)
+    entry["slots"] = slots
+    entry["imports"] = {ENGINE_HOST_GROUP: {name: call_signature(slot) for name, slot in calls.items()}}
+    return entry
+
+
 def entries(schema, all_seams, game):
     old = {m["name"]: m for m in game["modules"]}
     services = service_names()
     sim_events = sim_event_callers()
     service_sigs = game["signatures"]["services"]
-    out = []
+    out = [engine_entry(all_seams, service_sigs)]
     for index, subsystem in enumerate(MODULES):
         slots = all_seams[subsystem]
         engine = {s.name: r for s in slots if (r := schema.engine_reason(subsystem, s.name)) is not None}

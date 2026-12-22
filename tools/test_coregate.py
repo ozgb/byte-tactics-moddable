@@ -951,6 +951,7 @@ FRAMES_FIRST_STORED = (
     ("screen-hover-1600", "screen-options-1024", "screen-options-1600", "screen-panels-1024"),
     ("ui-chat-right-click",),
     ("screen-chat-1024",),
+    ("frontend-music-orders", "frontend-music-undo", "ui-options-music-no-tracks"),
 )
 
 

@@ -174,7 +174,7 @@ traces of the run that wrote it, without the presentation and without the scenar
   what the check below finds.
 
 `tools/reference.py --check` plays each scenario with `input` lines a second time, from the `commands.txt` of its own
-run in the same mode (the run `<scenario>+commands`). A scenario with `frontend 1` (`frontend-skirmish`, `frontend-endgame`, `frontend-cc-mission`, `frontend-endmission`, `frontend-menu-settings`, `frontend-still-mouse`, `frontend-console-music`) is not played
+run in the same mode (the run `<scenario>+commands`). A scenario with `frontend 1` (`frontend-skirmish`, `frontend-endgame`, `frontend-cc-mission`, `frontend-endmission`, `frontend-menu-settings`, `frontend-still-mouse`, `frontend-console-music`, `frontend-music-undo`, `frontend-music-orders`, `frontend-krogoth-glamour`) is not played
 again: a run from the file delivers no `input` lines, so its menus never start the match. The run must give the scenario's stored traces, and its
 `commands.txt` must decode to `reference/commands/<scenario>.txt`. A scenario of `COMMANDS_LEFT_OUT` in that tool has the lines of one event kind left out of its decoded records, in its own run and in its run from the file, each reported as `left` with its reason and issue, and the rest judged; an entry whose run has no such line fails until it is removed. `ui-console-unit-at-cursor` is listed: the unit its chat line makes is a `UNITS_CREATE` line of the modern build's log, which the reference build does not write. `REPLAY_LEFT_OUT` in that tool lists the
 scenarios whose run from the file still differs, each with the hashed field and its issue: their run is played and
@@ -578,7 +578,10 @@ No judged scenario has one of those, or uses a console command or an order kind 
 | frontend-console-music | left out | has `input` lines: it needs the presentation, and the menus set up its match |
 | frontend-endgame | left out | has `input` lines: it needs the presentation, and the menus set up its match |
 | frontend-endmission | left out | has `input` lines: it needs the presentation, and the menus set up its match |
+| frontend-krogoth-glamour | left out | has `input` lines: it needs the presentation, and the menus set up its match |
 | frontend-menu-settings | left out | has `input` lines: it needs the presentation, and the menus set up its match |
+| frontend-music-orders | left out | has `input` lines: it needs the presentation, and the menus set up its match |
+| frontend-music-undo | left out | has `input` lines: it needs the presentation, and the menus set up its match |
 | frontend-skirmish | left out | has `input` lines: it needs the presentation, and the menus set up its match |
 | frontend-still-mouse | left out | has `input` lines: it needs the presentation, and the menus set up its match |
 | hailstorm-los-off | judged | - |
@@ -674,6 +677,7 @@ No judged scenario has one of those, or uses a console command or an order kind 
 | ui-keys | left out | has `input` lines: it needs the presentation |
 | ui-left-click-orders | left out | has `input` lines: it needs the presentation |
 | ui-message-keys | left out | has `input` lines: it needs the presentation |
+| ui-options-music-no-tracks | left out | has `input` lines: it needs the presentation |
 | ui-options-music-page | left out | has `input` lines: it needs the presentation |
 | ui-options-sound-pages | left out | has `input` lines: it needs the presentation |
 | ui-options-speed-undo | left out | has `input` lines: it needs the presentation |

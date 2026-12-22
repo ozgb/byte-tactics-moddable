@@ -44,6 +44,32 @@
   "results": [
    ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "4ba8afa7e1b7e8b9a0eacddea44f5b97883f5164988de2dce3166f93da5f1c90"]]
   ]},
+ {"name": "frontend-music-orders",
+  "calls": [
+   ["draw", "raster/frontend-music-orders.txt", "21"],
+   ["draw", "raster/frontend-music-orders.txt", "41"],
+   ["draw", "raster/frontend-music-orders.txt", "61"],
+   ["draw", "raster/frontend-music-orders.txt", "91"]
+  ],
+  "results": [
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "99281f8e36d3f70ed4fc8e5b9d60cc7ef0c96e946f3ad66216d9bbb233d2f8b7"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "a6121823c1ccfe9593a16e2272c9aa7f8d155e6e8f9452792de3793a14424888"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "a6121823c1ccfe9593a16e2272c9aa7f8d155e6e8f9452792de3793a14424888"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "a6121823c1ccfe9593a16e2272c9aa7f8d155e6e8f9452792de3793a14424888"]]
+  ]},
+ {"name": "frontend-music-undo",
+  "calls": [
+   ["draw", "raster/frontend-music-undo.txt", "21"],
+   ["draw", "raster/frontend-music-undo.txt", "25"],
+   ["draw", "raster/frontend-music-undo.txt", "29"],
+   ["draw", "raster/frontend-music-undo.txt", "35"]
+  ],
+  "results": [
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "99281f8e36d3f70ed4fc8e5b9d60cc7ef0c96e946f3ad66216d9bbb233d2f8b7"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "a6121823c1ccfe9593a16e2272c9aa7f8d155e6e8f9452792de3793a14424888"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "a6121823c1ccfe9593a16e2272c9aa7f8d155e6e8f9452792de3793a14424888"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "9c2fc7898709a21df40f7befc3025167bc6c724a8b3a46ac4f6cf5783a311708"]]
+  ]},
  {"name": "load-camera",
   "calls": [
    ["draw", "raster/load-camera.txt", "120"],
@@ -325,6 +351,17 @@
    ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "75e5d47e1cb7c4ff19f8d7570aa8b17d8788b2eb6860e655cf621436a633a572"]],
    ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "c70cdc90ada81bc880c21e29c3615b42bf12161e78191a24ca99a18516334430"]],
    ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "c70cdc90ada81bc880c21e29c3615b42bf12161e78191a24ca99a18516334430"]]
+  ]},
+ {"name": "ui-options-music-no-tracks",
+  "calls": [
+   ["draw", "raster/ui-options-music-no-tracks.txt", "4"],
+   ["draw", "raster/ui-options-music-no-tracks.txt", "7"],
+   ["draw", "raster/ui-options-music-no-tracks.txt", "10"]
+  ],
+  "results": [
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "7efe8f1257742859a8e88679af08d51758242806b29d5c4df78badef2788a6d6"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "7fae8b5c555c13ba7976da52553b0c64cc39d1b9d81ef223276f472770ace21d"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "ac368f7bd8f32aa41cff561fd04809982f6bb9283d01bf504bee6f177fcd9172"]]
   ]},
  {"name": "ui-options-music-page",
   "calls": [

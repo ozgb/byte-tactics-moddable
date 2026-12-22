@@ -34,6 +34,16 @@ The `raster-made` group runs the same way, with a made game directory as `DIR` (
 The play group is run once for each scenario, as `CORE play --game DIR scenarios/NAME.txt --out play/NAME`, and the core writes files
 into that directory instead of an `OUT` ("The scenario mode", below).
 
+Every group, these included, is the same program's. A core whose files service or rasteriser is a program of its own still
+answers `files`, `raster` and `raster-made` itself (by calling that code, or by running that program with the same arguments): the gate runs
+only CORE, and a core that refuses the group or reads `--game` as `CALLS` exits with a status other than 0, which fails every
+vector of the group (`failed`, with what the core wrote to its standard error, "How a run can fail" below). To judge these
+groups alone, give their names, with the game directory the raster group needs:
+
+```sh
+uv run tools/coregate.py CORE --sandbox IMAGE --module MODULE.wasm --game-dir DIR --group files --group raster --group raster-made
+```
+
 A call is its name and its arguments, separated by tab characters. A line of `OUT` is the call's name, a tab, and its
 value as JSON. The gate compares parsed values, so spacing within the JSON is free, but the types must match: an integer
 is written as one (`1`, not `1.0` or `true`), and `null` is not `0`. Every number in a call is decimal, and may be
@@ -834,7 +844,7 @@ and comes with the wind_meteors module the `host` group runs it against.
 | --- | --- |
 | exits with status 0 and writes a line for each call, or stops at an error that ends the run | `equal` or `differs`, by comparison |
 | writes fewer lines than the stored vector has, and exits 0 | `differs`, at the first missing line, with the value `missing` |
-| crashes, or exits with a status other than 0 | `failed`, `reason` `exit status N` (a signal is reported as its negative number) |
+| crashes, or exits with a status other than 0 | `failed`, `reason` `exit status N` (a signal is reported as its negative number), followed by `: ` and the start of what the core wrote to its standard error (its whitespace collapsed, cut to 256 characters) when it wrote any |
 | runs past the time limit | `failed`, `reason` `timed out after 120 s`; the gate stops waiting for it, and the machine is deleted at the end of the gate run |
 | writes no `OUT`, or a line that is not a call name, a tab and JSON | `failed`, `reason` `no output file` or `malformed output: ...` |
 | leaves at `OUT` something other than a regular file (a link, a directory, a pipe), or replaces a directory on its path with one | `failed`, `reason` `OUT is not a regular file` |
@@ -865,7 +875,7 @@ writes `DIR/result.json` (default `build/core-gate/result.json`) in the fields o
 | `kit` | `interfaces` and `reference_traces`: the newest `interfaces-v*` and `reference-traces-v*` tags |
 | `seconds` | wall time of the run |
 | `message` | with `refused`: why the core was not run |
-| `groups` | by group: `status` and the number of `vectors`; `files` also has `groups`, the files gate's own groups, or a `reason` when the files gate could not run; `play` also has `kinds`, by kind of file, and is `not_judged` with `raster` in a default run without `--game-dir`; each of them is `failed`, with a `reason`, when asked for without one |
+| `groups` | by group: `status` and the number of `vectors`; `files` also has `groups`, the files gate's own groups, or a `reason` when the files gate could not run; `play` also has `kinds`, by kind of file, and is `not_judged` with `raster` in a default run without `--game-dir`; each of them is `failed`, with a `reason`, when asked for without one; a group other than `play`, and a files gate group, whose every vector failed also has a `reason`, `all N vectors failed, the first with: ` and that vector's `reason` |
 | `vectors` | by `<group>/<vector>` (the files group's as `files/<group>/<vector>`): `status` and, for `differs`, `line` (the first call that differs, from 1), `call` and `value` (what the core wrote, or `missing`), and for a `raster` vector whose frame the gate compared, `where` ("raster" above); a `play` vector is `play/<scenario>/<kind>` ("The scenario mode", above); for `failed`, `reason` |
 
 A group is `failed` when one of its vectors is, else `differs` when one differs. The verdict is `failed` when a group

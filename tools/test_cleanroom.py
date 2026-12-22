@@ -12,6 +12,7 @@ import hashlib
 import io
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -26,6 +27,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent / "cleanroom"))
 import broker as bk
 import canary as cn
 import coresandbox as cs
+import headbuild as hb
 import launch as ln
 import manifest as mf
 import proxy as px
@@ -2834,6 +2836,143 @@ class PresentationRequestTests(unittest.TestCase):
         (d / "subsystem").write_text("parser\n")
         (d / "ready").write_text("")
         self.assertEqual(self.answer("m1")["subsystem"], "parser")
+
+
+def leb(value):
+    out = bytearray()
+    while True:
+        byte = value & 0x7F
+        value >>= 7
+        out.append(byte | (0x80 if value else 0))
+        if not value:
+            return bytes(out)
+
+
+def wasm_name(text):
+    data = text.encode()
+    return leb(len(data)) + data
+
+
+def wasm_module(rustc, code=b""):
+    payload = wasm_name("producers") + leb(1) + wasm_name("processed-by") + leb(1) + wasm_name("rustc") + wasm_name(rustc)
+    module = hb.WASM_MAGIC + b"\0" + leb(len(payload)) + payload
+    if code:
+        module += b"\x0a" + leb(len(code)) + code
+    return module
+
+
+class HeadBuildTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.tmp)
+        self.versions = hb.pinned_versions()
+        self.rustc = f"{self.versions['rust']} (abc 2026-01-01)"
+        self.bin = self.tmp / "bin"
+        self.bin.mkdir()
+        self.fake_tools(self.versions["rust"])
+        self.repo = self.tmp / "repo"
+        crate = self.repo / "crate"
+        crate.mkdir(parents=True)
+        (crate / "build.sh").write_text("touch built\ncp module.bin module.wasm\necho 'worst stack depth 9'\n")
+        (crate / "module.bin").write_bytes(wasm_module(self.rustc, b"head"))
+        self.env = {**os.environ, "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1", "GIT_AUTHOR_NAME": "t",
+                    "GIT_AUTHOR_EMAIL": "t@t", "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@t"}
+        subprocess.run(["git", "init", "-q", str(self.repo)], check=True, env=self.env)
+        subprocess.run(["git", "-C", str(self.repo), "add", "-A"], check=True, env=self.env)
+        subprocess.run(["git", "-C", str(self.repo), "commit", "-qm", "head"], check=True, env=self.env)
+        self.session = self.tmp / "session"
+
+    def fake_tools(self, rust):
+        lines = {"rustc": f"rustc {rust} (abc 2026-01-01)", "cargo": f"cargo {rust} (abc 2026-01-01)",
+                 "wasm-ld": f"LLD {self.versions['wasm-ld']} (compatible with GNU linkers)",
+                 "wasm-tools": f"wasm-tools {self.versions['wasm-tools']} (abc 2026-01-01)"}
+        for tool, line in lines.items():
+            path = self.bin / tool
+            path.write_text(f"#!/bin/sh\necho '{line}'\n")
+            path.chmod(0o755)
+
+    def judged(self, request, module, verdict):
+        (self.session / "gate" / request).mkdir(parents=True)
+        (self.session / "gate" / request / "module.wasm").write_bytes(module)
+        (self.session / "inbox").mkdir(exist_ok=True)
+        (self.session / "inbox" / f"{request}.json").write_text(json.dumps({"gate": "presentationgate", "verdict": verdict}))
+
+    def headbuild(self, *extra):
+        out, err = io.StringIO(), io.StringIO()
+        argv = ["--repo", str(self.repo), "--commit", "HEAD", "--crate", "crate", "--out", str(self.tmp / "out"), *extra]
+        with mock.patch.dict(os.environ, {"PATH": f"{self.bin}:{os.environ['PATH']}"}), \
+                contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = hb.main(argv)
+        return code, out.getvalue(), err.getvalue()
+
+    def test_pins_match_the_image_check(self):
+        required = re.search(r'"rustc ([0-9.]+) "', (Path(hb.HERE) / "build-image.sh").read_text()).group(1)
+        self.assertEqual(self.versions["rust"], required)
+
+    def test_producers(self):
+        self.assertEqual(hb.producers(wasm_module(self.rustc)), {"processed-by": [("rustc", self.rustc)]})
+        self.assertEqual(hb.producers(hb.WASM_MAGIC), {})
+
+    def test_same_module_names_the_last_matching_request(self):
+        self.judged("req1", wasm_module(self.rustc, b"older"), "differs")
+        self.judged("req2", wasm_module(self.rustc, b"head"), "differs")
+        self.judged("req10", wasm_module(self.rustc, b"head"), "equal")
+        code, out, _ = self.headbuild("--session", str(self.session))
+        self.assertEqual(code, 0, out)
+        self.assertIn("same as req2: differs", out)
+        self.assertIn("build.sh: exit 0, last line 'worst stack depth 9'", out)
+        self.assertTrue(out.rstrip().endswith("headbuild: same module, judged equal in req10"), out)
+
+    def test_different_module_shows_the_sections(self):
+        self.judged("req1", wasm_module("1.0.0 (old)", b"head"), "equal")
+        code, out, _ = self.headbuild("--session", str(self.session))
+        self.assertEqual(code, 1, out)
+        self.assertIn("custom 'producers'", out)
+        self.assertIn("1.0.0 (old)", out)
+
+    def test_module_file(self):
+        module = self.tmp / "module.wasm"
+        module.write_bytes(wasm_module(self.rustc, b"head"))
+        code, out, _ = self.headbuild("--module", str(module))
+        self.assertEqual(code, 0, out)
+        self.assertIn("headbuild: same module", out)
+
+    def test_uncommitted_change_is_not_built(self):
+        (self.repo / "crate" / "module.bin").write_bytes(wasm_module(self.rustc, b"edited"))
+        self.judged("req1", wasm_module(self.rustc, b"head"), "equal")
+        code, out, _ = self.headbuild("--session", str(self.session))
+        self.assertEqual(code, 0, out)
+
+    def test_other_rustc_is_refused_before_the_build(self):
+        self.fake_tools("1.99.1")
+        self.judged("req1", wasm_module(self.rustc, b"head"), "equal")
+        code, _, err = self.headbuild("--session", str(self.session))
+        self.assertEqual(code, 2)
+        self.assertIn("rustc", err)
+        self.assertFalse((self.tmp / "out" / "tree" / "crate" / "built").exists())
+
+    def test_module_of_another_rustc_is_refused(self):
+        (self.repo / "crate" / "module.bin").write_bytes(wasm_module("1.99.1 (Fedora)", b"head"))
+        subprocess.run(["git", "-C", str(self.repo), "commit", "-qam", "other"], check=True, env=self.env)
+        self.judged("req1", wasm_module("1.99.1 (Fedora)", b"head"), "equal")
+        code, _, err = self.headbuild("--session", str(self.session))
+        self.assertEqual(code, 2)
+        self.assertIn("names rustc", err)
+
+    def test_failed_build(self):
+        (self.repo / "crate" / "build.sh").write_text("echo broken\nexit 4\n")
+        subprocess.run(["git", "-C", str(self.repo), "commit", "-qam", "break"], check=True, env=self.env)
+        self.judged("req1", wasm_module(self.rustc, b"head"), "equal")
+        code, out, _ = self.headbuild("--session", str(self.session))
+        self.assertEqual(code, 3)
+        self.assertIn("build.sh: exit 4, last line 'broken'", out)
+
+    def test_out_must_be_empty(self):
+        (self.tmp / "out").mkdir()
+        (self.tmp / "out" / "x").write_text("")
+        code, _, err = self.headbuild("--module", str(self.tmp / "out" / "x"))
+        self.assertEqual(code, 2)
+        self.assertIn("not empty", err)
 
 
 if __name__ == "__main__":

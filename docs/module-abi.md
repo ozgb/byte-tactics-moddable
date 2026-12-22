@@ -1799,7 +1799,7 @@ of Milestone 2: where it says a later milestone revisits a point, nothing here d
 | process | once, before the first match | `orders.RegisterAllOrderTypes`, inside its own load bracket (section 18.4). It draws nothing and publishes nothing |
 | match load | before tick 1, outside any tick | the 27 steps, then the start units, then the players phase on the load stream (`docs/schedule.md`). What a step publishes with `Emit` is delivered at once |
 | reload | during play, between ticks | `UNITS_RELOAD_TYPE` in units' `Apply`, and `ai.LoadProfiles` after `AI_RELOAD_PROFILES` (section 18.6) |
-| match end | after the last tick | nothing of a module. The engine drops the state block and leaves the load region as it is until the next match's load begins, which resets it (section 18.4); a host that loads the engine module keeps the three load words of the block's header through the drop (section 19, "What it keeps"); the `Free` slots of the engine are not module slots, since no trace row sees what they do |
+| match end | after the last tick | nothing of a module. The engine drops the state block and leaves the load region as it is until the next match's load begins, which resets it (section 18.4); a host that loads the engine module keeps the three load words of the block's header through the drop (section 19, "The block's head"); the `Free` slots of the engine are not module slots, since no trace row sees what they do |
 
 ### 18.3 What a load slot may use
 
@@ -2011,7 +2011,15 @@ network slot does what the network call does outside a net game (`interfaces/net
 and `SendScriptCall` and `SendScriptCallByName` return 0. `RecordSimEvent` and `SimCaptureAlloc` take the mode from `TestMode`
 and do what section 9.3 states in either: a full queue or arena ends a test-mode run (`docs/sim-events.md`, "Overflow"),
 and in a live run `RecordSimEvent` drops the event and `SimCaptureAlloc` returns 0 and writes nothing, each counting it in the
-dropped count of the queue or the arena. There is no other difference between the modes.
+dropped count of the queue or the arena. There is no other difference between the modes. In a test-mode run the module ends the
+run with `Fail` and the message `The sim event queue is full.` for a full queue and `The sim radar arena is full.` for a full
+arena (each with its full stop, and nothing after it), which the host ends as `FatalError` does (section 13), so a host
+recognises either by its text. A block with no queue or no arena ("The queue and the arena", below) ends a test-mode run
+the same way at the first `RecordSimEvent` or `SimCaptureAlloc` that needs it, with `The sim event queue does not exist.` or
+`The sim radar arena does not exist.`, and in a live run the call returns at once, records and counts nothing, and
+`SimCaptureAlloc` returns 0 and writes nothing. The size `SimCaptureAlloc` is given is in the contract from 0 to 2097152,
+the arena's bytes: the slot rounds it up to a multiple of 8, and it fits when the arena's `used` plus that is at most
+2097152. A larger size is outside the contract: no module and no vector passes one.
 
 **Its refusals.** The module makes every refusal of its services through `Fail`, with the text section 13 gives for it, and the
 host ends the run as section 13 says for that text: one that starts `import ` while the host answers an import is that import's
@@ -2023,21 +2031,74 @@ the core gate's `host` vectors judge either.
 **The load bracket.** The host calls `LoadBegin(kind)` where section 18.4 opens a bracket of the load and `LoadEnd(kind)` where it
 closes one, with the same kind, an `EngineLoadKind`: 0 the process-start load, 1 a match load, 2 a reload. The module counts the
 brackets as the depth of section 18.4, refuses `LoadAlloc` at depth 0 with `load_data: LoadAlloc outside a load`, and keeps the
-region's fill mark: when the outermost bracket of a match load opens, the fill mark returns to the mark, and when the outermost
-bracket of the process-start load closes, the fill mark becomes the mark (section 18.4, "The reset between matches"). The class
-word table and the host's copies take their bytes from the same fill mark: the host allocates them by calling the module's
-`LoadAlloc` slot itself, inside a bracket (a reload bracket that it opens for a copy when none is open), and it opens the
-process-start bracket before it writes the class word table, so the table is the first allocation, at the region's base. The
-seal stays the host's (section 18.5), which sees every `LoadAlloc` it answers.
+region's fill mark: when the outermost bracket of the process-start load closes, the fill mark becomes the mark, and when the
+outermost bracket of a match load opens after that, the fill mark returns to the mark (section 18.4, "The reset between
+matches"). A match load that opens with no process-start load closed before it leaves the fill mark as it is, as the in-repo
+engine does: what the region holds stays, and the load allocates after it. The mark is 0 until the process-start load closes
+and above 0 from then on, since the class word table lies below it, so a mark of 0 tells the module that no process-start
+load has closed. The class word table and the host's copies take their bytes from the same fill mark: the host allocates
+them by calling the module's `LoadAlloc` slot itself, inside a bracket (a reload bracket that it opens for a copy when none
+is open), and it opens the process-start bracket before it writes the class word table, so the table is the first
+allocation, at the region's base. The seal stays the host's (section 18.5), which sees every `LoadAlloc` it answers.
 
 **What it keeps.** Section 12 holds for it without an exception: everything it keeps from one call to the next is in the block,
 which a capture carries. That is the random words, the allocator's free list, the sim event queue and its radar arena, and the
-depth of the load brackets, the fill mark and the mark, the **load words**. The load words live in the block's header, the
-first 64 bytes of the block, which come before its first allocation and which no trace row walks: the depth at block offset
-0x20, the fill mark at 0x24 and the mark at 0x28, each a 32-bit word (the in-repo engine leaves these three words 0). They
-outlive a match, as the load region's bytes do: when the match ends and the engine drops the block (section 18.2), a host
-that loads the engine module keeps the three words as they are, and the next match's block starts with them. Where in the
-block the module keeps the rest is its own; no other module reads the load words.
+depth of the load brackets, the fill mark and the mark, the **load words**. The block's head and the queue and the arena,
+below, say where each sits; where in the block the module keeps the rest (its allocator's records) is its own.
+
+**The block's head.** The first 64 bytes of the block come before its first allocation, and no trace row walks them. Each
+entry is a 32-bit little-endian unsigned word at a block offset, counted from the block's base (the data word `g_blockBase`):
+
+| Offset | Word | Written by | Unit and rule |
+| --- | --- | --- | --- |
+| 0x00 to 0x0c | the allocator's | the module | its own: no host and no other module reads them (the in-repo engine keeps its allocator's bookkeeping there) |
+| 0x10 | main stream | the host seeds it, `GameRand` steps it | the state word of the main random stream (`RAND_STREAM_MAIN`): the word a trace hashes as `rng.crtHoldrand` and the `main` word of the core gate's `rand` group (`docs/core-gate.md`); seeding a stream makes its word the seed |
+| 0x14 | load stream | the host seeds it, `GameRand` steps it | the state word of the load stream (`RAND_STREAM_LOAD`), the `load` word of the `rand` group |
+| 0x18 | block size | the host | the block's size in bytes ("The block size", below) |
+| 0x1c | search steps | the host | not the module's: it neither reads nor writes it (it is the search steps per tick of the block header, the scenario key `search_steps` of `docs/scenario-format.md`) |
+| 0x20 | depth | the module | the count of open brackets of the load (above) |
+| 0x24 | fill mark | the module | the bytes of the load region in use, as an offset from the region's base |
+| 0x28 | mark | the module | the fill mark a match load returns to, as an offset from the region's base; 0 until the process-start load closes (above) |
+| 0x2c | queue | the host | the block offset of the sim event queue, 0 while the block has none |
+| 0x30 | arena | the host | the block offset of the radar arena, 0 while the block has none |
+| 0x34 to 0x3c | none | nobody | 0 |
+
+The module never seeds or resets a stream word: `GameRand` is the only slot that writes one. A host that loads the engine
+module writes each stream word into a new block before the first call that draws from that stream (in a new block of the
+in-repo engine each holds 1 until it is seeded). The in-repo engine leaves the five words at 0x20 to 0x30 0: it keeps the
+load words and where the queue and the arena are outside the block. The load words outlive a match, as the load region's
+bytes do: when the match ends and the engine drops the block (section 18.2), a host that loads the engine module keeps the
+three words as they are, and the next match's block starts with them. The host writes the other words it owns into each new
+block, and the module's own words start at 0 there, as the rest of a new block does. No other module reads the head.
+
+**The block size.** The host writes the word at 0x18 once in each block, before its first call of a slot of the module in
+that block: the match's block size in bytes, a multiple of 65536 from `block_size` to `block_max` of the manifest (the
+scenario key `block_bytes` of `docs/scenario-format.md`, or what the loaded modules need when it is 0). The block never grows
+after that: the module reads the word, never writes it, and allocates only below it, and a size it cannot hold there is the
+end of the sim block of section 13, whose message gives this word as its size. (The in-repo engine starts each block at
+`block_size` and grows it once during the match load, before the subsystems' regions are allocated, to the match's size; a
+host that loads the engine module writes the match's size at once instead, so the module never sees the block grow.)
+
+**The queue and the arena.** The host allocates both in each block through the module's `SimAlloc` slot, as it allocates any
+record of the block, and writes their block offsets into the head's words at 0x2c and 0x30 before the first call that can
+record an event or take a snapshot; the module reads the two words and never writes them. (The in-repo engine allocates the simulation globals
+record, the queue and the arena in that order, one after the other, the first time it needs any of them.) While a word is 0,
+the block has none, and the slot that needs it does what "What each slot does" above says.
+
+- **The queue** is 131088 bytes, laid out as `docs/sim-events.md`, "The queue", gives: `head`, `tail`, `dropped` and
+  `reserved` at offsets 0, 4, 8 and 12, then the ring of 4096 records of 32 bytes from offset 16 (`docs/sim-events.md`, "The
+  record"). `head` and `tail` count records (record number n is at ring index n modulo 4096) and `dropped` counts events.
+  The module writes records, `tail` and `dropped`, never `head` or `reserved`. The host drains it by handing over the records
+  from `head` on and adding 1 to `head` for each, until `head` equals `tail` (`docs/sim-events.md`, "Draining"); it does not
+  change `tail` or `dropped` there. At the start of each match it sets `head`, `tail` and `dropped` to 0
+  (`docs/sim-events.md`, "Empty at the start and end").
+- **The arena** is 2097168 bytes: a header of four words, then the 2097152 bytes the snapshots take. The word at offset 0 is
+  `used`, the bytes handed out since the arena was last emptied, a multiple of 8; the word at offset 4 is `dropped`, the
+  snapshots refused in a live run since then; the words at 8 and 12 are the module's own, which no host reads (the in-repo
+  engine keeps there the largest `used` so far, and 0). An offset `SimCaptureAlloc` writes counts from the first byte after
+  the header. The module writes the header and the snapshot bytes. The host empties the arena by setting `used` and
+  `dropped` to 0, and nothing else, at every drain once it has handed over the last pending record, and at the start of each
+  match (`docs/sim-events.md`, "Radar events").
 
 **The in-repo game.** The repository builds no engine module, and the game never loads one, even from an `engine.wasm` beside
 the exe (`cmake -DBT_CLEANROOM_MODULES` copies none, section 5.1): its own engine answers every service, so no trace or gate of

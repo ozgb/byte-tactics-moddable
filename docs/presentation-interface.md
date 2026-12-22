@@ -301,7 +301,10 @@ lines number. A session that starts in a match has no tracks: `TrackCount` answe
 the menus included, since the reference's player has none there (`ui-options-music-page` shows `NO DISC`), and the gate's host answers 0
 there. The answer does not change during a run. `Playing` is 1 while a track
 plays (3.1c asks it where the pick would otherwise start another; the gate's host answers 0, as a test-mode run does, so
-a match's load asks twice, as the stored `View` counts and sound logs have it); `PlayTrack` starts the track from its start. A
+a match's load asks twice, as the stored `View` counts and sound logs have it); `PlayTrack` starts the track from its start.
+Wherever 3.1c would ask for its current track while `Playing` answers 1, whatever asks (a pick, the music page's controls or a
+console line), it asks for nothing and its player is playing, as after a request, so the module makes no `PlayTrack` call there;
+the gate's host answers 0, so in a stored run every such request is a `PlayTrack` call. A
 **narration** is a briefing's spoken text, or the glamour screen's: `StartNarration` names its file, a path of the game's data (at most
 255 bytes, each from 0x20 to 0x7e, the refusals of `sound`), and the host streams it after its own short delay; `MusicCalls` has no call to stop it: `StopStream` of `sound`
 also stops the narration stream, since the narration is that stream, and the sound log records it once, as `stop_stream`. The host refuses a category outside 0 to 4 and a track outside 1 to `TrackCount`
@@ -313,7 +316,8 @@ reads or moves the game clock. The sound log records each request (`music_catego
 them from the calls, one line for each call, a repeat of the call before it included: `frontend-menu-settings` asks for
 `music_volume 32` three times running and stores three lines, so a core that writes a repeat once differs in its `sound.txt`
 (`docs/core-gate.md`, "The scenario mode"). A `PlayTrack` of the track the module last asked for is a second `music_track` line
-by the same rule, and the host starts the track again from its start; no stored run asks for one track twice running. A test-mode run makes them at the ticks the stored logs say, and the stored recordings hold the `PRESENTATION_INPUT_TRACK_END` the gate's host sends for each fade (`docs/presentation-gate.md`, "The music's fades"), and none for a track, which a test-mode run never plays.
+by the same rule, and the host starts the track again from its start: `frontend-music-orders` asks for track 1 at tick 41 (the music page closing
+stopped after Stop) and again at tick 50 (a pick of the locked track), and stores both lines. A test-mode run makes them at the ticks the stored logs say, and the stored recordings hold the `PRESENTATION_INPUT_TRACK_END` the gate's host sends for each fade (`docs/presentation-gate.md`, "The music's fades"), and none for a track, which a test-mode run never plays.
 
 **Where a narration file is.** The mission's file (its `.OTA`, the `GlobalHeader` record) names both files: a briefing's narration
 by its entry `<language>narration` when it has one and by `narration` otherwise, and the glamour screen's sound by `glamoursound`,

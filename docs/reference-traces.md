@@ -1,8 +1,8 @@
 # Checking a new engine against the reference traces
 
-The git tag `reference-traces-v119` is the fixed target for anyone writing a new
+The git tag `reference-traces-v121` is the fixed target for anyone writing a new
 engine. Check your engine's game state against it, or take the deterministic
-code as a base. This page names the current tag: **`reference-traces-v119`**.
+code as a base. This page names the current tag: **`reference-traces-v121`**.
 
 ## What the tag holds
 
@@ -22,7 +22,7 @@ code as a base. This page names the current tag: **`reference-traces-v119`**.
 Check the tag out to get all four:
 
 ```sh
-git checkout reference-traces-v119
+git checkout reference-traces-v121
 ```
 
 A tag is never moved. Read this page at the tag you target.
@@ -209,7 +209,7 @@ What the code shows about the players fields (the player loader and saver):
 A tag is never moved. A later change to the trace format, the scenario list or
 the digests that should become a target gets a new tag (`reference-traces-v54`
 and so on), and this page is updated to name it. The current tag is
-`reference-traces-v119`. The oracle kit (`tools/oraclekit.py export`) takes the `interfaces-v*` tag on the commit it is
+`reference-traces-v121`. The oracle kit (`tools/oraclekit.py export`) takes the `interfaces-v*` tag on the commit it is
 exported from and pairs it with the highest `reference-traces-v*` tag merged into that commit, so the two need not be on
 the same commit: the kits at `interfaces-v55` and `interfaces-v56` pair with `reference-traces-v51`, and the kit at
 `interfaces-v57`, on the commit of `reference-traces-v52`, pairs with it, the kits at `interfaces-v58` to
@@ -258,7 +258,9 @@ the kits from the next `interfaces` tag after v235 to `interfaces-v236` (v236 on
 the kits from the next `interfaces` tag after v236 to `interfaces-v239` pair with `reference-traces-v116`,
 the kits from the next `interfaces` tag after v239 to `interfaces-v242` pair with `reference-traces-v117`,
 the kits from the next `interfaces` tag after v242 to `interfaces-v245` pair with `reference-traces-v118`,
-and those from the next `interfaces` tag after v245 pair with `reference-traces-v119`, until the next `reference-traces` tag.
+the kits from the next `interfaces` tag after v245 to `interfaces-v251` pair with `reference-traces-v119`,
+the kits from `interfaces-v252` (on the commit of `reference-traces-v120`) to `interfaces-v254` pair with `reference-traces-v120`,
+and those from `interfaces-v255` (on the commit of `reference-traces-v121`) pair with `reference-traces-v121`, until the next `reference-traces` tag.
 
 - `reference-traces-v1`: the map, line of sight and pathfinder, and the
   per-unit heap objects.
@@ -635,7 +637,8 @@ and those from the next `interfaces` tag after v245 pair with `reference-traces-
 - `reference-traces-v117` (#1770): the 170 scenarios of v116, recorded again from the reference commit `record/1770-3` (e6b818765), so every trace's header names that commit and differs from v116's in the commit line only, and the digests are unchanged. The sound logs log the game's music and narration requests (presentation 1.18, `docs/sound-log.md`, "Kinds"): 14 of them gain `music_category`, `music_track` and `narration` lines, and the `scopes.txt` of those 14 presentation recordings count and digest them. In a test-mode run the music samples the battle's activity by the frame clock (`docs/scenario-format.md`, "The music's mood"), so the mood requests of a long match repeat from run to run. The saves decode equal to v116's, and the other stored data, the seam call recordings of `tests/replay/` and the core gate's vectors are unchanged. Its kit is the next `interfaces` tag after v239.
 - `reference-traces-v118` (#1885): the 170 scenarios of v117, recorded again from the reference commit `774d090e9` (#1901), so every trace's header names that commit and differs from v117's in the commit line only, and the digests are unchanged. The sound logs log the game's music stop, pause, resume and volume requests (presentation 1.19, `docs/sound-log.md`, "Kinds"): all 170 gain `music_volume` lines (214 in all, the first at tick 0), 9 of them gain `music_stop` lines (14 in all), no stored run pauses or resumes the music (every run has no disc in the drive), and no other line changes; the `scopes.txt` of all 170 presentation recordings count and digest them. The saves decode equal to v117's, and the other stored data, the seam call recordings of `tests/replay/` and the core gate's vectors are unchanged. Its kit is the next `interfaces` tag after v242.
 - `reference-traces-v119` (#1889): the 171 scenarios, the 170 of v118 and one new one, `frontend-console-music` (the skirmish the menus start, as in `frontend-skirmish`, then the console's `cdplay 5`, `cdstop`, `musicmode 4`, `musicmode 0`, `musicmode 2` with `cdstop` in the same tick, and `cdplay 0`), with its digests, sounds, UI log, interface command log, events, display digest, setup log and presentation recording. All 171 are recorded from the reference commit `626e0a63a` (#1911), so every trace's header names that commit and differs from v118's in the commit line only, and the digests are unchanged. The sound logs' `music_category` lines give the request's `fade` in the volume field (presentation 1.20, `docs/sound-log.md`, "Kinds"): the 30 lines of the 14 sound logs that hold them change in that field, and no other line changes. The presentation recordings hold the reference's `PRESENTATION_INPUT_TRACK_END` inputs (`docs/presentation-gate.md`, "The music's fades"): 19 in 9 recordings of v118's scenarios and 2 in `frontend-console-music`, and the console's music commands as the host events `PRESENTATION_INPUT_MUSIC_MODE`, `_MUSIC_PLAY` and `_MUSIC_STOP` (only in `frontend-console-music`); the `scopes.txt` of the 14 count and digest the changed lines. The saves decode equal to v118's, and the other stored data, the seam call recordings of `tests/replay/` and the core gate's vectors are unchanged. Its kit is the next `interfaces` tag after v245.
-- `reference-traces-v120` (#1925): the 175 scenarios, the 171 of v119 and four new ones of the music: `frontend-music-undo` (the music page's Undo Changes and the options' Cancel with 16 tracks, in the menus and in the skirmish they start, whose options pause and resume the music), `frontend-music-orders` (the playback orders Random, Repeat, Play All and Random again before a match's load and the console's `cdplay 0`, and Stop with the order Repeat), `ui-options-music-no-tracks` (the music page in a session with no tracks: track 0's type, Undo Changes, the disc buttons and Cancel) and `frontend-krogoth-glamour` (the briefing's Shut Up pressed twice and the glamour screen of Krogoth Encounter), each with its digests, sounds, UI log, interface command log, events, display digest and presentation recording, the three menu sessions with their setup logs, and the three with a `frames` line with their display lists, frames and views. They are recorded from the reference commit `626e0a63a`, as v119's are, and the 171 of v119 are unchanged. The core gate's `raster` group gains the vectors of the three with frames (`frontend-music-undo` held out), and the access data of the four are stored (`data/access*/`), with the tables over 175 scenarios and the seven defer groups played on the four (trace equal, `defer_held` 0, `defer_third_stores` 0). Its kit is the next `interfaces` tag after v250.
+- `reference-traces-v120` (#1925): the 175 scenarios, the 171 of v119 and four new ones of the music: `frontend-music-undo` (the music page's Undo Changes and the options' Cancel with 16 tracks, in the menus and in the skirmish they start, whose options pause and resume the music), `frontend-music-orders` (the playback orders Random, Repeat, Play All and Random again before a match's load and the console's `cdplay 0`, and Stop with the order Repeat), `ui-options-music-no-tracks` (the music page in a session with no tracks: track 0's type, Undo Changes, the disc buttons and Cancel) and `frontend-krogoth-glamour` (the briefing's Shut Up pressed twice and the glamour screen of Krogoth Encounter), each with its digests, sounds, UI log, interface command log, events, display digest and presentation recording, the three menu sessions with their setup logs, and the three with a `frames` line with their display lists, frames and views. They are recorded from the reference commit `626e0a63a`, as v119's are, and the 171 of v119 are unchanged. The core gate's `raster` group gains the vectors of the three with frames (`frontend-music-undo` held out), and the access data of the four are stored (`data/access*/`), with the tables over 175 scenarios and the seven defer groups played on the four (trace equal, `defer_held` 0, `defer_third_stores` 0). Its kit is `interfaces-v252`, on its commit.
+- `reference-traces-v121` (#1880): the 175 scenarios of v120 and their stored data unchanged, and the core gate's vectors of v120 with one added and none changed (`docs/core-gate.md`, "loader and fuel"): in `loader`, `nan_vector_integer`, a wrapped module whose only vector code is integer (an `i32x4.add`) and which has no vector float operation, loads, and a call into it returns the in-repo engine's value. Its kit is `interfaces-v255`, on its commit.
 
 The reference's save of `save-midgame` is stored in `reference/saves/save-midgame.sav` (#623), beside the
 traces and the sound logs, and `tools/reference.py --check` compares each scenario's `harness.sav` with it

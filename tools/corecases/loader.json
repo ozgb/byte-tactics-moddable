@@ -2914,6 +2914,35 @@
   ]
  },
  {
+  "name": "nan_vector_integer",
+  "calls": [
+   [
+    "manifest",
+    "loader/nan_any.json"
+   ],
+   [
+    "memory"
+   ],
+   [
+    "load",
+    "a",
+    "loader/nan_vector_integer.wasm"
+   ],
+   [
+    "call",
+    "a",
+    "lanes",
+    "10"
+   ],
+   [
+    "call",
+    "a",
+    "lanes",
+    "-5"
+   ]
+  ]
+ },
+ {
   "name": "nan_order_compile",
   "calls": [
    [

@@ -29,8 +29,8 @@ SCRIPT = 'cd /work && for m in {names}; do if sh "$m/build.sh" > /tmp/$m.log 2>&
 
 
 def module_names() -> list[str]:
-    """The manifest's modules, less the presentation, which btm has no module of."""
-    return [e["name"] for e in wasm_modules.game_manifest()["modules"] if e["name"] != "presentation"]
+    """The manifest's modules, less the presentation and the engine module, which the game never loads."""
+    return [e["name"] for e in wasm_modules.game_manifest()["modules"] if e["name"] not in wasm_modules.NEVER_LOADED]
 
 
 def git(btm: Path, *args: str) -> str:

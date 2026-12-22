@@ -143,8 +143,9 @@ GUARD = "WASM_MODULES_UNDER_WASMTIME"
 HOST_NAMED = {"services"}
 LAYOUT_VERSION = 1
 GROUP_OWNERS = {"econworld": "economy", "pathworld": "pathfinding", "display": "presentation", "sound": "presentation",
-                "interface": "presentation", "commands": "presentation", "music": "presentation"}
+                "interface": "presentation", "commands": "presentation", "music": "presentation", "engine_host": "engine"}
 PRESENTATION_READS = ["view"]
+NEVER_LOADED = ("presentation", "engine")
 COMMENT = re.compile(r"//[^\n]*|/\*.*?\*/", re.S)
 
 
@@ -240,9 +241,9 @@ def built_modules(game):
 
 
 def loaded_modules(game, directory):
-    """The entries the game loads from directory: the ones whose default builds, and a blocked one (the presentation excepted) whose clean-room .wasm is there."""
+    """The entries the game loads from directory: the ones whose default builds, and a blocked one (those of NEVER_LOADED excepted) whose clean-room .wasm is there."""
     return [entry for entry in game["modules"]
-            if not is_blocked(entry) or (entry["name"] != "presentation" and os.path.exists(os.path.join(directory, f"{entry['name']}.wasm")))]
+            if not is_blocked(entry) or (entry["name"] not in NEVER_LOADED and os.path.exists(os.path.join(directory, f"{entry['name']}.wasm")))]
 
 
 CLEANROOM_MARKER = "cleanroom.txt"
@@ -250,7 +251,7 @@ CLEANROOM_MARKER = "cleanroom.txt"
 
 def cleanroom_loaded(game, directory):
     """The names of the modules an exe of directory loads from clean-room files: the blocked entries that have a .wasm there, and the ones its cleanroom.txt names."""
-    names = [e["name"] for e in game["modules"] if is_blocked(e) and e["name"] != "presentation" and os.path.exists(os.path.join(directory, f"{e['name']}.wasm"))]
+    names = [e["name"] for e in game["modules"] if is_blocked(e) and e["name"] not in NEVER_LOADED and os.path.exists(os.path.join(directory, f"{e['name']}.wasm"))]
     marker = os.path.join(directory, CLEANROOM_MARKER)
     if os.path.exists(marker):
         with open(marker) as f:
@@ -274,14 +275,14 @@ def copy_runtime(game, out, dest, cleanroom=None):
     def from_cleanroom(entry):
         return cleanroom is not None and os.path.exists(os.path.join(cleanroom, f"{entry['name']}.wasm"))
 
-    wanted = built_modules(game) + [e for e in game["modules"] if is_blocked(e) and e["name"] != "presentation" and from_cleanroom(e)]
+    wanted = built_modules(game) + [e for e in game["modules"] if is_blocked(e) and e["name"] not in NEVER_LOADED and from_cleanroom(e)]
     missing = [f"{entry['name']}.wasm" for entry in wanted if source(entry) is None]
     if missing:
         return missing
     os.makedirs(dest, exist_ok=True)
     keep = {f"{entry['name']}.wasm" for entry in wanted}
     for entry in game["modules"]:
-        if is_blocked(entry) and entry["name"] != "presentation" and f"{entry['name']}.wasm" not in keep:
+        if is_blocked(entry) and entry["name"] not in NEVER_LOADED and f"{entry['name']}.wasm" not in keep:
             try:
                 os.remove(os.path.join(dest, f"{entry['name']}.wasm"))
             except FileNotFoundError:
@@ -756,10 +757,10 @@ def check_layout(pins, ranges):
     return problems
 
 
-def fixture_ranges():
-    pins = manifest()
-    return [(m["name"], m["data_base"], m["data_base"] + pins["window"], m["table_base"], m["table_base"] + pins["table_slots"])
-            for m in pins["modules"]]
+def game_ranges(game, name):
+    """(name, low, high, table low, table high) of every entry of the game manifest but name's: the fixtures have a memory and a table of their own."""
+    return [(m["name"], m["data_base"], m["data_base"] + game["window"], m["table_base"], m["table_base"] + game["table_slots"])
+            for m in game["modules"] if m["name"] != name]
 
 
 def generated_layout_asserts(path):
@@ -820,7 +821,7 @@ def build_game_module(entry, pins, defines=(), name=None):
     with open(target, "wb") as f:
         f.write(metered)
     info = parse_module(metered)
-    others = [r for r in fixture_ranges()]
+    others = game_ranges(pins, entry["name"])
     problems = check_window(entry, pins, info, others)
     linked = (min(o for o, _ in info["segments"] + [(info["stack_top"], 0)]),
               max(o + n for o, n in info["segments"] + [(info["stack_top"], 0)]))
@@ -997,7 +998,7 @@ def cleanroom_problems(game, directory):
     problems = []
     for entry in game["modules"]:
         path = os.path.join(directory, f"{entry['name']}.wasm")
-        if entry["name"] == "presentation" or not os.path.exists(path):
+        if entry["name"] in NEVER_LOADED or not os.path.exists(path):
             continue
         try:
             imports, _, details = module_interface(find_wasm_tools(game["tools"]["wasm-tools"]), path)
@@ -1096,10 +1097,7 @@ def check_module_file(game, entry, path, wasm_tools):
         missing.append(f"{entry['name']}: has no data segment, so its data and stack cannot be placed")
     if missing:
         return missing
-    others = list(fixture_ranges())
-    others += [(m["name"], m["data_base"], m["data_base"] + game["window"], m["table_base"], m["table_base"] + game["table_slots"])
-               for m in game["modules"] if m["name"] != entry["name"]]
-    problems = check_window(entry, game, info, others)
+    problems = check_window(entry, game, info, game_ranges(game, entry["name"]))
     try:
         imports, exports, details = module_interface(wasm_tools, path)
     except subprocess.CalledProcessError as e:
@@ -1291,7 +1289,7 @@ def statics_run(path=None, report=None):
     import wasmtime
 
     pins = game_manifest()
-    entry = pins["modules"][0]
+    entry = next(m for m in pins["modules"] if m["name"] == "wind_meteors")
     path = path or os.path.join(OUT, entry["name"] + ".wasm")
     if not os.path.exists(path):
         sys.exit(f"{path} is missing: build first: uv run tools/wasm_modules.py build")
@@ -1421,7 +1419,7 @@ def fatal_run(path=None):
     import wasmtime
 
     pins = game_manifest()
-    entry = pins["modules"][0]
+    entry = next(m for m in pins["modules"] if m["name"] == "wind_meteors")
     path = path or os.path.join(OUT, entry["name"] + ".wasm")
     if not os.path.exists(path):
         sys.exit(f"{path} is missing: build first: uv run tools/wasm_modules.py build")

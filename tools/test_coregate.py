@@ -17,6 +17,8 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -42,6 +44,13 @@ if mode == "crash":
     os.abort()
 if mode == "exit":
     sys.exit(3)
+if mode == "stderr":
+    sys.stderr.write("cannot read\\n--game: no such file\\n")
+    sys.exit(2)
+if mode == "spew":
+    for _ in range(4096):
+        sys.stderr.write("x" * 1024)
+    sys.exit(2)
 if mode == "hang":
     import time
     time.sleep(60)
@@ -160,6 +169,33 @@ class Fake(unittest.TestCase):
             result = self.run_fake(mode)
             self.assertEqual(result["verdict"], "failed", mode)
             self.assertTrue(all(v["reason"].startswith(reason) for v in result["vectors"].values()), mode)
+
+    def test_a_failed_run_names_what_the_core_wrote_to_stderr(self) -> None:
+        result = self.run_fake("stderr")
+        reasons = {v["reason"] for v in result["vectors"].values()}
+        self.assertEqual(reasons, {"exit status 2: cannot read --game: no such file"})
+        self.assertEqual(result["groups"]["commands"]["reason"], "all %d vectors failed, the first with: exit status 2: "
+                         "cannot read --game: no such file" % len(result["vectors"]))
+
+    def test_the_stderr_in_a_reason_is_cut(self) -> None:
+        reason = next(iter(self.run_fake("spew", "rand")["vectors"].values()))["reason"]
+        self.assertEqual(reason, "exit status 2: " + "x" * coregate.PLAY_SHOWN + "...")
+
+    def test_a_child_that_keeps_stderr_open_does_not_hold_up_the_run(self) -> None:
+        script = ("import subprocess, sys; subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(15)']); "
+                  "sys.stderr.write('left a child'); sys.stderr.flush(); sys.exit(2)")
+        done: list[tuple[int, str]] = []
+        runner = threading.Thread(target=lambda: done.append(coregate.run_core([sys.executable, "-c", script], self.tmp, 10)),
+                                  daemon=True)
+        began = time.time()
+        runner.start()
+        runner.join(8)
+        self.assertEqual(done, [(2, "left a child")])
+        self.assertLess(time.time() - began, 8)
+
+    def test_a_group_that_differs_has_no_reason(self) -> None:
+        result = self.run_fake("wrong")
+        self.assertNotIn("reason", result["groups"]["commands"])
 
     def test_hang(self) -> None:
         with mock.patch.object(coregate, "TIMEOUT", 1):

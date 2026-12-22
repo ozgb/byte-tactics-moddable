@@ -118,6 +118,7 @@ PLAY_LIMIT = 64 << 20
 PLAY_LINES = 4_000_000
 EVENT_DIGEST = eventdigest.DIGEST_HEADER
 PLAY_SHOWN = 256
+STDERR_KEPT = 1024
 TIMINGS: dict[str, dict[str, float]] = {"phases": {}, "vectors": {}}
 TICK = re.compile(r"[0-9]{1,18}")
 REFERENCE = ROOT / "reference"
@@ -189,19 +190,38 @@ class NotRegular(Exception):
     pass
 
 
+def run_core(argv: list[str], cwd: Path, timeout: float, env=None) -> tuple[int, str]:
+    """Run the core with no input: (its exit status, the first STDERR_KEPT bytes of its standard error). The standard
+    error goes to a file read after the core exits, so a child that keeps it open (wineserver) holds up nothing."""
+    with tempfile.TemporaryFile() as err:
+        proc = subprocess.Popen(argv, cwd=cwd, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=err, env=env)
+        try:
+            status = proc.wait(timeout)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+            proc.wait()
+            raise
+        err.seek(0)
+        kept = err.read(STDERR_KEPT)
+    return status, " ".join(kept.decode("utf-8", "replace").split())
+
+
+def exit_reason(status: int, said: str) -> str:
+    """The reason of a run that exited with a status other than 0, with the start of what the core wrote to its standard error."""
+    return "exit status %d" % status + (": %s" % cut(said) if said else "")
+
+
 def run_one(argv: list[str], inputs: Path, inputs_fd: int, n: int, env=None) -> dict:
     """Run one vector in the inputs directory: {"lines": [...]} or {"failed": reason}."""
     runs = inputs / "runs"
     try:
-        proc = subprocess.run(argv + [str(runs / ("%d.calls" % n)), str(runs / ("%d.out" % n))], cwd=inputs,
-                              stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                              timeout=TIMEOUT, env=env)
+        status, said = run_core(argv + [str(runs / ("%d.calls" % n)), str(runs / ("%d.out" % n))], inputs, TIMEOUT, env)
     except subprocess.TimeoutExpired:
         return {"failed": "timed out after %d s" % TIMEOUT}
     except OSError as e:
         return {"failed": "could not start the core: %s" % e}
-    if proc.returncode != 0:
-        return {"failed": "exit status %d" % proc.returncode}
+    if status != 0:
+        return {"failed": exit_reason(status, said)}
     try:
         text = read_out(inputs_fd, "%d.out" % n)
     except FileNotFoundError:
@@ -324,14 +344,13 @@ def play_ticks(name: str) -> int:
 def run_play(argv: list[str], inputs: Path, name: str, game: str, env=None) -> str | None:
     """Run the core on one scenario: None when it exited with status 0, else why the run failed."""
     try:
-        proc = subprocess.run(argv + ["play", "--game", game, "scenarios/%s.txt" % name, "--out", "play/%s" % name],
-                              cwd=inputs, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                              timeout=PLAY_TIMEOUT, env=env)
+        status, said = run_core(argv + ["play", "--game", game, "scenarios/%s.txt" % name, "--out", "play/%s" % name],
+                                inputs, PLAY_TIMEOUT, env)
     except subprocess.TimeoutExpired:
         return "timed out after %d s" % PLAY_TIMEOUT
     except OSError as e:
         return "could not start the core: %s" % e
-    return None if proc.returncode == 0 else "exit status %d" % proc.returncode
+    return None if status == 0 else exit_reason(status, said)
 
 
 def cut(text: str) -> str:
@@ -820,6 +839,14 @@ def stored(groups) -> dict[str, dict]:
         raise CouldNotRun("coregate: could not read the stored vectors: %s" % e)
 
 
+def all_failed(verdicts: list[dict]) -> dict:
+    """{"reason": ...} for a group whose every vector failed, naming the first one's reason (a core that doesn't answer
+    the group, or a run that lacks an input, fails each vector the same way), else {}."""
+    if verdicts and all(v["status"] == "failed" for v in verdicts):
+        return {"reason": "all %d vectors failed, the first with: %s" % (len(verdicts), verdicts[0]["reason"])}
+    return {}
+
+
 def status_of(states: list[str]) -> str:
     return "equal" if all(s == "equal" for s in states) else "failed" if "failed" in states else "differs"
 
@@ -954,8 +981,8 @@ def judge(core, module: Path, groups=GROUPS, scratch: Path | None = None, env=No
                 else:
                     vectors[key].update(extra)
         for g in judged:
-            states = [vectors["%s/%s" % (g, v["name"])]["status"] for v in data[g]["vectors"]]
-            group_status[g] = {"status": status_of(states), "vectors": len(states)}
+            mine = [vectors["%s/%s" % (g, v["name"])] for v in data[g]["vectors"]]
+            group_status[g] = {"status": status_of([m["status"] for m in mine]), "vectors": len(mine), **all_failed(mine)}
         if "raster" in groups and game_dir is None:
             group_status["raster"] = {"status": "failed", "vectors": 0, "reason": NO_GAME_DIR}
         if "play" in groups and game_dir is None:
@@ -970,11 +997,13 @@ def judge(core, module: Path, groups=GROUPS, scratch: Path | None = None, env=No
             group_status["files"] = {"status": "failed", "vectors": 0, "reason": files_problem}
         elif "files" in groups:
             inner = {}
+            every: list[dict] = []
             for fg in filesgate.GROUPS:
-                states = [vectors["files/%s/%s" % (fg, v["name"])]["status"] for v in files_data[fg]["vectors"]]
-                inner[fg] = {"status": status_of(states), "vectors": len(states)}
+                mine = [vectors["files/%s/%s" % (fg, v["name"])] for v in files_data[fg]["vectors"]]
+                every += mine
+                inner[fg] = {"status": status_of([m["status"] for m in mine]), "vectors": len(mine), **all_failed(mine)}
             group_status["files"] = {"status": status_of([s["status"] for s in inner.values()]),
-                                     "vectors": sum(s["vectors"] for s in inner.values()), "groups": inner}
+                                     "vectors": sum(s["vectors"] for s in inner.values()), **all_failed(every), "groups": inner}
     for g in skip:
         group_status[g] = {"status": "not_judged"}
     return {
@@ -1169,9 +1198,9 @@ def report(result: dict, out: Path) -> int:
         print("coregate: refused: %s" % result["message"])
         return 2
     for g, s in result["groups"].items():
-        print("%-10s %s" % (g, s["status"]))
-        for kind, k in s.get("kinds", {}).items():
-            print("  %-8s %s" % (kind, k["status"]))
+        print("%-10s %s" % (g, s["status"]) + (" (%s)" % s["reason"] if "reason" in s else ""))
+        for kind, k in (*s.get("kinds", {}).items(), *s.get("groups", {}).items()):
+            print("  %-8s %s" % (kind, k["status"]) + (" (%s)" % k["reason"] if "reason" in k else ""))
     for name, v in result["vectors"].items():
         if v["status"] != "equal" or "left_out" in v:
             print("  %s: %s %s" % (name, v["status"], " ".join(

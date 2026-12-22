@@ -26,6 +26,9 @@ counts the machines `smolvm machine ls --json` lists in a state other than `stop
 (`core-*`), saying so once, and releases the lock once its own machine is listed as not stopped, so no gate can start
 between the count and that listing. The caller still holds `/tmp/claude-1001/sandbox.lock` around the whole session.
 
+Before the VM starts the launcher writes SESSION/launch.json: the image's path and sha256 and the directory mounted at
+/data, which `headbuild.py --core --session SESSION` builds a head's core with.
+
 After the session the proxy log is checked against the allowlist, and the result is written to
 SESSION/check-log.txt, ending `check-log: pass` or `check-log: fail`; a failure makes the exit status 5
 when the agent's was 0.
@@ -515,6 +518,17 @@ def guest_env(proxy_url="http://127.0.0.1:3128"):
     ]
 
 
+def record_launch(session, image, data_mount):
+    """Write SESSION/launch.json: the image and the /data directory, which headbuild.py --core builds a head's core with."""
+    digest = hashlib.sha256()
+    with open(image, "rb") as f:
+        for piece in iter(lambda: f.read(1 << 20), b""):
+            digest.update(piece)
+    record = {"image": str(image), "sha256": digest.hexdigest(), "datakit": str(data_mount)}
+    (Path(session) / "launch.json").write_text(json.dumps(record, indent=2) + "\n")
+    return record
+
+
 def prepare_guest(name, uid, gid):
     script = (
         f"mkdir -p {GUEST_HOME} && chown {uid}:{gid} {GUEST_HOME} && "
@@ -661,6 +675,7 @@ def start_session(args):
     if nanolathe:
         data_mount = build_data_dir(datakit, nanolathe, session / "data")
         check_scan_clean(manifest, data_mount)
+    record_launch(session, image, data_mount)
 
     name = f"cr-{os.getpid()}"
     sockdir = Path(tempfile.mkdtemp(prefix="cr-"))

@@ -16,6 +16,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tarfile
 import tempfile
 import threading
 import unittest
@@ -2973,6 +2974,202 @@ class HeadBuildTests(unittest.TestCase):
         code, _, err = self.headbuild("--module", str(self.tmp / "out" / "x"))
         self.assertEqual(code, 2)
         self.assertIn("not empty", err)
+
+
+
+FAKE_BWRAP = """#!/usr/bin/env python3
+import os, shutil, sys
+argv = sys.argv[1:]
+tree = argv[argv.index("/work") - 1]
+command = argv[-1]
+with open(os.environ["FAKE_BWRAP_LOG"], "a") as log:
+    log.write(("net " if "--share-net" in argv else "offline ") + command + "\\n")
+if "--share-net" in argv:
+    sys.exit(0)
+core = os.path.join(tree, "core")
+if os.path.exists(os.path.join(core, "fail")):
+    print("error: could not compile")
+    sys.exit(5)
+os.makedirs(os.path.join(core, "target", "release"), exist_ok=True)
+shutil.copy(os.path.join(core, "core.bin"), os.path.join(core, "target", "release", "core"))
+print("Finished release")
+"""
+
+
+class HeadBuildCoreTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.tmp)
+        self.bin = self.tmp / "bin"
+        self.bin.mkdir()
+        (self.bin / "bwrap").write_text(FAKE_BWRAP)
+        (self.bin / "bwrap").chmod(0o755)
+        self.log = self.tmp / "bwrap.log"
+        self.image = self.tmp / "cleanroom.smolmachine"
+        self.image.write_bytes(b"image")
+        self.sha = hashlib.sha256(b"image").hexdigest()
+        self.cache = self.tmp / "cache"
+        (self.cache / self.sha / "root").mkdir(parents=True)
+        (self.cache / self.sha / "unpacked").write_text("x\n")
+        self.datakit = self.tmp / "datakit"
+        self.datakit.mkdir()
+        self.repo = self.tmp / "repo"
+        for crate in ("core", "files", "core/target/old"):
+            (self.repo / crate).mkdir(parents=True)
+            (self.repo / crate / "Cargo.toml").write_text("[package]\n")
+        (self.repo / "core" / "build_modules.sh").write_text("true\n")
+        (self.repo / "core" / "core.bin").write_bytes(b"\x7fELF head")
+        (self.repo / ".gitignore").write_text("")
+        self.env = {**os.environ, "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1", "GIT_AUTHOR_NAME": "t",
+                    "GIT_AUTHOR_EMAIL": "t@t", "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@t"}
+        subprocess.run(["git", "init", "-q", str(self.repo)], check=True, env=self.env)
+        subprocess.run(["git", "-C", str(self.repo), "add", "-Af"], check=True, env=self.env)
+        subprocess.run(["git", "-C", str(self.repo), "commit", "-qm", "head"], check=True, env=self.env)
+        self.session = self.tmp / "session"
+
+    def judged(self, request, core, verdict, fast=False):
+        (self.session / "gate" / request).mkdir(parents=True)
+        (self.session / "gate" / request / "core").write_bytes(core)
+        (self.session / "inbox").mkdir(exist_ok=True)
+        result = {"gate": "coregate", "verdict": verdict, **({"fast": True} if fast else {})}
+        (self.session / "inbox" / f"{request}.json").write_text(json.dumps(result))
+
+    def headbuild(self, *extra, image=True):
+        out, err = io.StringIO(), io.StringIO()
+        argv = ["--repo", str(self.repo), "--commit", "HEAD", "--core", "--out", str(self.tmp / "out"),
+                "--root-cache", str(self.cache), *extra]
+        if image:
+            argv += ["--image", str(self.image), "--datakit", str(self.datakit)]
+        env = {"PATH": f"{self.bin}:{os.environ['PATH']}", "FAKE_BWRAP_LOG": str(self.log)}
+        with mock.patch.dict(os.environ, env), contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = hb.main(argv)
+        return code, out.getvalue(), err.getvalue()
+
+    def calls(self):
+        return self.log.read_text().splitlines()
+
+    def test_same_core_names_the_last_matching_request(self):
+        self.judged("req1", b"\x7fELF head", "failed", fast=True)
+        self.judged("req2", b"\x7fELF older", "failed")
+        self.judged("req3", b"\x7fELF head", "failed")
+        code, out, _ = self.headbuild("--session", str(self.session))
+        self.assertEqual(code, 0, out)
+        self.assertIn("same as req1: failed (fast)", out)
+        self.assertNotIn("same as req2", out)
+        self.assertTrue(out.rstrip().endswith("headbuild: same core, judged failed in req3"), out)
+        fetch, build = self.calls()
+        self.assertTrue(fetch.startswith("net "), fetch)
+        self.assertIn("(cd /work/core && cargo fetch)", fetch)
+        self.assertIn("(cd /work/files && cargo fetch)", fetch)
+        self.assertNotIn("target", fetch)
+        self.assertTrue(build.startswith("offline cd /work/core && "), build)
+        self.assertTrue(build.endswith("sh build_modules.sh && cargo build --release"), build)
+
+    def test_launch_record_gives_the_image_and_data_kit(self):
+        self.judged("req1", b"\x7fELF head", "equal")
+        record = {"image": str(self.image), "sha256": self.sha, "datakit": str(self.datakit)}
+        (self.session / "launch.json").write_text(json.dumps(record))
+        code, out, _ = self.headbuild("--session", str(self.session), image=False)
+        self.assertEqual(code, 0, out)
+        self.assertIn("headbuild: same core, judged equal in req1", out)
+
+    def test_image_other_than_the_sessions_is_refused(self):
+        self.judged("req1", b"\x7fELF head", "equal")
+        record = {"image": str(self.image), "sha256": "0" * 64, "datakit": str(self.datakit)}
+        (self.session / "launch.json").write_text(json.dumps(record))
+        code, _, err = self.headbuild("--session", str(self.session))
+        self.assertEqual(code, 2)
+        self.assertIn("is not the image", err)
+        self.assertFalse(self.log.exists())
+
+    def test_no_image_is_refused(self):
+        code, _, err = self.headbuild("--session", str(self.session), image=False)
+        self.assertEqual(code, 2)
+        self.assertIn("--image", err)
+
+    def test_different_core(self):
+        self.judged("req1", b"\x7fELF other", "equal")
+        code, out, _ = self.headbuild("--session", str(self.session))
+        self.assertEqual(code, 1, out)
+        self.assertIn("headbuild: differs from every judged core; req1 is", out)
+
+    def test_core_file_and_build_only(self):
+        other = self.tmp / "core"
+        other.write_bytes(b"\x7fELF head")
+        code, out, _ = self.headbuild("--core-file", str(other))
+        self.assertEqual(code, 0, out)
+        self.assertTrue(out.rstrip().endswith("headbuild: same core"), out)
+        shutil.rmtree(self.tmp / "out")
+        code, out, _ = self.headbuild()
+        self.assertEqual(code, 0, out)
+        digest = hashlib.sha256(b"\x7fELF head").hexdigest()
+        self.assertIn(f"head core: {digest} 9 bytes", out)
+
+    def test_failed_build(self):
+        (self.repo / "core" / "fail").write_text("")
+        subprocess.run(["git", "-C", str(self.repo), "add", "-A"], check=True, env=self.env)
+        subprocess.run(["git", "-C", str(self.repo), "commit", "-qm", "break"], check=True, env=self.env)
+        code, out, _ = self.headbuild("--session", str(self.session))
+        self.assertEqual(code, 3, out)
+        self.assertIn("headbuild: build failed", out)
+        self.assertIn("could not compile", (self.tmp / "out" / "build.log").read_text())
+
+    def test_core_file_needs_core(self):
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            hb.main(["--repo", "r", "--commit", "c", "--crate", "x", "--out", "o", "--core-file", "f"])
+
+    def test_container_shares_the_network_only_to_fetch(self):
+        offline = hb.contained("/r", "/t", "/c", "/d", "cargo build", False)
+        online = hb.contained("/r", "/t", "/c", "/d", "cargo fetch", True)
+        for argv in (offline, online):
+            self.assertEqual(argv[:4], ["bwrap", "--ro-bind", "/r", "/"])
+            self.assertIn("--unshare-all", argv)
+            self.assertIn("--clearenv", argv)
+            pairs = list(zip(argv, argv[1:]))
+            self.assertIn(("/t", "/work"), pairs)
+            self.assertIn(("/c", "/home/agent/.cargo"), pairs)
+            self.assertEqual(argv[argv.index("/data") - 2], "--ro-bind")
+        self.assertNotIn("--share-net", offline)
+        self.assertIn("CARGO_NET_OFFLINE", offline)
+        self.assertIn("--share-net", online)
+
+    def test_unpack_stops_after_the_layer(self):
+        def tar_of(entries):
+            buf = io.BytesIO()
+            with tarfile.open(fileobj=buf, mode="w") as tar:
+                for info, data in entries:
+                    tar.addfile(info, io.BytesIO(data) if data is not None else None)
+            return buf.getvalue()
+
+        def info(name, kind=tarfile.REGTYPE, data=b"", link=""):
+            entry = tarfile.TarInfo(name)
+            entry.type, entry.size, entry.linkname, entry.mode = kind, len(data) if kind == tarfile.REGTYPE else 0, link, 0o755
+            return entry, data if kind == tarfile.REGTYPE else None
+
+        layer = tar_of([info("./usr", tarfile.DIRTYPE), info("./usr/bin", tarfile.DIRTYPE),
+                        info("./usr/bin/cc", data=b"gcc"), info("./bin", tarfile.DIRTYPE),
+                        info("./bin/sh", tarfile.SYMTYPE, link="/bin/busybox"), info("./dev", tarfile.DIRTYPE),
+                        info("./dev/null", tarfile.CHRTYPE)])
+        def member(entry, data):
+            return entry.tobuf(tarfile.GNU_FORMAT) + (data or b"") + b"\0" * (-len(data or b"") % 512)
+
+        disk = tarfile.TarInfo("storage.ext4")
+        disk.size = 1 << 34
+        packed = b"".join([member(*info("agent-rootfs.tar", data=b"agent")), member(*info("layers", tarfile.DIRTYPE)),
+                           member(*info("layers/" + "a" * 64 + ".tar", data=layer)), disk.tobuf(tarfile.GNU_FORMAT),
+                           b"SMOLPACK not tar" * 64])
+        dest = self.tmp / "root"
+        hb.unpack_layer(io.BytesIO(packed), dest)
+        self.assertEqual((dest / "usr" / "bin" / "cc").read_bytes(), b"gcc")
+        self.assertEqual(os.readlink(dest / "bin" / "sh"), "/bin/busybox")
+        self.assertFalse((dest / "dev" / "null").exists())
+        with self.assertRaises(hb.Refused):
+            hb.unpack_layer(io.BytesIO(tar_of([info("agent-rootfs.tar", data=b"agent")])), self.tmp / "none")
+
+    def test_launch_records_the_image(self):
+        record = ln.record_launch(self.tmp, self.image, self.datakit)
+        self.assertEqual(record, {"image": str(self.image), "sha256": self.sha, "datakit": str(self.datakit)})
+        self.assertEqual(hb.launch_record(self.tmp), record)
 
 
 if __name__ == "__main__":

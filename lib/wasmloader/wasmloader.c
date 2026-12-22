@@ -7,6 +7,7 @@
 
 #include "format.h"
 #include "json.h"
+#include "nancheck.h"
 
 #define WL_API(X)                                         \
     X(wasm_config_new)                                    \
@@ -1464,6 +1465,7 @@ static wl_module* load_bytes(wl_loader* loader, const char* name, const unsigned
     planned* one;
     int restored;
     int shared_again;
+    char words[200];
     if (!entry) {
         set_error(loader, "no module %s in the manifest", name);
         return NULL;
@@ -1495,6 +1497,12 @@ static wl_module* load_bytes(wl_loader* loader, const char* name, const unsigned
         char what[160];
         wl_format(what, sizeof what, "module %s: compile", name);
         fail_wasmtime(loader, what, error, NULL);
+        free_plan(plan);
+        return NULL;
+    }
+    if (!wl_nan_check(wasm, size, words, sizeof words)) {
+        api->wasmtime_module_delete(compiled);
+        set_error(loader, "module %s: %s", name, words);
         free_plan(plan);
         return NULL;
     }

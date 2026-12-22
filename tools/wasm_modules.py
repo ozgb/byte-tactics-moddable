@@ -33,7 +33,8 @@ freestanding headers of wasm/include, not MSVC 5's. The build fails when the mod
 bss and stack, as linked) leaves its manifest window or meets a fixture's, or when its table entries
 leave the module's table range.
 
-check-module runs the window and table check, the imports check and the size budget on one .wasm file
+check-module runs the window and table check, the imports check, the canonical-NaN check (the first operation of
+docs/module-abi.md, section 3.3, that breaks it, as `<name>: nan_unwrapped: <the loader's words>`) and the size budget on one .wasm file
 against the game manifest's entry for --name (in wasm/modules.json, or --manifest), prints each problem and exits 1 on any;
 tools/oraclegate.py runs it before it plays a submitted module. A blocked entry's budgets are provisional (measured from the clean-room module the game runs, docs/module-abi.md 11.3) and the broker does not judge them, so its size is not judged.
 
@@ -79,7 +80,10 @@ a test interface calc (the module's slots, major 2) and calc_host (imports, majo
 built with wasm-tools: current, built against those majors, and old, built against calc 1 and calc_host 2, which
 the manifest's adapters bring to the current signatures with each form (reorder, drop, constant argument, constant
 result, no result). The program loads old, then current, and checks every slot and import of both, and then checks the
-loader's refusals: a changed slot or import without an adapter, and each adapter its kinds rule out. Last it checks the
+loader's refusals: a changed slot or import without an adapter, and each adapter its kinds rule out. Then it checks the
+loader's canonical-NaN check (docs/module-abi.md, section 3.3) on wrapped, unwrapped and vector: wrapped loads and runs,
+unwrapped (an f64.sqrt with no wrap) and vector (an f64x2.mul) are refused in the loader's words, before any import is
+linked, so also when the host defines none. Last it checks the
 manifest reader's numbers: every integer up to 2147483647 read, a larger one, a fraction and an exponent refused.
 
 Publishes. A module entry of wasm/modules.json may have "publishes", an object from each effect kind the module may publish
@@ -1105,6 +1109,7 @@ def check_module_file(game, entry, path, wasm_tools):
     except subprocess.CalledProcessError as e:
         return problems + [f"{entry['name']}: wasm-tools cannot read the module: {e.stderr.strip() if e.stderr else e}"]
     problems += check_interface(entry["name"], imports, exports, interface_spec(entry), details)
+    problems += [f"{entry['name']}: nan_unwrapped: {p}" for p in wasm_nan.check(data, wasm_tools)[:1]]
     try:
         problems += [f"{entry['name']}: metering surface: {p}" for p in wasm_fuel.check_unmetered_surface(data, wasm_tools)]
     except wasm_fuel.FuelError as e:
@@ -1257,10 +1262,10 @@ def run_adapters():
     out = os.path.join(OUT, "adapters")
     os.makedirs(out, exist_ok=True)
     wasm_tools = find_wasm_tools(game_manifest()["tools"]["wasm-tools"])
-    for name in ("old", "current"):
+    for name in ("old", "current", "wrapped", "unwrapped", "vector"):
         run([wasm_tools, "parse", os.path.join(ADAPTERS, name + ".wat"), "-o", os.path.join(out, name + ".wasm")])
     program = os.path.join(out, "adapters")
-    sources = [os.path.join(LOADER, name) for name in ("wasmloader.c", "json.c", "format.c")]
+    sources = [os.path.join(LOADER, name) for name in ("wasmloader.c", "json.c", "format.c", "nancheck.c")]
     run(["clang", "-std=gnu11", "-O1", "-Wall", "-Wextra", "-Werror", "-Wno-unused-parameter", "-D_vsnprintf=vsnprintf", f"-I{LOADER}",
          f"-isystem{WASMTIME_INCLUDE}", os.path.join(ADAPTERS, "adapters.c"), *sources, "-ldl", "-o", program])
     result = subprocess.run([program, libraries[0], os.path.join(ADAPTERS, "manifest.json"), out], text=True)

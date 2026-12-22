@@ -24,12 +24,14 @@ The pass adds one f32 local and one f64 local to each function that needs them, 
 moves; it adds no function, loop or global, so the fuel pass (wasm_fuel.py) counts the same before and after, and the
 two passes give the same bytes in either order. An operation that is already wrapped is left as it is, and a module
 with nothing to wrap comes back byte for byte. A vector float operation has no wrapped form, and the pass refuses the
-module. `--check` lists every operation that is not wrapped and every vector float operation, as a loader refuses them.
+module. A relaxed SIMD operation has a result the host chooses for some inputs, so a module has none either, and the pass
+refuses it too. `--check` lists every operation that is not wrapped, every vector float operation and every relaxed SIMD
+operation, as a loader refuses them.
 
 `--check` prints a `FAIL` line on standard output for each operation that breaks the rule and exits 1 when there is one,
 0 when there is none. Either mode exits 2, with a message on standard error, when it could not run: the module or the
 output cannot be read or written, wasm-tools is not found, or wasm-tools fails. Wrapping a module with a vector float
-operation exits 1. The pass does not check the version of wasm-tools it runs: the caller does.
+operation or a relaxed SIMD operation exits 1. The pass does not check the version of wasm-tools it runs: the caller does.
 """
 
 import argparse
@@ -49,6 +51,9 @@ WRAPPED["f32.demote_f64"] = "f32"
 WRAPPED["f64.promote_f32"] = "f64"
 VECTOR = re.compile(r"^(?:f32x4|f64x2)\.(?:add|sub|mul|div|sqrt|min|max|ceil|floor|trunc|nearest|demote_f64x2_zero|promote_low_f32x4"
                     r"|relaxed_madd|relaxed_nmadd|relaxed_min|relaxed_max)$")
+RELAXED = re.compile(r"^(?:i8x16\.relaxed_swizzle|i32x4\.relaxed_trunc_f32x4_[su]|i32x4\.relaxed_trunc_f64x2_[su]_zero"
+                     r"|(?:i8x16|i16x8|i32x4|i64x2)\.relaxed_laneselect|i16x8\.relaxed_q15mulr_s|i16x8\.relaxed_dot_i8x16_i7x16_s"
+                     r"|i32x4\.relaxed_dot_i8x16_i7x16_add_s)$")
 COMMENT = re.compile(r"\(;.*?;\)|;;.*$")
 FUNC = re.compile(r"^  \(func ")
 FUNC_INDEX = re.compile(r"\(;(\d+);\)")
@@ -158,7 +163,7 @@ def functions(lines):
 
 
 def problems_text(text):
-    """The reasons the printed module breaks the rule: each operation not wrapped, each vector float operation."""
+    """The reasons the printed module breaks the rule: each operation not wrapped, each vector float or relaxed SIMD operation."""
     lines = text.split("\n")
     problems = []
     for start, body, end in functions(lines):
@@ -171,6 +176,8 @@ def problems_text(text):
                 problems.append(f"{where}: {op} is not wrapped")
             elif VECTOR.match(op):
                 problems.append(f"{where}: {op} is a vector float operation")
+            elif RELAXED.match(op):
+                problems.append(f"{where}: {op} is a relaxed SIMD operation")
     return problems
 
 
@@ -188,6 +195,9 @@ def wrap_text(text):
             if VECTOR.match(op):
                 found = FUNC_INDEX.search(lines[start])
                 raise NanError(f"function {found.group(1) if found else '?'}: {op} is a vector float operation, which has no wrapped form")
+            if RELAXED.match(op):
+                found = FUNC_INDEX.search(lines[start])
+                raise NanError(f"function {found.group(1) if found else '?'}: {op} is a relaxed SIMD operation, which a module must not have")
             if op in WRAPPED and not wrapped_at(code, i, WRAPPED[op]):
                 need.append(i)
         if not need:

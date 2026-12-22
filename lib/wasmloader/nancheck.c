@@ -168,6 +168,25 @@ static const char* vector_float(unsigned long op)
     return NULL;
 }
 
+static const char* relaxed_integer(unsigned long op)
+{
+    switch (op) {
+    case 0x100: return "i8x16.relaxed_swizzle";
+    case 0x101: return "i32x4.relaxed_trunc_f32x4_s";
+    case 0x102: return "i32x4.relaxed_trunc_f32x4_u";
+    case 0x103: return "i32x4.relaxed_trunc_f64x2_s_zero";
+    case 0x104: return "i32x4.relaxed_trunc_f64x2_u_zero";
+    case 0x109: return "i8x16.relaxed_laneselect";
+    case 0x10a: return "i16x8.relaxed_laneselect";
+    case 0x10b: return "i32x4.relaxed_laneselect";
+    case 0x10c: return "i64x2.relaxed_laneselect";
+    case 0x111: return "i16x8.relaxed_q15mulr_s";
+    case 0x112: return "i16x8.relaxed_dot_i8x16_i7x16_s";
+    case 0x113: return "i32x4.relaxed_dot_i8x16_i7x16_add_s";
+    }
+    return NULL;
+}
+
 static int wrapped(reader r, int kind)
 {
     static const unsigned char nan32[4] = {0x00, 0x00, 0xc0, 0x7f};
@@ -350,8 +369,13 @@ static int check_body(reader* r, unsigned long function, char* words, size_t wor
         if (op == 0xfd) {
             unsigned long sub = u32_at(r);
             const char* vector = vector_float(sub);
+            const char* relaxed = relaxed_integer(sub);
             if (vector) {
                 wl_format(words, words_size, "function %lu: %s is a vector float operation", function, vector);
+                return 0;
+            }
+            if (relaxed) {
+                wl_format(words, words_size, "function %lu: %s is a relaxed SIMD operation", function, relaxed);
                 return 0;
             }
             if (skip_simd(r, sub)) {

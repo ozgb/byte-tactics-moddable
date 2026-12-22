@@ -223,7 +223,7 @@ Every error ends the run (section 13), so it is the last line. Only a module who
 | `loaded_twice` | 5.2 | a module loaded a second time |
 | `no_memory` | 5.2 | a module loaded before the memory exists |
 | `compile` | 5.2 | the module does not compile |
-| `nan_unwrapped` | 3.3, 5.2 | the module breaks the canonical-NaN rule: an operation of section 3.3's list that is not wrapped, or a vector float operation |
+| `nan_unwrapped` | 3.3, 5.2 | the module breaks the canonical-NaN rule: an operation of section 3.3's list that is not wrapped, a vector float operation, or a relaxed SIMD operation |
 | `instantiate` | 5.2 | the module does not instantiate: an import the host did not define, an import of another type, a memory or table import whose limits do not fit, or a trap in its start function (whatever the trap) |
 | `export` | 5.2 | at `load`, a name of `exports` that is not a function export, or of `data` that is not an i32 global export; at `call`, an export the module does not have |
 | `unreachable` | 13 | a trap at `unreachable` |
@@ -267,6 +267,7 @@ constants keep their bits (f32 2141192193, 0x7fa00001; f64 1 then -786432, 0xfff
 | `nan_refused_split` | a `nop` between the two `local.get` |
 | `nan_refused_dead` | an `f32.add` with no wrap after a `return`, in code that never runs |
 | `nan_refused_vector` | an `f32x4.add`, beside an `i32x4.add`, which the rule leaves alone |
+| `nan_refused_<shape>_relaxed_<op>` | one relaxed SIMD operation, the one its name gives with `_` for `.` (`nan_refused_i8x16_relaxed_swizzle` has an `i8x16.relaxed_swizzle`), on constant operands: one vector for each of the twenty of section 3.3, the eight float ones included |
 
 `nan_vector_integer` loads `nan_vector_integer.wasm`, whose only vector code is integer (an `i32x4.add` of the constant
 lanes 1, 2, 3 and 4 and four copies of the argument, then lane 3 of the sum) and which has no vector float operation:

@@ -1727,6 +1727,226 @@
    ["call", {"result": 14}],
    ["call", {"result": -1}]
   ]},
+ {"name": "nan_refused_i8x16_relaxed_swizzle",
+  "calls": [
+   ["manifest", "loader/nan_any.json"],
+   ["memory"],
+   ["load", "a", "loader/nan_raw_i8x16_relaxed_swizzle.wasm"]
+  ],
+  "results": [
+   ["manifest", null],
+   ["memory", null],
+   ["load", {"error": "nan_unwrapped", "modules": ["a"]}]
+  ]},
+ {"name": "nan_refused_i32x4_relaxed_trunc_f32x4_s",
+  "calls": [
+   ["manifest", "loader/nan_any.json"],
+   ["memory"],
+   ["load", "a", "loader/nan_raw_i32x4_relaxed_trunc_f32x4_s.wasm"]
+  ],
+  "results": [
+   ["manifest", null],
+   ["memory", null],
+   ["load", {"error": "nan_unwrapped", "modules": ["a"]}]
+  ]},
+ {"name": "nan_refused_i32x4_relaxed_trunc_f32x4_u",
+  "calls": [
+   ["manifest", "loader/nan_any.json"],
+   ["memory"],
+   ["load", "a", "loader/nan_raw_i32x4_relaxed_trunc_f32x4_u.wasm"]
+  ],
+  "results": [
+   ["manifest", null],
+   ["memory", null],
+   ["load", {"error": "nan_unwrapped", "modules": ["a"]}]
+  ]},
+ {"name": "nan_refused_i32x4_relaxed_trunc_f64x2_s_zero",
+  "calls": [
+   ["manifest", "loader/nan_any.json"],
+   ["memory"],
+   ["load", "a", "loader/nan_raw_i32x4_relaxed_trunc_f64x2_s_zero.wasm"]
+  ],
+  "results": [
+   ["manifest", null],
+   ["memory", null],
+   ["load", {"error": "nan_unwrapped", "modules": ["a"]}]
+  ]},
+ {"name": "nan_refused_i32x4_relaxed_trunc_f64x2_u_zero",
+  "calls": [
+   ["manifest", "loader/nan_any.json"],
+   ["memory"],
+   ["load", "a", "loader/nan_raw_i32x4_relaxed_trunc_f64x2_u_zero.wasm"]
+  ],
+  "results": [
+   ["manifest", null],
+   ["memory", null],
+   ["load", {"error": "nan_unwrapped", "modules": ["a"]}]
+  ]},
+ {"name": "nan_refused_f32x4_relaxed_madd",
+  "calls": [
+   ["manifest", "loader/nan_any.json"],
+   ["memory"],
+   ["load", "a", "loader/nan_raw_f32x4_relaxed_madd.wasm"]
+  ],
+  "results": [
+   ["manifest", null],
+   ["memory", null],
+   ["load", {"error": "nan_unwrapped", "modules": ["a"]}]
+  ]},
+ {"name": "nan_refused_f32x4_relaxed_nmadd",
+  "calls": [
+   ["manifest", "loader/nan_any.json"],
+   ["memory"],
+   ["load", "a", "loader/nan_raw_f32x4_relaxed_nmadd.wasm"]
+  ],
+  "results": [
+   ["manifest", null],
+   ["memory", null],
+   ["load", {"error": "nan_unwrapped", "modules": ["a"]}]
+  ]},
+ {"name": "nan_refused_f64x2_relaxed_madd",
+  "calls": [
+   ["manifest", "loader/nan_any.json"],
+   ["memory"],
+   ["load", "a", "loader/nan_raw_f64x2_relaxed_madd.wasm"]
+  ],
+  "results": [
+   ["manifest", null],
+   ["memory", null],
+   ["load", {"error": "nan_unwrapped", "modules": ["a"]}]
+  ]},
+ {"name": "nan_refused_f64x2_relaxed_nmadd",
+  "calls": [
+   ["manifest", "loader/nan_any.json"],
+   ["memory"],
+   ["load", "a", "loader/nan_raw_f64x2_relaxed_nmadd.wasm"]
+  ],
+  "results": [
+   ["manifest", null],
+   ["memory", null],
+   ["load", {"error": "nan_unwrapped", "modules": ["a"]}]
+  ]},
+ {"name": "nan_refused_i8x16_relaxed_laneselect",
+  "calls": [
+   ["manifest", "loader/nan_any.json"],
+   ["memory"],
+   ["load", "a", "loader/nan_raw_i8x16_relaxed_laneselect.wasm"]
+  ],
+  "results": [
+   ["manifest", null],
+   ["memory", null],
+   ["load", {"error": "nan_unwrapped", "modules": ["a"]}]
+  ]},
+ {"name": "nan_refused_i16x8_relaxed_laneselect",
+  "calls": [
+   ["manifest", "loader/nan_any.json"],
+   ["memory"],
+   ["load", "a", "loader/nan_raw_i16x8_relaxed_laneselect.wasm"]
+  ],
+  "results": [
+   ["manifest", null],
+   ["memory", null],
+   ["load", {"error": "nan_unwrapped", "modules": ["a"]}]
+  ]},
+ {"name": "nan_refused_i32x4_relaxed_laneselect",
+  "calls": [
+   ["manifest", "loader/nan_any.json"],
+   ["memory"],
+   ["load", "a", "loader/nan_raw_i32x4_relaxed_laneselect.wasm"]
+  ],
+  "results": [
+   ["manifest", null],
+   ["memory", null],
+   ["load", {"error": "nan_unwrapped", "modules": ["a"]}]
+  ]},
+ {"name": "nan_refused_i64x2_relaxed_laneselect",
+  "calls": [
+   ["manifest", "loader/nan_any.json"],
+   ["memory"],
+   ["load", "a", "loader/nan_raw_i64x2_relaxed_laneselect.wasm"]
+  ],
+  "results": [
+   ["manifest", null],
+   ["memory", null],
+   ["load", {"error": "nan_unwrapped", "modules": ["a"]}]
+  ]},
+ {"name": "nan_refused_f32x4_relaxed_min",
+  "calls": [
+   ["manifest", "loader/nan_any.json"],
+   ["memory"],
+   ["load", "a", "loader/nan_raw_f32x4_relaxed_min.wasm"]
+  ],
+  "results": [
+   ["manifest", null],
+   ["memory", null],
+   ["load", {"error": "nan_unwrapped", "modules": ["a"]}]
+  ]},
+ {"name": "nan_refused_f32x4_relaxed_max",
+  "calls": [
+   ["manifest", "loader/nan_any.json"],
+   ["memory"],
+   ["load", "a", "loader/nan_raw_f32x4_relaxed_max.wasm"]
+  ],
+  "results": [
+   ["manifest", null],
+   ["memory", null],
+   ["load", {"error": "nan_unwrapped", "modules": ["a"]}]
+  ]},
+ {"name": "nan_refused_f64x2_relaxed_min",
+  "calls": [
+   ["manifest", "loader/nan_any.json"],
+   ["memory"],
+   ["load", "a", "loader/nan_raw_f64x2_relaxed_min.wasm"]
+  ],
+  "results": [
+   ["manifest", null],
+   ["memory", null],
+   ["load", {"error": "nan_unwrapped", "modules": ["a"]}]
+  ]},
+ {"name": "nan_refused_f64x2_relaxed_max",
+  "calls": [
+   ["manifest", "loader/nan_any.json"],
+   ["memory"],
+   ["load", "a", "loader/nan_raw_f64x2_relaxed_max.wasm"]
+  ],
+  "results": [
+   ["manifest", null],
+   ["memory", null],
+   ["load", {"error": "nan_unwrapped", "modules": ["a"]}]
+  ]},
+ {"name": "nan_refused_i16x8_relaxed_q15mulr_s",
+  "calls": [
+   ["manifest", "loader/nan_any.json"],
+   ["memory"],
+   ["load", "a", "loader/nan_raw_i16x8_relaxed_q15mulr_s.wasm"]
+  ],
+  "results": [
+   ["manifest", null],
+   ["memory", null],
+   ["load", {"error": "nan_unwrapped", "modules": ["a"]}]
+  ]},
+ {"name": "nan_refused_i16x8_relaxed_dot_i8x16_i7x16_s",
+  "calls": [
+   ["manifest", "loader/nan_any.json"],
+   ["memory"],
+   ["load", "a", "loader/nan_raw_i16x8_relaxed_dot_i8x16_i7x16_s.wasm"]
+  ],
+  "results": [
+   ["manifest", null],
+   ["memory", null],
+   ["load", {"error": "nan_unwrapped", "modules": ["a"]}]
+  ]},
+ {"name": "nan_refused_i32x4_relaxed_dot_i8x16_i7x16_add_s",
+  "calls": [
+   ["manifest", "loader/nan_any.json"],
+   ["memory"],
+   ["load", "a", "loader/nan_raw_i32x4_relaxed_dot_i8x16_i7x16_add_s.wasm"]
+  ],
+  "results": [
+   ["manifest", null],
+   ["memory", null],
+   ["load", {"error": "nan_unwrapped", "modules": ["a"]}]
+  ]},
  {"name": "nan_order_compile",
   "calls": [
    ["manifest", "loader/nan_any.json"],

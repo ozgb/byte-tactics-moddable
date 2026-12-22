@@ -165,8 +165,12 @@ function, as `docs/module-abi.md`, section 9.1).
 **The host refuses any other import.** Besides these calls, each imported as a function, a module imports only
 `env.memory` as a memory and `env.__indirect_function_table` as a table, and no global. Before any code of the module runs, a
 start function included, the host refuses a module that imports anything else: another group or name (the `services` group and
-the interface groups of the other modules included), or a name of these with another kind. The gate answers `refused` with
-`load: the module has an import the interface does not list`, which names nothing of the module's.
+the interface groups of the other modules included), or a name of these imported as a global, a table or a memory. The gate answers `refused` with
+`load: the module has an import the interface does not list`, which names nothing of the module's. A call of these imported with
+another signature is refused too, when the module is instantiated, as an import whose type differs from the host's, and has no
+line of the gate's: the place of each check, what each refusal ends with and the classes of the core gate are in
+`docs/module-abi.md`, section 17, "How the host loads it". A module need not import every call: it imports those it makes, and
+the host defines them all.
 
 **What the module shares.** Its `env.memory` is the one memory the game's other modules use (`docs/module-abi.md`, section 2.1);
 its own data are in its window and the presentation memory, and it reads the view and its frame input where the host puts them. Its
@@ -188,6 +192,17 @@ name in it, is not inside the module's memory is refused as any other call is. S
 `Clip` is cut to its surface, `Speed` is clamped to 1 to 20, `Scroll`, `View`, `Pause`, `RestoreSpeed`, `LeaveMatch`,
 `GraphicsRuntimeTooOld`, `StopAll`, `StopStream`, `TrackCount`, `Playing`, `StopMusic`, `PauseMusic` and `ResumeMusic` take nothing
 the host checks, and a `files` call that finds no file or entry answers as the engine's call does, which is not a refusal.
+
+**What a refusal leaves.** A refused call makes no line of its own in any log: the host checks a call before it writes the call's
+line, and the lines of the calls before it stay as they were written. The faults of one call are checked in a fixed order, and the
+first found is the refusal. A name of `sound`, or the path of `StartNarration`, is refused for an address outside the module's
+memory (`pointer argument 0 is outside the module memory`; address 0 is an address of the memory like any other), then for a
+string with no 0 byte before the memory's end, when fewer than 65536 bytes are left from its address (`a string runs past the
+module memory`), or none in its first 65536 bytes (`a string is longer than 65536 bytes`), then for a byte outside 0x20 to 0x7e,
+then for more than 255 bytes: a path of 300 bytes with a byte 0x7f is refused for the byte. No stored run and no vector of the
+core gate holds a refused music or sound call, and the gate answers a refused run with its refusal line alone and no scope, so this order, the logs
+a run has when a refusal ends it, and whether a host keeps them, are judged by nothing (`docs/presentation-gate.md`, "What no
+stored run judges of the music").
 
 **`display`** (`DisplayCalls`): one call for each kind of item of the display list, named from the kind (`sprite_blend` is
 `SpriteBlend`), in the order the module makes them, and the calls that frame them.
@@ -295,7 +310,10 @@ out the track that plays when `SetCategory` says `fade` (3.1c's fade lowers the 
 track's end as `PRESENTATION_INPUT_TRACK_END` (`a` the track's number; `a` 0 after a fade that left none), and times the gap between tracks; none of this
 reads or moves the game clock. The sound log records each request (`music_category`, `music_track`, `narration`, `music_stop`, `music_pause`,
 `music_resume` and `music_volume`, `docs/sound-log.md`), and the gate's host writes
-them from the calls; a test-mode run makes them at the ticks the stored logs say, and the stored recordings hold the `PRESENTATION_INPUT_TRACK_END` the gate's host sends for each fade (`docs/presentation-gate.md`, "The music's fades"), and none for a track, which a test-mode run never plays.
+them from the calls, one line for each call, a repeat of the call before it included: `frontend-menu-settings` asks for
+`music_volume 32` three times running and stores three lines, so a core that writes a repeat once differs in its `sound.txt`
+(`docs/core-gate.md`, "The scenario mode"). A `PlayTrack` of the track the module last asked for is a second `music_track` line
+by the same rule, and the host starts the track again from its start; no stored run asks for one track twice running. A test-mode run makes them at the ticks the stored logs say, and the stored recordings hold the `PRESENTATION_INPUT_TRACK_END` the gate's host sends for each fade (`docs/presentation-gate.md`, "The music's fades"), and none for a track, which a test-mode run never plays.
 
 **Where a narration file is.** The mission's file (its `.OTA`, the `GlobalHeader` record) names both files: a briefing's narration
 by its entry `<language>narration` when it has one and by `narration` otherwise, and the glamour screen's sound by `glamoursound`,

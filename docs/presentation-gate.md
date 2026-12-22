@@ -264,7 +264,7 @@ the ends of the reference's own fades, which the gate's host writes from the sou
 calls; a host that hosts a module sends the ends of the module's fades, never the recording's.
 
 **What no stored run judges of the music.** Each behaviour below is the module's (`docs/presentation-interface.md`, section 4,
-"`music`"), and a module that gets it wrong still passes, since no stored output can differ. The first seven cannot be judged by
+"`music`"), and a module that gets it wrong still passes, since no stored output can differ. The first eight cannot be judged by
 any stored run as the logs, the recording, the game's data and the interface stand. The last three are judged by no stored run
 yet: they need a host input, a host answer or saved settings that no scenario can set.
 
@@ -280,6 +280,13 @@ yet: they need a host input, a host answer or saved settings that no scenario ca
   a glamour sound names a plain file name, so no run asks for a path with a byte outside 0x20 to 0x7e, an empty name or one that
   ends in a slash or backslash; an empty entry names no file and asks for nothing. Only a mission file made for the purpose
   reaches them, and the gate plays the game's data only.
+- **What a refused call leaves.** No stored run ends with a refusal, and the gate answers a run that one ends with the refusal's
+  line alone (`refused`, "Submitting a module"), so nothing judges the logs a host has written when a refused call ends the run,
+  that the refused call has no line of its own, or which fault of a call with several is the one refused (a `StartNarration`
+  path with a byte outside 0x20 to 0x7e and over 255 bytes, or one that runs past the module memory). The order and the texts of
+  the gate's host are in `docs/presentation-interface.md`, section 4, "What a refusal leaves". The core gate has no vector of a
+  refused music call, and a `CORE play` run that a refusal ends exits with status 2 and is not read (`docs/core-gate.md`, "The
+  scenario mode"), so a core's order, texts and logs there are its own.
 - **A `frameTime` other than 0.** The host passes 0 in every frame and a recording holds no frame time ("Running a module", "The
   frame time"), so the music clock's reading from the frame time (`docs/presentation-interface.md`, section 4, "The battle's
   mood") is never reached, nor is a frame whose `frameTime` is negative, which neither makes the clock live nor moves it.

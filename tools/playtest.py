@@ -45,7 +45,8 @@ Each run has its own (except that a `--testmode` run has no X server or audio si
   its pointer and keyboard belong to nobody else (`--window` makes it a
   nested Xephyr window instead, to watch the game);
 - Wine prefix: a hardlinked copy of a template made once with wineboot
-  (build/playtest/prefix);
+  (build/playtest/prefix), by one run at a time (build/playtest/prefix.lock)
+  while the others wait for it;
 - game directory: the game's small files copied from the Steam (or GOG)
   install, its large archives linked;
 - audio sink: a PulseAudio null sink, so the game is silent on the desktop
@@ -75,7 +76,9 @@ byte-identical to the first run's.
 
 import argparse
 import atexit
+import contextlib
 import datetime
+import fcntl
 import json
 import os
 import re
@@ -132,6 +135,9 @@ POLL = 1.0
 SOUND_LEVEL = 200
 PREFIX_WRITTEN = ("system.reg", "user.reg", "userdef.reg", ".update-timestamp")
 TEMPLATE_REVISION = 2
+PREFIX_LOCK = "prefix.lock"
+WINE_STAMP = ".playtest-wine-version"
+DIRECTPLAY_STAMP = ".playtest-directplay"
 FRAMEDUMP_SWITCH = "-framedump"
 RECORD_SWITCH = "-record"
 FRAMEDUMP_KEY = "Scroll_Lock"
@@ -430,28 +436,76 @@ def wine_env(prefix: Path, display: str = "") -> dict[str, str]:
     return env
 
 
+def shown(path: Path) -> str:
+    """path relative to the tree when it is inside it, else as it is."""
+    return str(path.relative_to(ROOT)) if path.is_relative_to(ROOT) else str(path)
+
+
+@contextlib.contextmanager
+def prefix_lock(out: Path):
+    """Hold out/prefix.lock, the pt dir's lock on its template prefixes, for the body; a second process waits for it.
+
+    The descriptor is not inheritable, so a wineserver started under the lock never holds it after this process lets go.
+    """
+    out.mkdir(parents=True, exist_ok=True)
+    path = out / PREFIX_LOCK
+    fd = os.open(path, os.O_RDWR | os.O_CREAT | os.O_CLOEXEC, 0o644)
+    try:
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            print(f"waiting for another run to make the Wine prefix ({shown(path)})", flush=True)
+            fcntl.flock(fd, fcntl.LOCK_EX)
+        yield
+    finally:
+        os.close(fd)
+
+
+def made_prefix(path: Path, stamp: str, version: str, make) -> Path:
+    """The prefix at path, made first by make(directory, log) when its stamp file is missing or names another version.
+
+    Under prefix_lock, make builds into path.building with its output in path.log (a file, never a pipe a lingering
+    wineserver could hold open), the stamp is written last, and only then is the directory renamed to path. A second
+    run waits for the lock and finds the finished prefix, and an interrupted or failed build leaves no prefix at path.
+    """
+    with prefix_lock(path.parent):
+        if (path / stamp).is_file() and (path / stamp).read_text() == version:
+            return path
+        print(f"making the Wine prefix {shown(path)} ({version})", flush=True)
+        building = path.with_name(path.name + ".building")
+        shutil.rmtree(building, ignore_errors=True)
+        log_path = path.with_name(path.name + ".log")
+        try:
+            with open(log_path, "w") as log:
+                make(building, log)
+            if not building.is_dir():
+                raise SystemExit(f"making {shown(path)} made no prefix; {shown(log_path)} ends:\n{log_path.read_text()[-2000:]}")
+            (building / stamp).write_text(version)
+            shutil.rmtree(path, ignore_errors=True)
+            os.rename(building, path)
+        except BaseException:
+            shutil.rmtree(building, ignore_errors=True)
+            raise
+    return path
+
+
+def make_template(path: Path, log) -> None:
+    """Make a fresh prefix at path whose crashes print winedbg's backtrace to wine.log and end the process."""
+    env = wine_env(path)
+    subprocess.run(["wineboot", "-i"], env=env, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT)
+    subprocess.run(["wine", "reg", "add", r"HKCU\Software\Wine\WineDbg", "/v", "ShowCrashDialog", "/t",
+                    "REG_DWORD", "/d", "0", "/f"], env=env, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT)
+    subprocess.run(["wineserver", "-w"], env=env, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT)
+
+
 def template_prefix() -> Path:
     """build/playtest/prefix: a fresh 32-bit prefix, made again when Wine changes.
 
     A crash prints winedbg's backtrace to wine.log and ends the process, rather
     than waiting on Wine's crash dialog.
     """
-    path = OUT / "prefix"
     version = subprocess.run(["wine", "--version"], capture_output=True, text=True).stdout.strip()
-    version += f" (template {TEMPLATE_REVISION})"
-    stamp = path / ".playtest-wine-version"
-    if stamp.exists() and stamp.read_text() == version:
-        return path
-    print(f"making the template Wine prefix {path.relative_to(ROOT)} ({version})", flush=True)
-    shutil.rmtree(path, ignore_errors=True)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    env = wine_env(path)
-    subprocess.run(["wineboot", "-i"], env=env, capture_output=True)
-    subprocess.run(["wine", "reg", "add", r"HKCU\Software\Wine\WineDbg", "/v", "ShowCrashDialog", "/t",
-                    "REG_DWORD", "/d", "0", "/f"], env=env, capture_output=True)
-    subprocess.run(["wineserver", "-w"], env=env)
-    stamp.write_text(version)
-    return path
+    return made_prefix(OUT / "prefix", WINE_STAMP, f"{version} (template {TEMPLATE_REVISION})", make_template)
 
 
 def directplay_prefix() -> Path:
@@ -462,24 +516,22 @@ def directplay_prefix() -> Path:
     them from the DirectX June 2010 redistributable (from its cache, or downloaded).
     """
     base = template_prefix()
-    path = OUT / "prefix-directplay"
-    stamp = path / ".playtest-directplay"
-    version = (base / ".playtest-wine-version").read_text()
-    if stamp.exists() and stamp.read_text() == version:
-        return path
-    if not shutil.which("winetricks"):
-        raise SystemExit("multiplayer needs winetricks (sudo apt install winetricks) for native DirectPlay")
-    print(f"making {path.relative_to(ROOT)}: winetricks directplay", flush=True)
-    shutil.rmtree(path, ignore_errors=True)
-    subprocess.run(["cp", "-a", str(base), str(path)], check=True)
-    env = wine_env(path)
-    r = subprocess.run(["winetricks", "-q", "directplay"], env=env, capture_output=True, text=True)
-    subprocess.run(["wineserver", "-w"], env=env)
-    log = path / "winetricks.log"
-    if r.returncode != 0 or not log.exists() or "directplay" not in log.read_text().split():
-        raise SystemExit(f"winetricks directplay failed:\n{r.stdout[-2000:]}{r.stderr[-2000:]}")
-    stamp.write_text(version)
-    return path
+    version = (base / WINE_STAMP).read_text()
+
+    def make(path: Path, log) -> None:
+        if not shutil.which("winetricks"):
+            raise SystemExit("multiplayer needs winetricks (sudo apt install winetricks) for native DirectPlay")
+        subprocess.run(["cp", "-a", str(base), str(path)], check=True)
+        env = wine_env(path)
+        r = subprocess.run(["winetricks", "-q", "directplay"], env=env, stdin=subprocess.DEVNULL, stdout=log,
+                           stderr=subprocess.STDOUT)
+        subprocess.run(["wineserver", "-w"], env=env, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT)
+        done = path / "winetricks.log"
+        if r.returncode != 0 or not done.exists() or "directplay" not in done.read_text().split():
+            log.flush()
+            raise SystemExit(f"winetricks directplay failed:\n{Path(log.name).read_text()[-4000:]}")
+
+    return made_prefix(OUT / "prefix-directplay", DIRECTPLAY_STAMP, version, make)
 
 
 def link_prefix(template: Path, dst: Path) -> None:

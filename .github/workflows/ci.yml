@@ -167,11 +167,12 @@ jobs:
           python3 tools/test_simglobals.py
           python3 tools/simglobals.py --check
 
-      - name: Test the lints, the replay tool and the multiplayer namespace
+      - name: Test the lints, the replay tool and the play-test setup
         run: |
           python3 tools/test_determinismlint.py
           python3 tools/test_hostlint.py
           python3 tools/test_playtest_netns.py
+          python3 tools/test_playtest_prefix.py
           python3 tools/test_replay.py
 
       - name: Every tool test has a CI step

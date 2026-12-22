@@ -22,7 +22,8 @@ hashes every result with SHA-256. It is built twice from the same source: for th
 for i686 (x87 code, -mno-sse, as the game's files are; lib/bitexact compiled with SSE2 doubles, as the game
 links it) against MSVC 5's headers and LIBCMT.LIB, run under Wine with the FPU at 53-bit precision, round to
 nearest (_control87 0x9001F); and for the module with clang --target=wasm32 and wasm-ld together with
-lib/bitexact and its generated tables, run under the pinned wasmtime package. Apply converts each float
+lib/bitexact and its generated tables, wrapped by the canonical-NaN pass (tools/wasm_nan.py) as every module the
+game's loader loads must be, and run under the pinned wasmtime package. Apply converts each float
 expression to int through bx_ftol (lib/bitexact/ftol.c), as 3.1c's _ftol does: the low 32 bits of the
 truncation to 64 bits, so an out-of-range value wraps and NaN, the infinities and magnitudes of 2^63 or
 more give 0; the meteor_*_overflow, _negative and _special cases check that on every expression of Apply
@@ -40,6 +41,8 @@ from pathlib import Path
 
 import bitexact
 import bitexact_tables
+import wasm_modules
+import wasm_nan
 from sources import ROOT
 
 MATHS = ROOT / "tests/wasm/maths"
@@ -78,6 +81,12 @@ def build_wasm(tables_c: Path) -> None:
     subprocess.run(["wasm-ld", "--no-entry", "--export=maths_case_count", "--export=maths_case_name",
                     "--export=maths_case_info", "--export=maths_run_case", "--export=maths_last_count",
                     "-zstack-size=65536", *objects, "-o", str(OUT / "maths.wasm")], check=True)
+    wasm_tools = wasm_modules.find_wasm_tools(wasm_modules.game_manifest()["tools"]["wasm-tools"])
+    try:
+        wrapped = wasm_nan.wrap((OUT / "maths.wasm").read_bytes(), wasm_tools)
+    except wasm_nan.NanError as e:
+        sys.exit(f"maths.wasm: {e}")
+    (OUT / "maths.wasm").write_bytes(wrapped)
     print(f"built {OUT / 'maths.wasm'}")
 
 

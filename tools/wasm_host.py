@@ -179,7 +179,7 @@ def build_host(out):
                 link.symlink_to(lib)
     run([sys.executable, ROOT / "tools" / "aliases.py", "--import-def", MSVC5 / "LIB" / "KERNEL32.LIB", "--out", work / "KERNEL32.def"])
     run(["llvm-dlltool", "-m", "i386", "-k", "-d", work / "KERNEL32.def", "-l", work / "KERNEL32.lib"])
-    sources = [HOST_DIR / "host.c", LOADER_DIR / "wasmloader.c", LOADER_DIR / "json.c", LOADER_DIR / "format.c",
+    sources = [HOST_DIR / "host.c", LOADER_DIR / "wasmloader.c", LOADER_DIR / "json.c", LOADER_DIR / "format.c", LOADER_DIR / "nancheck.c",
                HOST_SOURCES / "library.cpp", HOST_SOURCES / "time.cpp"]
     objects = []
     for source in sources:

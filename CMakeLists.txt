@@ -59,7 +59,7 @@ target_compile_options(bitexact PRIVATE
   -fno-strict-aliasing -fwrapv -Wno-nonportable-include-path -Wno-microsoft -Wno-comment
   -vfsoverlay "${CMAKE_BINARY_DIR}/overlay.json")
 
-add_library(wasmloader STATIC lib/wasmloader/wasmloader.c lib/wasmloader/json.c lib/wasmloader/format.c)
+add_library(wasmloader STATIC lib/wasmloader/wasmloader.c lib/wasmloader/json.c lib/wasmloader/format.c lib/wasmloader/nancheck.c)
 target_include_directories(wasmloader PUBLIC "${CMAKE_SOURCE_DIR}/lib/wasmloader")
 target_include_directories(wasmloader SYSTEM PUBLIC "${CMAKE_SOURCE_DIR}/third_party/wasmtime/include")
 target_include_directories(wasmloader SYSTEM PRIVATE "${MSVC5_INCLUDE}")

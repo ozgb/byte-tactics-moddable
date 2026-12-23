@@ -3714,7 +3714,7 @@ void __stdcall GluePlayersSetupPlayerSlot(int player, char type)
     wasmtime_val_raw_t slotArgs[2];
     slotArgs[0].i64 = 0;
     slotArgs[0].i32 = (int)player;
-    slotArgs[1].i32 = (int)type;
+    slotArgs[1].i32 = ((int)(unsigned char)type ^ 0x80) - 0x80;
     GlueCall(glue, 5, slotArgs, 2);
     GlueScratchRelease(mark);
 }

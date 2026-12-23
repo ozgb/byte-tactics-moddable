@@ -677,9 +677,12 @@ def slot_thunk(w, subsystem, index, slot, glue):
         if i in capped:
             w(f"    slotArgs[{i}].i32 = (int){capped[i]};")
             continue
+        if not pointer(ctype) and ctype.replace("const ", "").strip() in ("char", "signed char"):
+            w(f"    slotArgs[{i}].i32 = ((int)(unsigned char){name} ^ 0x80) - 0x80;")
+            continue
         if not pointer(ctype):
             field = scalar_field(ctype)
-            cast = {"f64": "(double)", "f32": "(float)", "i32": "(int)"}[field]
+            cast ={"f64": "(double)", "f32": "(float)", "i32": "(int)"}[field]
             w(f"    slotArgs[{i}].{field} = {cast}{name};")
             continue
         base = pointee(ctype).replace("const ", "").strip()

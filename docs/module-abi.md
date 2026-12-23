@@ -1900,7 +1900,7 @@ of Milestone 2: where it says a later milestone revisits a point, nothing here d
   numbers of the placed cells, and a module that follows this rule does not write them. A delivered cell's feature number,
   owner, flag bit 0, footprint and stamped metal come from the recording, so a replay does not judge a module's error in
   exactly those fields of a placed footprint (the scenario and match judging do); every other field of the cell is judged.
-  **An entry with no outbox of its own** (mission, until step 7 of btm `docs/engine-in-wasm.md` gives the routes and
+  **An entry with no outbox of its own** (mission, until step 7 of the engine move, #1873, gives the routes and
   inboxes to the engine module) publishes through the engine's routes, and only so: only in a setup slot (section 18.9),
   and only the kinds its `publishes` lists, WIND_METEORS_ENABLE (64), WIND_METEORS_DISABLE (65) and WIND_METEORS_PARAMS
   (66), which mission's load publishes from the mission file. The host delivers its `Emit` exactly as the game's
@@ -2109,7 +2109,7 @@ since `console-units` reaches it and the scale changes the searches that follow.
 - `mission.AdvanceMission` moves a campaign on after a won mission, and no scenario reaches it. `frontend-endmission`
   wins a campaign mission and opens the next briefing through `SelectMission`.
 - `units.RefreshUnitInfo` is reached by every match: the menu frame builds the unit type table that
-  `units.LoadUnitTypes` starts from. It moves with the core's setup, a later step of btm `docs/engine-in-wasm.md`.
+  `units.LoadUnitTypes` starts from. It moves with the core's setup, a later step of the engine move (#1873).
 
 **The table.** Units' entry has 33 exports, one more than `table_slots`, so its last export has no table entry
 (section 2.3). The host calls it by its export name, as it calls every slot.

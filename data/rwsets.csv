@@ -43625,7 +43625,10 @@ address,function,file,kind,target
 ,AiTimeNative,src/wasm/glue_tables.cpp,field_write,AiSeam::DestroyPlayerAI
 ,AiTimeNative,src/wasm/glue_tables.cpp,field_write,AiSeam::FreeSquadManager
 ,AiTimeNative,src/wasm/glue_tables.cpp,field_write,AiSeam::FreeSquads
+,AiTimeNative,src/wasm/glue_tables.cpp,field_write,AiSeam::LoadProfiles
+,AiTimeNative,src/wasm/glue_tables.cpp,field_write,AiSeam::ParseDownloadableAiWeightScripts
 ,AiTimeNative,src/wasm/glue_tables.cpp,field_write,AiSeam::RebuildFeatureCells
+,AiTimeNative,src/wasm/glue_tables.cpp,field_write,AiSeam::ReparseAiWeightScriptsIfLimitNotSticky
 ,AiTimeNative,src/wasm/glue_tables.cpp,field_write,AiSeam::UpdatePlayerAI
 ,AiTimeNative,src/wasm/glue_tables.cpp,field_write,AiSeam::UpdateSquads
 ,AiTimeNative,src/wasm/glue_tables.cpp,field_write,Seams::ai
@@ -43636,7 +43639,10 @@ address,function,file,kind,target
 ,AiTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueAiTimedDestroyPlayerAI
 ,AiTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueAiTimedFreeSquadManager
 ,AiTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueAiTimedFreeSquads
+,AiTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueAiTimedLoadProfiles
+,AiTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueAiTimedParseDownloadableAiWeightScripts
 ,AiTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueAiTimedRebuildFeatureCells
+,AiTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueAiTimedReparseAiWeightScriptsIfLimitNotSticky
 ,AiTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueAiTimedUpdatePlayerAI
 ,AiTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueAiTimedUpdateSquads
 ,AiTimeNative,src/wasm/glue_tables.cpp,function,
@@ -43659,7 +43665,10 @@ address,function,file,kind,target
 ,AiUseSeam,src/wasm/glue_tables.cpp,field_write,AiSeam::DestroyPlayerAI
 ,AiUseSeam,src/wasm/glue_tables.cpp,field_write,AiSeam::FreeSquadManager
 ,AiUseSeam,src/wasm/glue_tables.cpp,field_write,AiSeam::FreeSquads
+,AiUseSeam,src/wasm/glue_tables.cpp,field_write,AiSeam::LoadProfiles
+,AiUseSeam,src/wasm/glue_tables.cpp,field_write,AiSeam::ParseDownloadableAiWeightScripts
 ,AiUseSeam,src/wasm/glue_tables.cpp,field_write,AiSeam::RebuildFeatureCells
+,AiUseSeam,src/wasm/glue_tables.cpp,field_write,AiSeam::ReparseAiWeightScriptsIfLimitNotSticky
 ,AiUseSeam,src/wasm/glue_tables.cpp,field_write,AiSeam::UpdatePlayerAI
 ,AiUseSeam,src/wasm/glue_tables.cpp,field_write,AiSeam::UpdateSquads
 ,AiUseSeam,src/wasm/glue_tables.cpp,field_write,Seams::ai
@@ -43670,7 +43679,10 @@ address,function,file,kind,target
 ,AiUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueAiDestroyPlayerAI
 ,AiUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueAiFreeSquadManager
 ,AiUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueAiFreeSquads
+,AiUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueAiLoadProfiles
+,AiUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueAiParseDownloadableAiWeightScripts
 ,AiUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueAiRebuildFeatureCells
+,AiUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueAiReparseAiWeightScriptsIfLimitNotSticky
 ,AiUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueAiUpdatePlayerAI
 ,AiUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueAiUpdateSquads
 ,AiUseSeam,src/wasm/glue_tables.cpp,function,
@@ -51671,6 +51683,19 @@ address,function,file,kind,target
 ,GlueAiFreeSquads,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
 ,GlueAiFreeSquads,src/wasm/glue_tables.cpp,function,
 ,GlueAiFreeSquads,src/wasm/glue_tables.cpp,global_escape,s_aiGlue
+,GlueAiLoadProfiles,src/wasm/glue_tables.cpp,call,GlueCall
+,GlueAiLoadProfiles,src/wasm/glue_tables.cpp,call,GlueScratchMark
+,GlueAiLoadProfiles,src/wasm/glue_tables.cpp,call,GlueScratchRelease
+,GlueAiLoadProfiles,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
+,GlueAiLoadProfiles,src/wasm/glue_tables.cpp,function,
+,GlueAiLoadProfiles,src/wasm/glue_tables.cpp,global_escape,s_aiGlue
+,GlueAiParseDownloadableAiWeightScripts,src/wasm/glue_tables.cpp,call,GlueCall
+,GlueAiParseDownloadableAiWeightScripts,src/wasm/glue_tables.cpp,call,GlueScratchMark
+,GlueAiParseDownloadableAiWeightScripts,src/wasm/glue_tables.cpp,call,GlueScratchRelease
+,GlueAiParseDownloadableAiWeightScripts,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i32
+,GlueAiParseDownloadableAiWeightScripts,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
+,GlueAiParseDownloadableAiWeightScripts,src/wasm/glue_tables.cpp,function,
+,GlueAiParseDownloadableAiWeightScripts,src/wasm/glue_tables.cpp,global_escape,s_aiGlue
 ,GlueAiRebuildFeatureCells,src/wasm/glue_tables.cpp,call,GlueCall
 ,GlueAiRebuildFeatureCells,src/wasm/glue_tables.cpp,call,GlueScratchMark
 ,GlueAiRebuildFeatureCells,src/wasm/glue_tables.cpp,call,GlueScratchRelease
@@ -51678,6 +51703,13 @@ address,function,file,kind,target
 ,GlueAiRebuildFeatureCells,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
 ,GlueAiRebuildFeatureCells,src/wasm/glue_tables.cpp,function,
 ,GlueAiRebuildFeatureCells,src/wasm/glue_tables.cpp,global_escape,s_aiGlue
+,GlueAiReparseAiWeightScriptsIfLimitNotSticky,src/wasm/glue_tables.cpp,call,GlueCall
+,GlueAiReparseAiWeightScriptsIfLimitNotSticky,src/wasm/glue_tables.cpp,call,GlueScratchMark
+,GlueAiReparseAiWeightScriptsIfLimitNotSticky,src/wasm/glue_tables.cpp,call,GlueScratchRelease
+,GlueAiReparseAiWeightScriptsIfLimitNotSticky,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i32
+,GlueAiReparseAiWeightScriptsIfLimitNotSticky,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
+,GlueAiReparseAiWeightScriptsIfLimitNotSticky,src/wasm/glue_tables.cpp,function,
+,GlueAiReparseAiWeightScriptsIfLimitNotSticky,src/wasm/glue_tables.cpp,global_escape,s_aiGlue
 ,GlueAiTimedApply,src/wasm/glue_tables.cpp,call,GlueTimed
 ,GlueAiTimedApply,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueAiTimedApply,src/wasm/glue_tables.cpp,field_read,AiSeam::Apply
@@ -51727,6 +51759,20 @@ address,function,file,kind,target
 ,GlueAiTimedFreeSquads,src/wasm/glue_tables.cpp,global_maybe_written,s_aiGlue
 ,GlueAiTimedFreeSquads,src/wasm/glue_tables.cpp,global_read,s_aiNative
 ,GlueAiTimedFreeSquads,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*const)(Player *) __attribute__((stdcall)) [AiSeam::FreeSquads]
+,GlueAiTimedLoadProfiles,src/wasm/glue_tables.cpp,call,GlueTimed
+,GlueAiTimedLoadProfiles,src/wasm/glue_tables.cpp,call,GlueTimedStart
+,GlueAiTimedLoadProfiles,src/wasm/glue_tables.cpp,field_read,AiSeam::LoadProfiles
+,GlueAiTimedLoadProfiles,src/wasm/glue_tables.cpp,function,
+,GlueAiTimedLoadProfiles,src/wasm/glue_tables.cpp,global_maybe_written,s_aiGlue
+,GlueAiTimedLoadProfiles,src/wasm/glue_tables.cpp,global_read,s_aiNative
+,GlueAiTimedLoadProfiles,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*const)() __attribute__((stdcall)) [AiSeam::LoadProfiles]
+,GlueAiTimedParseDownloadableAiWeightScripts,src/wasm/glue_tables.cpp,call,GlueTimed
+,GlueAiTimedParseDownloadableAiWeightScripts,src/wasm/glue_tables.cpp,call,GlueTimedStart
+,GlueAiTimedParseDownloadableAiWeightScripts,src/wasm/glue_tables.cpp,field_read,AiSeam::ParseDownloadableAiWeightScripts
+,GlueAiTimedParseDownloadableAiWeightScripts,src/wasm/glue_tables.cpp,function,
+,GlueAiTimedParseDownloadableAiWeightScripts,src/wasm/glue_tables.cpp,global_maybe_written,s_aiGlue
+,GlueAiTimedParseDownloadableAiWeightScripts,src/wasm/glue_tables.cpp,global_read,s_aiNative
+,GlueAiTimedParseDownloadableAiWeightScripts,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*const)(int) __attribute__((stdcall)) [AiSeam::ParseDownloadableAiWeightScripts]
 ,GlueAiTimedRebuildFeatureCells,src/wasm/glue_tables.cpp,call,GlueTimed
 ,GlueAiTimedRebuildFeatureCells,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueAiTimedRebuildFeatureCells,src/wasm/glue_tables.cpp,field_read,AiSeam::RebuildFeatureCells
@@ -51734,6 +51780,13 @@ address,function,file,kind,target
 ,GlueAiTimedRebuildFeatureCells,src/wasm/glue_tables.cpp,global_maybe_written,s_aiGlue
 ,GlueAiTimedRebuildFeatureCells,src/wasm/glue_tables.cpp,global_read,s_aiNative
 ,GlueAiTimedRebuildFeatureCells,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*const)(int) __attribute__((stdcall)) [AiSeam::RebuildFeatureCells]
+,GlueAiTimedReparseAiWeightScriptsIfLimitNotSticky,src/wasm/glue_tables.cpp,call,GlueTimed
+,GlueAiTimedReparseAiWeightScriptsIfLimitNotSticky,src/wasm/glue_tables.cpp,call,GlueTimedStart
+,GlueAiTimedReparseAiWeightScriptsIfLimitNotSticky,src/wasm/glue_tables.cpp,field_read,AiSeam::ReparseAiWeightScriptsIfLimitNotSticky
+,GlueAiTimedReparseAiWeightScriptsIfLimitNotSticky,src/wasm/glue_tables.cpp,function,
+,GlueAiTimedReparseAiWeightScriptsIfLimitNotSticky,src/wasm/glue_tables.cpp,global_maybe_written,s_aiGlue
+,GlueAiTimedReparseAiWeightScriptsIfLimitNotSticky,src/wasm/glue_tables.cpp,global_read,s_aiNative
+,GlueAiTimedReparseAiWeightScriptsIfLimitNotSticky,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*const)(int) __attribute__((stdcall)) [AiSeam::ReparseAiWeightScriptsIfLimitNotSticky]
 ,GlueAiTimedUpdatePlayerAI,src/wasm/glue_tables.cpp,call,GlueTimed
 ,GlueAiTimedUpdatePlayerAI,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueAiTimedUpdatePlayerAI,src/wasm/glue_tables.cpp,field_read,AiSeam::UpdatePlayerAI
@@ -52383,6 +52436,12 @@ address,function,file,kind,target
 ,GlueImportAiLoadProfiles,src/wasm/glue_tables.cpp,function,
 ,GlueImportAiLoadProfiles,src/wasm/glue_tables.cpp,global_read,g_seams
 ,GlueImportAiLoadProfiles,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*)() __attribute__((stdcall)) [AiSeam::LoadProfiles]
+,GlueImportAiRebuildFeatureCells,src/wasm/glue_tables.cpp,field_read,AiSeam::RebuildFeatureCells
+,GlueImportAiRebuildFeatureCells,src/wasm/glue_tables.cpp,field_read,Seams::ai
+,GlueImportAiRebuildFeatureCells,src/wasm/glue_tables.cpp,field_read,wasmtime_val_raw::i32
+,GlueImportAiRebuildFeatureCells,src/wasm/glue_tables.cpp,function,
+,GlueImportAiRebuildFeatureCells,src/wasm/glue_tables.cpp,global_read,g_seams
+,GlueImportAiRebuildFeatureCells,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*)(int) __attribute__((stdcall)) [AiSeam::RebuildFeatureCells]
 ,GlueImportAiUpdatePlayerAI,src/wasm/glue_tables.cpp,field_read,AiSeam::UpdatePlayerAI
 ,GlueImportAiUpdatePlayerAI,src/wasm/glue_tables.cpp,field_read,Seams::ai
 ,GlueImportAiUpdatePlayerAI,src/wasm/glue_tables.cpp,field_read,wasmtime_val_raw::i32
@@ -52888,6 +52947,12 @@ address,function,file,kind,target
 ,GlueImportMissionCountMissionFeatures,src/wasm/glue_tables.cpp,function,
 ,GlueImportMissionCountMissionFeatures,src/wasm/glue_tables.cpp,global_read,g_seams
 ,GlueImportMissionCountMissionFeatures,src/wasm/glue_tables.cpp,indirect_call,indirect via int (*)() __attribute__((stdcall)) [MissionSeam::CountMissionFeatures]
+,GlueImportMissionCountMissionUnits,src/wasm/glue_tables.cpp,field_read,MissionSeam::CountMissionUnits
+,GlueImportMissionCountMissionUnits,src/wasm/glue_tables.cpp,field_read,Seams::mission
+,GlueImportMissionCountMissionUnits,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i32
+,GlueImportMissionCountMissionUnits,src/wasm/glue_tables.cpp,function,
+,GlueImportMissionCountMissionUnits,src/wasm/glue_tables.cpp,global_read,g_seams
+,GlueImportMissionCountMissionUnits,src/wasm/glue_tables.cpp,indirect_call,indirect via int (*)() __attribute__((stdcall)) [MissionSeam::CountMissionUnits]
 ,GlueImportMissionGetGameType,src/wasm/glue_tables.cpp,field_read,MissionSeam::GetGameType
 ,GlueImportMissionGetGameType,src/wasm/glue_tables.cpp,field_read,Seams::mission
 ,GlueImportMissionGetGameType,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i32
@@ -52914,6 +52979,17 @@ address,function,file,kind,target
 ,GlueImportMissionGetMissionParams,src/wasm/glue_tables.cpp,function,
 ,GlueImportMissionGetMissionParams,src/wasm/glue_tables.cpp,global_read,g_seams
 ,GlueImportMissionGetMissionParams,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*)(MissionParams *) __attribute__((stdcall)) [MissionSeam::GetMissionParams]
+,GlueImportMissionGetMissionUnit,src/wasm/glue_tables.cpp,call,GlueImportError
+,GlueImportMissionGetMissionUnit,src/wasm/glue_tables.cpp,call,GlueInMemory
+,GlueImportMissionGetMissionUnit,src/wasm/glue_tables.cpp,call,GlueLinear
+,GlueImportMissionGetMissionUnit,src/wasm/glue_tables.cpp,call,GlueOutRecordPointer
+,GlueImportMissionGetMissionUnit,src/wasm/glue_tables.cpp,field_read,MissionSeam::GetMissionUnit
+,GlueImportMissionGetMissionUnit,src/wasm/glue_tables.cpp,field_read,Seams::mission
+,GlueImportMissionGetMissionUnit,src/wasm/glue_tables.cpp,field_read,wasmtime_val_raw::i32
+,GlueImportMissionGetMissionUnit,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i32
+,GlueImportMissionGetMissionUnit,src/wasm/glue_tables.cpp,function,
+,GlueImportMissionGetMissionUnit,src/wasm/glue_tables.cpp,global_read,g_seams
+,GlueImportMissionGetMissionUnit,src/wasm/glue_tables.cpp,indirect_call,"indirect via int (*)(int, MissionUnitInfo *) __attribute__((stdcall)) [MissionSeam::GetMissionUnit]"
 ,GlueImportMissionGetNameSlot,src/wasm/glue_tables.cpp,call,GlueAddressOf
 ,GlueImportMissionGetNameSlot,src/wasm/glue_tables.cpp,field_read,MissionSeam::GetNameSlot
 ,GlueImportMissionGetNameSlot,src/wasm/glue_tables.cpp,field_read,Seams::mission
@@ -53410,6 +53486,31 @@ address,function,file,kind,target
 ,GlueImportPathworldUnitsPerPlayer,src/wasm/glue_tables.cpp,function,
 ,GlueImportPathworldUnitsPerPlayer,src/wasm/glue_tables.cpp,global_read,g_seams
 ,GlueImportPathworldUnitsPerPlayer,src/wasm/glue_tables.cpp,indirect_call,indirect via int (*)() __attribute__((stdcall)) [PathWorldView::UnitsPerPlayer]
+,GlueImportPlayersDeleteConditions,src/wasm/glue_tables.cpp,call,GlueImportError
+,GlueImportPlayersDeleteConditions,src/wasm/glue_tables.cpp,call,GlueInMemory
+,GlueImportPlayersDeleteConditions,src/wasm/glue_tables.cpp,call,GlueLinear
+,GlueImportPlayersDeleteConditions,src/wasm/glue_tables.cpp,field_read,PlayersSeam::DeleteConditions
+,GlueImportPlayersDeleteConditions,src/wasm/glue_tables.cpp,field_read,Seams::players
+,GlueImportPlayersDeleteConditions,src/wasm/glue_tables.cpp,field_read,wasmtime_val_raw::i32
+,GlueImportPlayersDeleteConditions,src/wasm/glue_tables.cpp,function,
+,GlueImportPlayersDeleteConditions,src/wasm/glue_tables.cpp,global_read,g_seams
+,GlueImportPlayersDeleteConditions,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*)(MissionConditions *) __attribute__((stdcall)) [PlayersSeam::DeleteConditions]
+,GlueImportPlayersNewConditions,src/wasm/glue_tables.cpp,call,GlueAddressOf
+,GlueImportPlayersNewConditions,src/wasm/glue_tables.cpp,field_read,PlayersSeam::NewConditions
+,GlueImportPlayersNewConditions,src/wasm/glue_tables.cpp,field_read,Seams::players
+,GlueImportPlayersNewConditions,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i32
+,GlueImportPlayersNewConditions,src/wasm/glue_tables.cpp,function,
+,GlueImportPlayersNewConditions,src/wasm/glue_tables.cpp,global_read,g_seams
+,GlueImportPlayersNewConditions,src/wasm/glue_tables.cpp,indirect_call,indirect via MissionConditions *(*)() __attribute__((stdcall)) [PlayersSeam::NewConditions]
+,GlueImportPlayersRegisterConditions,src/wasm/glue_tables.cpp,call,GlueImportError
+,GlueImportPlayersRegisterConditions,src/wasm/glue_tables.cpp,call,GlueInMemory
+,GlueImportPlayersRegisterConditions,src/wasm/glue_tables.cpp,call,GlueLinear
+,GlueImportPlayersRegisterConditions,src/wasm/glue_tables.cpp,field_read,PlayersSeam::RegisterConditions
+,GlueImportPlayersRegisterConditions,src/wasm/glue_tables.cpp,field_read,Seams::players
+,GlueImportPlayersRegisterConditions,src/wasm/glue_tables.cpp,field_read,wasmtime_val_raw::i32
+,GlueImportPlayersRegisterConditions,src/wasm/glue_tables.cpp,function,
+,GlueImportPlayersRegisterConditions,src/wasm/glue_tables.cpp,global_read,g_seams
+,GlueImportPlayersRegisterConditions,src/wasm/glue_tables.cpp,indirect_call,"indirect via void (*)(MissionConditions *, TdfFile *) __attribute__((stdcall)) [PlayersSeam::RegisterConditions]"
 ,GlueImportScriptsCreateObjectState,src/wasm/glue_tables.cpp,call,GlueAddressOf
 ,GlueImportScriptsCreateObjectState,src/wasm/glue_tables.cpp,call,GlueImportError
 ,GlueImportScriptsCreateObjectState,src/wasm/glue_tables.cpp,call,GlueInMemory
@@ -53764,6 +53865,15 @@ address,function,file,kind,target
 ,GlueImportUnitsUnitRefUnlink,src/wasm/glue_tables.cpp,function,
 ,GlueImportUnitsUnitRefUnlink,src/wasm/glue_tables.cpp,global_read,g_seams
 ,GlueImportUnitsUnitRefUnlink,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*)(UnitRef *) __attribute__((stdcall)) [UnitsSeam::UnitRefUnlink]
+,GlueImportUnitsUnitTypeSetAddTypeOrCategory,src/wasm/glue_tables.cpp,call,GlueImportError
+,GlueImportUnitsUnitTypeSetAddTypeOrCategory,src/wasm/glue_tables.cpp,call,GlueInMemory
+,GlueImportUnitsUnitTypeSetAddTypeOrCategory,src/wasm/glue_tables.cpp,call,GlueLinear
+,GlueImportUnitsUnitTypeSetAddTypeOrCategory,src/wasm/glue_tables.cpp,field_read,Seams::units
+,GlueImportUnitsUnitTypeSetAddTypeOrCategory,src/wasm/glue_tables.cpp,field_read,UnitsSeam::UnitTypeSetAddTypeOrCategory
+,GlueImportUnitsUnitTypeSetAddTypeOrCategory,src/wasm/glue_tables.cpp,field_read,wasmtime_val_raw::i32
+,GlueImportUnitsUnitTypeSetAddTypeOrCategory,src/wasm/glue_tables.cpp,function,
+,GlueImportUnitsUnitTypeSetAddTypeOrCategory,src/wasm/glue_tables.cpp,global_read,g_seams
+,GlueImportUnitsUnitTypeSetAddTypeOrCategory,src/wasm/glue_tables.cpp,indirect_call,"indirect via void (*)(UnitTypeSet *, const char *, int *) __attribute__((stdcall)) [UnitsSeam::UnitTypeSetAddTypeOrCategory]"
 ,GlueImportWeaponsFindTargetableProjectile,src/wasm/glue_tables.cpp,call,GlueAddressOf
 ,GlueImportWeaponsFindTargetableProjectile,src/wasm/glue_tables.cpp,call,GlueImportError
 ,GlueImportWeaponsFindTargetableProjectile,src/wasm/glue_tables.cpp,call,GlueInMemory
@@ -53825,6 +53935,15 @@ address,function,file,kind,target
 ,GlueImportWeaponsWeaponCanReachUnit,src/wasm/glue_tables.cpp,function,
 ,GlueImportWeaponsWeaponCanReachUnit,src/wasm/glue_tables.cpp,global_read,g_seams
 ,GlueImportWeaponsWeaponCanReachUnit,src/wasm/glue_tables.cpp,indirect_call,"indirect via int (*)(Unit *, Unit *, unsigned char) __attribute__((stdcall)) [WeaponsSeam::WeaponCanReachUnit]"
+,GlueImportWindMeteorsLoadMeteorDefaults,src/wasm/glue_tables.cpp,call,GlueImportError
+,GlueImportWindMeteorsLoadMeteorDefaults,src/wasm/glue_tables.cpp,call,GlueInMemory
+,GlueImportWindMeteorsLoadMeteorDefaults,src/wasm/glue_tables.cpp,call,GlueLinear
+,GlueImportWindMeteorsLoadMeteorDefaults,src/wasm/glue_tables.cpp,field_read,Seams::wind_meteors
+,GlueImportWindMeteorsLoadMeteorDefaults,src/wasm/glue_tables.cpp,field_read,WindMeteorsSeam::LoadMeteorDefaults
+,GlueImportWindMeteorsLoadMeteorDefaults,src/wasm/glue_tables.cpp,field_read,wasmtime_val_raw::i32
+,GlueImportWindMeteorsLoadMeteorDefaults,src/wasm/glue_tables.cpp,function,
+,GlueImportWindMeteorsLoadMeteorDefaults,src/wasm/glue_tables.cpp,global_read,g_seams
+,GlueImportWindMeteorsLoadMeteorDefaults,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*)(MeteorShowerParams *) __attribute__((stdcall)) [WindMeteorsSeam::LoadMeteorDefaults]
 ,GlueIn,src/wasm/module_glue.cpp,call,GlueStop
 ,GlueIn,src/wasm/module_glue.cpp,call,LinearOffset
 ,GlueIn,src/wasm/module_glue.cpp,call,ModulesMemory
@@ -54247,6 +54366,12 @@ address,function,file,kind,target
 ,GlueLosRadarUpdateUnitLineOfSight,src/wasm/glue_tables.cpp,global_escape,s_losRadarGlue
 ,GlueManifestDigest,src/wasm/glue_tables.cpp,function,
 ,GlueManifestDigest,src/wasm/glue_tables.cpp,global_escape,kGlueManifestDigest
+,GlueMapAllocateBuckets,src/wasm/glue_tables.cpp,call,GlueCall
+,GlueMapAllocateBuckets,src/wasm/glue_tables.cpp,call,GlueScratchMark
+,GlueMapAllocateBuckets,src/wasm/glue_tables.cpp,call,GlueScratchRelease
+,GlueMapAllocateBuckets,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
+,GlueMapAllocateBuckets,src/wasm/glue_tables.cpp,function,
+,GlueMapAllocateBuckets,src/wasm/glue_tables.cpp,global_escape,s_mapGlue
 ,GlueMapApply,src/wasm/glue_tables.cpp,call,GlueCall
 ,GlueMapApply,src/wasm/glue_tables.cpp,call,GlueIn
 ,GlueMapApply,src/wasm/glue_tables.cpp,call,GlueMax
@@ -54295,6 +54420,12 @@ address,function,file,kind,target
 ,GlueMapCanPlaceUnitFootprint,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
 ,GlueMapCanPlaceUnitFootprint,src/wasm/glue_tables.cpp,function,
 ,GlueMapCanPlaceUnitFootprint,src/wasm/glue_tables.cpp,global_escape,s_mapGlue
+,GlueMapFreeBuckets,src/wasm/glue_tables.cpp,call,GlueCall
+,GlueMapFreeBuckets,src/wasm/glue_tables.cpp,call,GlueScratchMark
+,GlueMapFreeBuckets,src/wasm/glue_tables.cpp,call,GlueScratchRelease
+,GlueMapFreeBuckets,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
+,GlueMapFreeBuckets,src/wasm/glue_tables.cpp,function,
+,GlueMapFreeBuckets,src/wasm/glue_tables.cpp,global_escape,s_mapGlue
 ,GlueMapGetCellMeanHeight,src/wasm/glue_tables.cpp,call,GlueCall
 ,GlueMapGetCellMeanHeight,src/wasm/glue_tables.cpp,call,GlueIn
 ,GlueMapGetCellMeanHeight,src/wasm/glue_tables.cpp,call,GlueScratchMark
@@ -54376,6 +54507,13 @@ address,function,file,kind,target
 ,GlueMapSnapWorldPosToFootprint,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
 ,GlueMapSnapWorldPosToFootprint,src/wasm/glue_tables.cpp,function,
 ,GlueMapSnapWorldPosToFootprint,src/wasm/glue_tables.cpp,global_escape,s_mapGlue
+,GlueMapTimedAllocateBuckets,src/wasm/glue_tables.cpp,call,GlueTimed
+,GlueMapTimedAllocateBuckets,src/wasm/glue_tables.cpp,call,GlueTimedStart
+,GlueMapTimedAllocateBuckets,src/wasm/glue_tables.cpp,field_read,MapSeam::AllocateBuckets
+,GlueMapTimedAllocateBuckets,src/wasm/glue_tables.cpp,function,
+,GlueMapTimedAllocateBuckets,src/wasm/glue_tables.cpp,global_maybe_written,s_mapGlue
+,GlueMapTimedAllocateBuckets,src/wasm/glue_tables.cpp,global_read,s_mapNative
+,GlueMapTimedAllocateBuckets,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*const)() __attribute__((stdcall)) [MapSeam::AllocateBuckets]
 ,GlueMapTimedApply,src/wasm/glue_tables.cpp,call,GlueTimed
 ,GlueMapTimedApply,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueMapTimedApply,src/wasm/glue_tables.cpp,field_read,MapSeam::Apply
@@ -54411,6 +54549,13 @@ address,function,file,kind,target
 ,GlueMapTimedCanPlaceUnitFootprint,src/wasm/glue_tables.cpp,global_maybe_written,s_mapGlue
 ,GlueMapTimedCanPlaceUnitFootprint,src/wasm/glue_tables.cpp,global_read,s_mapNative
 ,GlueMapTimedCanPlaceUnitFootprint,src/wasm/glue_tables.cpp,indirect_call,"indirect via int (*const)(UnitDef *, unsigned short, const Point16 *, int) __attribute__((stdcall)) [MapSeam::CanPlaceUnitFootprint]"
+,GlueMapTimedFreeBuckets,src/wasm/glue_tables.cpp,call,GlueTimed
+,GlueMapTimedFreeBuckets,src/wasm/glue_tables.cpp,call,GlueTimedStart
+,GlueMapTimedFreeBuckets,src/wasm/glue_tables.cpp,field_read,MapSeam::FreeBuckets
+,GlueMapTimedFreeBuckets,src/wasm/glue_tables.cpp,function,
+,GlueMapTimedFreeBuckets,src/wasm/glue_tables.cpp,global_maybe_written,s_mapGlue
+,GlueMapTimedFreeBuckets,src/wasm/glue_tables.cpp,global_read,s_mapNative
+,GlueMapTimedFreeBuckets,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*const)() __attribute__((stdcall)) [MapSeam::FreeBuckets]
 ,GlueMapTimedGetCellMeanHeight,src/wasm/glue_tables.cpp,call,GlueTimed
 ,GlueMapTimedGetCellMeanHeight,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueMapTimedGetCellMeanHeight,src/wasm/glue_tables.cpp,field_read,MapSeam::GetCellMeanHeight
@@ -54596,6 +54741,62 @@ address,function,file,kind,target
 ,GlueMissionHasMissionName,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
 ,GlueMissionHasMissionName,src/wasm/glue_tables.cpp,function,
 ,GlueMissionHasMissionName,src/wasm/glue_tables.cpp,global_escape,s_missionGlue
+,GlueMissionLoadCampaign,src/wasm/glue_tables.cpp,call,GlueCall
+,GlueMissionLoadCampaign,src/wasm/glue_tables.cpp,call,GlueObject
+,GlueMissionLoadCampaign,src/wasm/glue_tables.cpp,call,GlueScratchMark
+,GlueMissionLoadCampaign,src/wasm/glue_tables.cpp,call,GlueScratchRelease
+,GlueMissionLoadCampaign,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i32
+,GlueMissionLoadCampaign,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
+,GlueMissionLoadCampaign,src/wasm/glue_tables.cpp,function,
+,GlueMissionLoadCampaign,src/wasm/glue_tables.cpp,global_escape,s_missionGlue
+,GlueMissionLoadMissionByName,src/wasm/glue_tables.cpp,call,GlueCall
+,GlueMissionLoadMissionByName,src/wasm/glue_tables.cpp,call,GlueObject
+,GlueMissionLoadMissionByName,src/wasm/glue_tables.cpp,call,GlueScratchMark
+,GlueMissionLoadMissionByName,src/wasm/glue_tables.cpp,call,GlueScratchRelease
+,GlueMissionLoadMissionByName,src/wasm/glue_tables.cpp,field_read,wasmtime_val_raw::i32
+,GlueMissionLoadMissionByName,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i32
+,GlueMissionLoadMissionByName,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
+,GlueMissionLoadMissionByName,src/wasm/glue_tables.cpp,function,
+,GlueMissionLoadMissionByName,src/wasm/glue_tables.cpp,global_escape,s_missionGlue
+,GlueMissionRefreshMapList,src/wasm/glue_tables.cpp,call,GlueCall
+,GlueMissionRefreshMapList,src/wasm/glue_tables.cpp,call,GlueScratchMark
+,GlueMissionRefreshMapList,src/wasm/glue_tables.cpp,call,GlueScratchRelease
+,GlueMissionRefreshMapList,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i32
+,GlueMissionRefreshMapList,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
+,GlueMissionRefreshMapList,src/wasm/glue_tables.cpp,function,
+,GlueMissionRefreshMapList,src/wasm/glue_tables.cpp,global_escape,s_missionGlue
+,GlueMissionSelectMission,src/wasm/glue_tables.cpp,call,GlueCall
+,GlueMissionSelectMission,src/wasm/glue_tables.cpp,call,GlueScratchMark
+,GlueMissionSelectMission,src/wasm/glue_tables.cpp,call,GlueScratchRelease
+,GlueMissionSelectMission,src/wasm/glue_tables.cpp,field_read,wasmtime_val_raw::i32
+,GlueMissionSelectMission,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i32
+,GlueMissionSelectMission,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
+,GlueMissionSelectMission,src/wasm/glue_tables.cpp,function,
+,GlueMissionSelectMission,src/wasm/glue_tables.cpp,global_escape,s_missionGlue
+,GlueMissionSelectSchema,src/wasm/glue_tables.cpp,call,GlueCall
+,GlueMissionSelectSchema,src/wasm/glue_tables.cpp,call,GlueObject
+,GlueMissionSelectSchema,src/wasm/glue_tables.cpp,call,GlueScratchMark
+,GlueMissionSelectSchema,src/wasm/glue_tables.cpp,call,GlueScratchRelease
+,GlueMissionSelectSchema,src/wasm/glue_tables.cpp,field_read,wasmtime_val_raw::i32
+,GlueMissionSelectSchema,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i32
+,GlueMissionSelectSchema,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
+,GlueMissionSelectSchema,src/wasm/glue_tables.cpp,function,
+,GlueMissionSelectSchema,src/wasm/glue_tables.cpp,global_escape,s_missionGlue
+,GlueMissionSetMissionType,src/wasm/glue_tables.cpp,call,GlueCall
+,GlueMissionSetMissionType,src/wasm/glue_tables.cpp,call,GlueScratchMark
+,GlueMissionSetMissionType,src/wasm/glue_tables.cpp,call,GlueScratchRelease
+,GlueMissionSetMissionType,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i32
+,GlueMissionSetMissionType,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
+,GlueMissionSetMissionType,src/wasm/glue_tables.cpp,function,
+,GlueMissionSetMissionType,src/wasm/glue_tables.cpp,global_escape,s_missionGlue
+,GlueMissionSetMissionUnitPosition,src/wasm/glue_tables.cpp,call,GlueCall
+,GlueMissionSetMissionUnitPosition,src/wasm/glue_tables.cpp,call,GlueObject
+,GlueMissionSetMissionUnitPosition,src/wasm/glue_tables.cpp,call,GlueScratchMark
+,GlueMissionSetMissionUnitPosition,src/wasm/glue_tables.cpp,call,GlueScratchRelease
+,GlueMissionSetMissionUnitPosition,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i32
+,GlueMissionSetMissionUnitPosition,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
+,GlueMissionSetMissionUnitPosition,src/wasm/glue_tables.cpp,function,
+,GlueMissionSetMissionUnitPosition,src/wasm/glue_tables.cpp,global_escape,s_missionGlue
 ,GlueMissionTimedCountMissionFeatures,src/wasm/glue_tables.cpp,call,GlueTimed
 ,GlueMissionTimedCountMissionFeatures,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueMissionTimedCountMissionFeatures,src/wasm/glue_tables.cpp,field_read,MissionSeam::CountMissionFeatures
@@ -54680,6 +54881,55 @@ address,function,file,kind,target
 ,GlueMissionTimedHasMissionName,src/wasm/glue_tables.cpp,global_maybe_written,s_missionGlue
 ,GlueMissionTimedHasMissionName,src/wasm/glue_tables.cpp,global_read,s_missionNative
 ,GlueMissionTimedHasMissionName,src/wasm/glue_tables.cpp,indirect_call,indirect via int (*const)() __attribute__((stdcall)) [MissionSeam::HasMissionName]
+,GlueMissionTimedLoadCampaign,src/wasm/glue_tables.cpp,call,GlueTimed
+,GlueMissionTimedLoadCampaign,src/wasm/glue_tables.cpp,call,GlueTimedStart
+,GlueMissionTimedLoadCampaign,src/wasm/glue_tables.cpp,field_read,MissionSeam::LoadCampaign
+,GlueMissionTimedLoadCampaign,src/wasm/glue_tables.cpp,function,
+,GlueMissionTimedLoadCampaign,src/wasm/glue_tables.cpp,global_maybe_written,s_missionGlue
+,GlueMissionTimedLoadCampaign,src/wasm/glue_tables.cpp,global_read,s_missionNative
+,GlueMissionTimedLoadCampaign,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*const)(const char *) __attribute__((stdcall)) [MissionSeam::LoadCampaign]
+,GlueMissionTimedLoadMissionByName,src/wasm/glue_tables.cpp,call,GlueTimed
+,GlueMissionTimedLoadMissionByName,src/wasm/glue_tables.cpp,call,GlueTimedStart
+,GlueMissionTimedLoadMissionByName,src/wasm/glue_tables.cpp,field_read,MissionSeam::LoadMissionByName
+,GlueMissionTimedLoadMissionByName,src/wasm/glue_tables.cpp,function,
+,GlueMissionTimedLoadMissionByName,src/wasm/glue_tables.cpp,global_maybe_written,s_missionGlue
+,GlueMissionTimedLoadMissionByName,src/wasm/glue_tables.cpp,global_read,s_missionNative
+,GlueMissionTimedLoadMissionByName,src/wasm/glue_tables.cpp,indirect_call,indirect via int (*const)(const char *) __attribute__((stdcall)) [MissionSeam::LoadMissionByName]
+,GlueMissionTimedRefreshMapList,src/wasm/glue_tables.cpp,call,GlueTimed
+,GlueMissionTimedRefreshMapList,src/wasm/glue_tables.cpp,call,GlueTimedStart
+,GlueMissionTimedRefreshMapList,src/wasm/glue_tables.cpp,field_read,MissionSeam::RefreshMapList
+,GlueMissionTimedRefreshMapList,src/wasm/glue_tables.cpp,function,
+,GlueMissionTimedRefreshMapList,src/wasm/glue_tables.cpp,global_maybe_written,s_missionGlue
+,GlueMissionTimedRefreshMapList,src/wasm/glue_tables.cpp,global_read,s_missionNative
+,GlueMissionTimedRefreshMapList,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*const)(int) __attribute__((stdcall)) [MissionSeam::RefreshMapList]
+,GlueMissionTimedSelectMission,src/wasm/glue_tables.cpp,call,GlueTimed
+,GlueMissionTimedSelectMission,src/wasm/glue_tables.cpp,call,GlueTimedStart
+,GlueMissionTimedSelectMission,src/wasm/glue_tables.cpp,field_read,MissionSeam::SelectMission
+,GlueMissionTimedSelectMission,src/wasm/glue_tables.cpp,function,
+,GlueMissionTimedSelectMission,src/wasm/glue_tables.cpp,global_maybe_written,s_missionGlue
+,GlueMissionTimedSelectMission,src/wasm/glue_tables.cpp,global_read,s_missionNative
+,GlueMissionTimedSelectMission,src/wasm/glue_tables.cpp,indirect_call,indirect via int (*const)(int) __attribute__((stdcall)) [MissionSeam::SelectMission]
+,GlueMissionTimedSelectSchema,src/wasm/glue_tables.cpp,call,GlueTimed
+,GlueMissionTimedSelectSchema,src/wasm/glue_tables.cpp,call,GlueTimedStart
+,GlueMissionTimedSelectSchema,src/wasm/glue_tables.cpp,field_read,MissionSeam::SelectSchema
+,GlueMissionTimedSelectSchema,src/wasm/glue_tables.cpp,function,
+,GlueMissionTimedSelectSchema,src/wasm/glue_tables.cpp,global_maybe_written,s_missionGlue
+,GlueMissionTimedSelectSchema,src/wasm/glue_tables.cpp,global_read,s_missionNative
+,GlueMissionTimedSelectSchema,src/wasm/glue_tables.cpp,indirect_call,"indirect via int (*const)(int, TdfFile *, char *) __attribute__((stdcall)) [MissionSeam::SelectSchema]"
+,GlueMissionTimedSetMissionType,src/wasm/glue_tables.cpp,call,GlueTimed
+,GlueMissionTimedSetMissionType,src/wasm/glue_tables.cpp,call,GlueTimedStart
+,GlueMissionTimedSetMissionType,src/wasm/glue_tables.cpp,field_read,MissionSeam::SetMissionType
+,GlueMissionTimedSetMissionType,src/wasm/glue_tables.cpp,function,
+,GlueMissionTimedSetMissionType,src/wasm/glue_tables.cpp,global_maybe_written,s_missionGlue
+,GlueMissionTimedSetMissionType,src/wasm/glue_tables.cpp,global_read,s_missionNative
+,GlueMissionTimedSetMissionType,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*const)(int) __attribute__((stdcall)) [MissionSeam::SetMissionType]
+,GlueMissionTimedSetMissionUnitPosition,src/wasm/glue_tables.cpp,call,GlueTimed
+,GlueMissionTimedSetMissionUnitPosition,src/wasm/glue_tables.cpp,call,GlueTimedStart
+,GlueMissionTimedSetMissionUnitPosition,src/wasm/glue_tables.cpp,field_read,MissionSeam::SetMissionUnitPosition
+,GlueMissionTimedSetMissionUnitPosition,src/wasm/glue_tables.cpp,function,
+,GlueMissionTimedSetMissionUnitPosition,src/wasm/glue_tables.cpp,global_maybe_written,s_missionGlue
+,GlueMissionTimedSetMissionUnitPosition,src/wasm/glue_tables.cpp,global_read,s_missionNative
+,GlueMissionTimedSetMissionUnitPosition,src/wasm/glue_tables.cpp,indirect_call,"indirect via void (*const)(int, Vec3 *) __attribute__((stdcall)) [MissionSeam::SetMissionUnitPosition]"
 ,GlueModules,src/wasm/glue_tables.cpp,deref_write,*unsigned int
 ,GlueModules,src/wasm/glue_tables.cpp,function,
 ,GlueModules,src/wasm/glue_tables.cpp,global_escape,kGlueModules
@@ -55126,6 +55376,13 @@ address,function,file,kind,target
 ,GluePathfindingRegionSize,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
 ,GluePathfindingRegionSize,src/wasm/glue_tables.cpp,function,
 ,GluePathfindingRegionSize,src/wasm/glue_tables.cpp,global_escape,s_pathfindingGlue
+,GluePathfindingSetSearchScale,src/wasm/glue_tables.cpp,call,GlueCall
+,GluePathfindingSetSearchScale,src/wasm/glue_tables.cpp,call,GlueScratchMark
+,GluePathfindingSetSearchScale,src/wasm/glue_tables.cpp,call,GlueScratchRelease
+,GluePathfindingSetSearchScale,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i32
+,GluePathfindingSetSearchScale,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
+,GluePathfindingSetSearchScale,src/wasm/glue_tables.cpp,function,
+,GluePathfindingSetSearchScale,src/wasm/glue_tables.cpp,global_escape,s_pathfindingGlue
 ,GluePathfindingShutdown,src/wasm/glue_tables.cpp,call,GlueCall
 ,GluePathfindingShutdown,src/wasm/glue_tables.cpp,call,GlueResult
 ,GluePathfindingShutdown,src/wasm/glue_tables.cpp,call,GlueScratchMark
@@ -55183,6 +55440,13 @@ address,function,file,kind,target
 ,GluePathfindingTimedRegionSize,src/wasm/glue_tables.cpp,global_maybe_written,s_pathfindingGlue
 ,GluePathfindingTimedRegionSize,src/wasm/glue_tables.cpp,global_read,s_pathfindingNative
 ,GluePathfindingTimedRegionSize,src/wasm/glue_tables.cpp,indirect_call,indirect via unsigned int (*const)(const PathMapInfo *) __attribute__((stdcall)) [PathfindingSeam::RegionSize]
+,GluePathfindingTimedSetSearchScale,src/wasm/glue_tables.cpp,call,GlueTimed
+,GluePathfindingTimedSetSearchScale,src/wasm/glue_tables.cpp,call,GlueTimedStart
+,GluePathfindingTimedSetSearchScale,src/wasm/glue_tables.cpp,field_read,PathfindingSeam::SetSearchScale
+,GluePathfindingTimedSetSearchScale,src/wasm/glue_tables.cpp,function,
+,GluePathfindingTimedSetSearchScale,src/wasm/glue_tables.cpp,global_maybe_written,s_pathfindingGlue
+,GluePathfindingTimedSetSearchScale,src/wasm/glue_tables.cpp,global_read,s_pathfindingNative
+,GluePathfindingTimedSetSearchScale,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*const)(int) __attribute__((stdcall)) [PathfindingSeam::SetSearchScale]
 ,GluePathfindingTimedShutdown,src/wasm/glue_tables.cpp,call,GlueTimed
 ,GluePathfindingTimedShutdown,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GluePathfindingTimedShutdown,src/wasm/glue_tables.cpp,field_read,PathfindingSeam::Shutdown
@@ -55222,6 +55486,22 @@ address,function,file,kind,target
 ,GluePlayersDeactivateConditions,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
 ,GluePlayersDeactivateConditions,src/wasm/glue_tables.cpp,function,
 ,GluePlayersDeactivateConditions,src/wasm/glue_tables.cpp,global_escape,s_playersGlue
+,GluePlayersDeleteConditions,src/wasm/glue_tables.cpp,call,GlueCall
+,GluePlayersDeleteConditions,src/wasm/glue_tables.cpp,call,GlueObject
+,GluePlayersDeleteConditions,src/wasm/glue_tables.cpp,call,GlueScratchMark
+,GluePlayersDeleteConditions,src/wasm/glue_tables.cpp,call,GlueScratchRelease
+,GluePlayersDeleteConditions,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i32
+,GluePlayersDeleteConditions,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
+,GluePlayersDeleteConditions,src/wasm/glue_tables.cpp,function,
+,GluePlayersDeleteConditions,src/wasm/glue_tables.cpp,global_escape,s_playersGlue
+,GluePlayersFreeConditions,src/wasm/glue_tables.cpp,call,GlueCall
+,GluePlayersFreeConditions,src/wasm/glue_tables.cpp,call,GlueObject
+,GluePlayersFreeConditions,src/wasm/glue_tables.cpp,call,GlueScratchMark
+,GluePlayersFreeConditions,src/wasm/glue_tables.cpp,call,GlueScratchRelease
+,GluePlayersFreeConditions,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i32
+,GluePlayersFreeConditions,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
+,GluePlayersFreeConditions,src/wasm/glue_tables.cpp,function,
+,GluePlayersFreeConditions,src/wasm/glue_tables.cpp,global_escape,s_playersGlue
 ,GluePlayersInit,src/wasm/glue_tables.cpp,call,GlueCall
 ,GluePlayersInit,src/wasm/glue_tables.cpp,call,GlueIn
 ,GluePlayersInit,src/wasm/glue_tables.cpp,call,GlueObject
@@ -55233,12 +55513,32 @@ address,function,file,kind,target
 ,GluePlayersInit,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
 ,GluePlayersInit,src/wasm/glue_tables.cpp,function,
 ,GluePlayersInit,src/wasm/glue_tables.cpp,global_escape,s_playersGlue
+,GluePlayersInitPlayerResources,src/wasm/glue_tables.cpp,call,GlueCall
+,GluePlayersInitPlayerResources,src/wasm/glue_tables.cpp,call,GlueScratchMark
+,GluePlayersInitPlayerResources,src/wasm/glue_tables.cpp,call,GlueScratchRelease
+,GluePlayersInitPlayerResources,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
+,GluePlayersInitPlayerResources,src/wasm/glue_tables.cpp,function,
+,GluePlayersInitPlayerResources,src/wasm/glue_tables.cpp,global_escape,s_playersGlue
 ,GluePlayersInitPlayers,src/wasm/glue_tables.cpp,call,GlueCall
 ,GluePlayersInitPlayers,src/wasm/glue_tables.cpp,call,GlueScratchMark
 ,GluePlayersInitPlayers,src/wasm/glue_tables.cpp,call,GlueScratchRelease
 ,GluePlayersInitPlayers,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
 ,GluePlayersInitPlayers,src/wasm/glue_tables.cpp,function,
 ,GluePlayersInitPlayers,src/wasm/glue_tables.cpp,global_escape,s_playersGlue
+,GluePlayersNewConditions,src/wasm/glue_tables.cpp,call,GlueCall
+,GluePlayersNewConditions,src/wasm/glue_tables.cpp,call,GlueResult
+,GluePlayersNewConditions,src/wasm/glue_tables.cpp,call,GlueScratchMark
+,GluePlayersNewConditions,src/wasm/glue_tables.cpp,call,GlueScratchRelease
+,GluePlayersNewConditions,src/wasm/glue_tables.cpp,field_read,wasmtime_val_raw::i32
+,GluePlayersNewConditions,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
+,GluePlayersNewConditions,src/wasm/glue_tables.cpp,function,
+,GluePlayersNewConditions,src/wasm/glue_tables.cpp,global_escape,s_playersGlue
+,GluePlayersRebuildAIFeatureCells,src/wasm/glue_tables.cpp,call,GlueCall
+,GluePlayersRebuildAIFeatureCells,src/wasm/glue_tables.cpp,call,GlueScratchMark
+,GluePlayersRebuildAIFeatureCells,src/wasm/glue_tables.cpp,call,GlueScratchRelease
+,GluePlayersRebuildAIFeatureCells,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
+,GluePlayersRebuildAIFeatureCells,src/wasm/glue_tables.cpp,function,
+,GluePlayersRebuildAIFeatureCells,src/wasm/glue_tables.cpp,global_escape,s_playersGlue
 ,GluePlayersRegionSize,src/wasm/glue_tables.cpp,call,GlueCall
 ,GluePlayersRegionSize,src/wasm/glue_tables.cpp,call,GlueIn
 ,GluePlayersRegionSize,src/wasm/glue_tables.cpp,call,GlueScratchMark
@@ -55248,6 +55548,21 @@ address,function,file,kind,target
 ,GluePlayersRegionSize,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
 ,GluePlayersRegionSize,src/wasm/glue_tables.cpp,function,
 ,GluePlayersRegionSize,src/wasm/glue_tables.cpp,global_escape,s_playersGlue
+,GluePlayersRegisterConditions,src/wasm/glue_tables.cpp,call,GlueCall
+,GluePlayersRegisterConditions,src/wasm/glue_tables.cpp,call,GlueObject
+,GluePlayersRegisterConditions,src/wasm/glue_tables.cpp,call,GlueScratchMark
+,GluePlayersRegisterConditions,src/wasm/glue_tables.cpp,call,GlueScratchRelease
+,GluePlayersRegisterConditions,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i32
+,GluePlayersRegisterConditions,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
+,GluePlayersRegisterConditions,src/wasm/glue_tables.cpp,function,
+,GluePlayersRegisterConditions,src/wasm/glue_tables.cpp,global_escape,s_playersGlue
+,GluePlayersSetupPlayerSlot,src/wasm/glue_tables.cpp,call,GlueCall
+,GluePlayersSetupPlayerSlot,src/wasm/glue_tables.cpp,call,GlueScratchMark
+,GluePlayersSetupPlayerSlot,src/wasm/glue_tables.cpp,call,GlueScratchRelease
+,GluePlayersSetupPlayerSlot,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i32
+,GluePlayersSetupPlayerSlot,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
+,GluePlayersSetupPlayerSlot,src/wasm/glue_tables.cpp,function,
+,GluePlayersSetupPlayerSlot,src/wasm/glue_tables.cpp,global_escape,s_playersGlue
 ,GluePlayersShutdown,src/wasm/glue_tables.cpp,call,GlueCall
 ,GluePlayersShutdown,src/wasm/glue_tables.cpp,call,GlueResult
 ,GluePlayersShutdown,src/wasm/glue_tables.cpp,call,GlueScratchMark
@@ -55271,6 +55586,20 @@ address,function,file,kind,target
 ,GluePlayersTimedDeactivateConditions,src/wasm/glue_tables.cpp,global_maybe_written,s_playersGlue
 ,GluePlayersTimedDeactivateConditions,src/wasm/glue_tables.cpp,global_read,s_playersNative
 ,GluePlayersTimedDeactivateConditions,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*const)(MissionConditions *) __attribute__((stdcall)) [PlayersSeam::DeactivateConditions]
+,GluePlayersTimedDeleteConditions,src/wasm/glue_tables.cpp,call,GlueTimed
+,GluePlayersTimedDeleteConditions,src/wasm/glue_tables.cpp,call,GlueTimedStart
+,GluePlayersTimedDeleteConditions,src/wasm/glue_tables.cpp,field_read,PlayersSeam::DeleteConditions
+,GluePlayersTimedDeleteConditions,src/wasm/glue_tables.cpp,function,
+,GluePlayersTimedDeleteConditions,src/wasm/glue_tables.cpp,global_maybe_written,s_playersGlue
+,GluePlayersTimedDeleteConditions,src/wasm/glue_tables.cpp,global_read,s_playersNative
+,GluePlayersTimedDeleteConditions,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*const)(MissionConditions *) __attribute__((stdcall)) [PlayersSeam::DeleteConditions]
+,GluePlayersTimedFreeConditions,src/wasm/glue_tables.cpp,call,GlueTimed
+,GluePlayersTimedFreeConditions,src/wasm/glue_tables.cpp,call,GlueTimedStart
+,GluePlayersTimedFreeConditions,src/wasm/glue_tables.cpp,field_read,PlayersSeam::FreeConditions
+,GluePlayersTimedFreeConditions,src/wasm/glue_tables.cpp,function,
+,GluePlayersTimedFreeConditions,src/wasm/glue_tables.cpp,global_maybe_written,s_playersGlue
+,GluePlayersTimedFreeConditions,src/wasm/glue_tables.cpp,global_read,s_playersNative
+,GluePlayersTimedFreeConditions,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*const)(MissionConditions *) __attribute__((stdcall)) [PlayersSeam::FreeConditions]
 ,GluePlayersTimedInit,src/wasm/glue_tables.cpp,call,GlueTimed
 ,GluePlayersTimedInit,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GluePlayersTimedInit,src/wasm/glue_tables.cpp,field_read,PlayersSeam::Init
@@ -55278,6 +55607,13 @@ address,function,file,kind,target
 ,GluePlayersTimedInit,src/wasm/glue_tables.cpp,global_maybe_written,s_playersGlue
 ,GluePlayersTimedInit,src/wasm/glue_tables.cpp,global_read,s_playersNative
 ,GluePlayersTimedInit,src/wasm/glue_tables.cpp,indirect_call,"indirect via void (*const)(const PlayersMapInfo *, void *, unsigned int) __attribute__((stdcall)) [PlayersSeam::Init]"
+,GluePlayersTimedInitPlayerResources,src/wasm/glue_tables.cpp,call,GlueTimed
+,GluePlayersTimedInitPlayerResources,src/wasm/glue_tables.cpp,call,GlueTimedStart
+,GluePlayersTimedInitPlayerResources,src/wasm/glue_tables.cpp,field_read,PlayersSeam::InitPlayerResources
+,GluePlayersTimedInitPlayerResources,src/wasm/glue_tables.cpp,function,
+,GluePlayersTimedInitPlayerResources,src/wasm/glue_tables.cpp,global_maybe_written,s_playersGlue
+,GluePlayersTimedInitPlayerResources,src/wasm/glue_tables.cpp,global_read,s_playersNative
+,GluePlayersTimedInitPlayerResources,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*const)() __attribute__((stdcall)) [PlayersSeam::InitPlayerResources]
 ,GluePlayersTimedInitPlayers,src/wasm/glue_tables.cpp,call,GlueTimed
 ,GluePlayersTimedInitPlayers,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GluePlayersTimedInitPlayers,src/wasm/glue_tables.cpp,field_read,PlayersSeam::InitPlayers
@@ -55285,6 +55621,20 @@ address,function,file,kind,target
 ,GluePlayersTimedInitPlayers,src/wasm/glue_tables.cpp,global_maybe_written,s_playersGlue
 ,GluePlayersTimedInitPlayers,src/wasm/glue_tables.cpp,global_read,s_playersNative
 ,GluePlayersTimedInitPlayers,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*const)() __attribute__((stdcall)) [PlayersSeam::InitPlayers]
+,GluePlayersTimedNewConditions,src/wasm/glue_tables.cpp,call,GlueTimed
+,GluePlayersTimedNewConditions,src/wasm/glue_tables.cpp,call,GlueTimedStart
+,GluePlayersTimedNewConditions,src/wasm/glue_tables.cpp,field_read,PlayersSeam::NewConditions
+,GluePlayersTimedNewConditions,src/wasm/glue_tables.cpp,function,
+,GluePlayersTimedNewConditions,src/wasm/glue_tables.cpp,global_maybe_written,s_playersGlue
+,GluePlayersTimedNewConditions,src/wasm/glue_tables.cpp,global_read,s_playersNative
+,GluePlayersTimedNewConditions,src/wasm/glue_tables.cpp,indirect_call,indirect via MissionConditions *(*const)() __attribute__((stdcall)) [PlayersSeam::NewConditions]
+,GluePlayersTimedRebuildAIFeatureCells,src/wasm/glue_tables.cpp,call,GlueTimed
+,GluePlayersTimedRebuildAIFeatureCells,src/wasm/glue_tables.cpp,call,GlueTimedStart
+,GluePlayersTimedRebuildAIFeatureCells,src/wasm/glue_tables.cpp,field_read,PlayersSeam::RebuildAIFeatureCells
+,GluePlayersTimedRebuildAIFeatureCells,src/wasm/glue_tables.cpp,function,
+,GluePlayersTimedRebuildAIFeatureCells,src/wasm/glue_tables.cpp,global_maybe_written,s_playersGlue
+,GluePlayersTimedRebuildAIFeatureCells,src/wasm/glue_tables.cpp,global_read,s_playersNative
+,GluePlayersTimedRebuildAIFeatureCells,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*const)() __attribute__((stdcall)) [PlayersSeam::RebuildAIFeatureCells]
 ,GluePlayersTimedRegionSize,src/wasm/glue_tables.cpp,call,GlueTimed
 ,GluePlayersTimedRegionSize,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GluePlayersTimedRegionSize,src/wasm/glue_tables.cpp,field_read,PlayersSeam::RegionSize
@@ -55292,6 +55642,20 @@ address,function,file,kind,target
 ,GluePlayersTimedRegionSize,src/wasm/glue_tables.cpp,global_maybe_written,s_playersGlue
 ,GluePlayersTimedRegionSize,src/wasm/glue_tables.cpp,global_read,s_playersNative
 ,GluePlayersTimedRegionSize,src/wasm/glue_tables.cpp,indirect_call,indirect via unsigned int (*const)(const PlayersMapInfo *) __attribute__((stdcall)) [PlayersSeam::RegionSize]
+,GluePlayersTimedRegisterConditions,src/wasm/glue_tables.cpp,call,GlueTimed
+,GluePlayersTimedRegisterConditions,src/wasm/glue_tables.cpp,call,GlueTimedStart
+,GluePlayersTimedRegisterConditions,src/wasm/glue_tables.cpp,field_read,PlayersSeam::RegisterConditions
+,GluePlayersTimedRegisterConditions,src/wasm/glue_tables.cpp,function,
+,GluePlayersTimedRegisterConditions,src/wasm/glue_tables.cpp,global_maybe_written,s_playersGlue
+,GluePlayersTimedRegisterConditions,src/wasm/glue_tables.cpp,global_read,s_playersNative
+,GluePlayersTimedRegisterConditions,src/wasm/glue_tables.cpp,indirect_call,"indirect via void (*const)(MissionConditions *, TdfFile *) __attribute__((stdcall)) [PlayersSeam::RegisterConditions]"
+,GluePlayersTimedSetupPlayerSlot,src/wasm/glue_tables.cpp,call,GlueTimed
+,GluePlayersTimedSetupPlayerSlot,src/wasm/glue_tables.cpp,call,GlueTimedStart
+,GluePlayersTimedSetupPlayerSlot,src/wasm/glue_tables.cpp,field_read,PlayersSeam::SetupPlayerSlot
+,GluePlayersTimedSetupPlayerSlot,src/wasm/glue_tables.cpp,function,
+,GluePlayersTimedSetupPlayerSlot,src/wasm/glue_tables.cpp,global_maybe_written,s_playersGlue
+,GluePlayersTimedSetupPlayerSlot,src/wasm/glue_tables.cpp,global_read,s_playersNative
+,GluePlayersTimedSetupPlayerSlot,src/wasm/glue_tables.cpp,indirect_call,"indirect via void (*const)(int, char) __attribute__((stdcall)) [PlayersSeam::SetupPlayerSlot]"
 ,GluePlayersTimedShutdown,src/wasm/glue_tables.cpp,call,GlueTimed
 ,GluePlayersTimedShutdown,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GluePlayersTimedShutdown,src/wasm/glue_tables.cpp,field_read,PlayersSeam::Shutdown
@@ -56026,6 +56390,16 @@ address,function,file,kind,target
 ,GlueUnitsCreateUnit,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
 ,GlueUnitsCreateUnit,src/wasm/glue_tables.cpp,function,
 ,GlueUnitsCreateUnit,src/wasm/glue_tables.cpp,global_escape,s_unitsGlue
+,GlueUnitsFindMissionUnit,src/wasm/glue_tables.cpp,call,GlueCall
+,GlueUnitsFindMissionUnit,src/wasm/glue_tables.cpp,call,GlueObject
+,GlueUnitsFindMissionUnit,src/wasm/glue_tables.cpp,call,GlueResult
+,GlueUnitsFindMissionUnit,src/wasm/glue_tables.cpp,call,GlueScratchMark
+,GlueUnitsFindMissionUnit,src/wasm/glue_tables.cpp,call,GlueScratchRelease
+,GlueUnitsFindMissionUnit,src/wasm/glue_tables.cpp,field_read,wasmtime_val_raw::i32
+,GlueUnitsFindMissionUnit,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i32
+,GlueUnitsFindMissionUnit,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
+,GlueUnitsFindMissionUnit,src/wasm/glue_tables.cpp,function,
+,GlueUnitsFindMissionUnit,src/wasm/glue_tables.cpp,global_escape,s_unitsGlue
 ,GlueUnitsFindUnitType,src/wasm/glue_tables.cpp,call,GlueCall
 ,GlueUnitsFindUnitType,src/wasm/glue_tables.cpp,call,GlueResult
 ,GlueUnitsFindUnitType,src/wasm/glue_tables.cpp,call,GlueScratchMark
@@ -56080,6 +56454,12 @@ address,function,file,kind,target
 ,GlueUnitsInitUnitCategories,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
 ,GlueUnitsInitUnitCategories,src/wasm/glue_tables.cpp,function,
 ,GlueUnitsInitUnitCategories,src/wasm/glue_tables.cpp,global_escape,s_unitsGlue
+,GlueUnitsKillAllUnits,src/wasm/glue_tables.cpp,call,GlueCall
+,GlueUnitsKillAllUnits,src/wasm/glue_tables.cpp,call,GlueScratchMark
+,GlueUnitsKillAllUnits,src/wasm/glue_tables.cpp,call,GlueScratchRelease
+,GlueUnitsKillAllUnits,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
+,GlueUnitsKillAllUnits,src/wasm/glue_tables.cpp,function,
+,GlueUnitsKillAllUnits,src/wasm/glue_tables.cpp,global_escape,s_unitsGlue
 ,GlueUnitsKillUnit,src/wasm/glue_tables.cpp,call,GlueCall
 ,GlueUnitsKillUnit,src/wasm/glue_tables.cpp,call,GlueObject
 ,GlueUnitsKillUnit,src/wasm/glue_tables.cpp,call,GlueScratchMark
@@ -56088,6 +56468,13 @@ address,function,file,kind,target
 ,GlueUnitsKillUnit,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
 ,GlueUnitsKillUnit,src/wasm/glue_tables.cpp,function,
 ,GlueUnitsKillUnit,src/wasm/glue_tables.cpp,global_escape,s_unitsGlue
+,GlueUnitsKillUnitsOfType,src/wasm/glue_tables.cpp,call,GlueCall
+,GlueUnitsKillUnitsOfType,src/wasm/glue_tables.cpp,call,GlueScratchMark
+,GlueUnitsKillUnitsOfType,src/wasm/glue_tables.cpp,call,GlueScratchRelease
+,GlueUnitsKillUnitsOfType,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i32
+,GlueUnitsKillUnitsOfType,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
+,GlueUnitsKillUnitsOfType,src/wasm/glue_tables.cpp,function,
+,GlueUnitsKillUnitsOfType,src/wasm/glue_tables.cpp,global_escape,s_unitsGlue
 ,GlueUnitsLoadDownloadMenus,src/wasm/glue_tables.cpp,call,GlueCall
 ,GlueUnitsLoadDownloadMenus,src/wasm/glue_tables.cpp,call,GlueScratchMark
 ,GlueUnitsLoadDownloadMenus,src/wasm/glue_tables.cpp,call,GlueScratchRelease
@@ -56107,6 +56494,13 @@ address,function,file,kind,target
 ,GlueUnitsRefreshFactoryIndex,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
 ,GlueUnitsRefreshFactoryIndex,src/wasm/glue_tables.cpp,function,
 ,GlueUnitsRefreshFactoryIndex,src/wasm/glue_tables.cpp,global_escape,s_unitsGlue
+,GlueUnitsReloadUnitType,src/wasm/glue_tables.cpp,call,GlueCall
+,GlueUnitsReloadUnitType,src/wasm/glue_tables.cpp,call,GlueScratchMark
+,GlueUnitsReloadUnitType,src/wasm/glue_tables.cpp,call,GlueScratchRelease
+,GlueUnitsReloadUnitType,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i32
+,GlueUnitsReloadUnitType,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
+,GlueUnitsReloadUnitType,src/wasm/glue_tables.cpp,function,
+,GlueUnitsReloadUnitType,src/wasm/glue_tables.cpp,global_escape,s_unitsGlue
 ,GlueUnitsTimedAddBuildProgress,src/wasm/glue_tables.cpp,call,GlueTimed
 ,GlueUnitsTimedAddBuildProgress,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueUnitsTimedAddBuildProgress,src/wasm/glue_tables.cpp,field_read,UnitsSeam::AddBuildProgress
@@ -56170,6 +56564,13 @@ address,function,file,kind,target
 ,GlueUnitsTimedCreateUnit,src/wasm/glue_tables.cpp,global_maybe_written,s_unitsGlue
 ,GlueUnitsTimedCreateUnit,src/wasm/glue_tables.cpp,global_read,s_unitsNative
 ,GlueUnitsTimedCreateUnit,src/wasm/glue_tables.cpp,indirect_call,"indirect via Unit *(*const)(unsigned char, unsigned short, const Vec3 *, int, int, int) __attribute__((stdcall)) [UnitsSeam::CreateUnit]"
+,GlueUnitsTimedFindMissionUnit,src/wasm/glue_tables.cpp,call,GlueTimed
+,GlueUnitsTimedFindMissionUnit,src/wasm/glue_tables.cpp,call,GlueTimedStart
+,GlueUnitsTimedFindMissionUnit,src/wasm/glue_tables.cpp,field_read,UnitsSeam::FindMissionUnit
+,GlueUnitsTimedFindMissionUnit,src/wasm/glue_tables.cpp,function,
+,GlueUnitsTimedFindMissionUnit,src/wasm/glue_tables.cpp,global_maybe_written,s_unitsGlue
+,GlueUnitsTimedFindMissionUnit,src/wasm/glue_tables.cpp,global_read,s_unitsNative
+,GlueUnitsTimedFindMissionUnit,src/wasm/glue_tables.cpp,indirect_call,"indirect via Unit *(*const)(const char *, const Ref<Unit> *, int, Unit *) __attribute__((stdcall)) [UnitsSeam::FindMissionUnit]"
 ,GlueUnitsTimedFindUnitType,src/wasm/glue_tables.cpp,call,GlueTimed
 ,GlueUnitsTimedFindUnitType,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueUnitsTimedFindUnitType,src/wasm/glue_tables.cpp,field_read,UnitsSeam::FindUnitType
@@ -56212,6 +56613,13 @@ address,function,file,kind,target
 ,GlueUnitsTimedInitUnitCategories,src/wasm/glue_tables.cpp,global_maybe_written,s_unitsGlue
 ,GlueUnitsTimedInitUnitCategories,src/wasm/glue_tables.cpp,global_read,s_unitsNative
 ,GlueUnitsTimedInitUnitCategories,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*const)() __attribute__((stdcall)) [UnitsSeam::InitUnitCategories]
+,GlueUnitsTimedKillAllUnits,src/wasm/glue_tables.cpp,call,GlueTimed
+,GlueUnitsTimedKillAllUnits,src/wasm/glue_tables.cpp,call,GlueTimedStart
+,GlueUnitsTimedKillAllUnits,src/wasm/glue_tables.cpp,field_read,UnitsSeam::KillAllUnits
+,GlueUnitsTimedKillAllUnits,src/wasm/glue_tables.cpp,function,
+,GlueUnitsTimedKillAllUnits,src/wasm/glue_tables.cpp,global_maybe_written,s_unitsGlue
+,GlueUnitsTimedKillAllUnits,src/wasm/glue_tables.cpp,global_read,s_unitsNative
+,GlueUnitsTimedKillAllUnits,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*const)() __attribute__((stdcall)) [UnitsSeam::KillAllUnits]
 ,GlueUnitsTimedKillUnit,src/wasm/glue_tables.cpp,call,GlueTimed
 ,GlueUnitsTimedKillUnit,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueUnitsTimedKillUnit,src/wasm/glue_tables.cpp,field_read,UnitsSeam::KillUnit
@@ -56219,6 +56627,13 @@ address,function,file,kind,target
 ,GlueUnitsTimedKillUnit,src/wasm/glue_tables.cpp,global_maybe_written,s_unitsGlue
 ,GlueUnitsTimedKillUnit,src/wasm/glue_tables.cpp,global_read,s_unitsNative
 ,GlueUnitsTimedKillUnit,src/wasm/glue_tables.cpp,indirect_call,"indirect via void (*const)(Unit *, int) __attribute__((stdcall)) [UnitsSeam::KillUnit]"
+,GlueUnitsTimedKillUnitsOfType,src/wasm/glue_tables.cpp,call,GlueTimed
+,GlueUnitsTimedKillUnitsOfType,src/wasm/glue_tables.cpp,call,GlueTimedStart
+,GlueUnitsTimedKillUnitsOfType,src/wasm/glue_tables.cpp,field_read,UnitsSeam::KillUnitsOfType
+,GlueUnitsTimedKillUnitsOfType,src/wasm/glue_tables.cpp,function,
+,GlueUnitsTimedKillUnitsOfType,src/wasm/glue_tables.cpp,global_maybe_written,s_unitsGlue
+,GlueUnitsTimedKillUnitsOfType,src/wasm/glue_tables.cpp,global_read,s_unitsNative
+,GlueUnitsTimedKillUnitsOfType,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*const)(short) __attribute__((stdcall)) [UnitsSeam::KillUnitsOfType]
 ,GlueUnitsTimedLoadDownloadMenus,src/wasm/glue_tables.cpp,call,GlueTimed
 ,GlueUnitsTimedLoadDownloadMenus,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueUnitsTimedLoadDownloadMenus,src/wasm/glue_tables.cpp,field_read,UnitsSeam::LoadDownloadMenus
@@ -56240,6 +56655,13 @@ address,function,file,kind,target
 ,GlueUnitsTimedRefreshFactoryIndex,src/wasm/glue_tables.cpp,global_maybe_written,s_unitsGlue
 ,GlueUnitsTimedRefreshFactoryIndex,src/wasm/glue_tables.cpp,global_read,s_unitsNative
 ,GlueUnitsTimedRefreshFactoryIndex,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*const)(int) __attribute__((stdcall)) [UnitsSeam::RefreshFactoryIndex]
+,GlueUnitsTimedReloadUnitType,src/wasm/glue_tables.cpp,call,GlueTimed
+,GlueUnitsTimedReloadUnitType,src/wasm/glue_tables.cpp,call,GlueTimedStart
+,GlueUnitsTimedReloadUnitType,src/wasm/glue_tables.cpp,field_read,UnitsSeam::ReloadUnitType
+,GlueUnitsTimedReloadUnitType,src/wasm/glue_tables.cpp,function,
+,GlueUnitsTimedReloadUnitType,src/wasm/glue_tables.cpp,global_maybe_written,s_unitsGlue
+,GlueUnitsTimedReloadUnitType,src/wasm/glue_tables.cpp,global_read,s_unitsNative
+,GlueUnitsTimedReloadUnitType,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*const)(unsigned short) __attribute__((stdcall)) [UnitsSeam::ReloadUnitType]
 ,GlueUnitsTimedUnitRefGet,src/wasm/glue_tables.cpp,call,GlueTimed
 ,GlueUnitsTimedUnitRefGet,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueUnitsTimedUnitRefGet,src/wasm/glue_tables.cpp,field_read,UnitsSeam::UnitRefGet
@@ -56275,6 +56697,13 @@ address,function,file,kind,target
 ,GlueUnitsTimedUnitRefUnlink,src/wasm/glue_tables.cpp,global_maybe_written,s_unitsGlue
 ,GlueUnitsTimedUnitRefUnlink,src/wasm/glue_tables.cpp,global_read,s_unitsNative
 ,GlueUnitsTimedUnitRefUnlink,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*const)(UnitRef *) __attribute__((stdcall)) [UnitsSeam::UnitRefUnlink]
+,GlueUnitsTimedUnitTypeSetAddTypeOrCategory,src/wasm/glue_tables.cpp,call,GlueTimed
+,GlueUnitsTimedUnitTypeSetAddTypeOrCategory,src/wasm/glue_tables.cpp,call,GlueTimedStart
+,GlueUnitsTimedUnitTypeSetAddTypeOrCategory,src/wasm/glue_tables.cpp,field_read,UnitsSeam::UnitTypeSetAddTypeOrCategory
+,GlueUnitsTimedUnitTypeSetAddTypeOrCategory,src/wasm/glue_tables.cpp,function,
+,GlueUnitsTimedUnitTypeSetAddTypeOrCategory,src/wasm/glue_tables.cpp,global_maybe_written,s_unitsGlue
+,GlueUnitsTimedUnitTypeSetAddTypeOrCategory,src/wasm/glue_tables.cpp,global_read,s_unitsNative
+,GlueUnitsTimedUnitTypeSetAddTypeOrCategory,src/wasm/glue_tables.cpp,indirect_call,"indirect via void (*const)(UnitTypeSet *, const char *, int *) __attribute__((stdcall)) [UnitsSeam::UnitTypeSetAddTypeOrCategory]"
 ,GlueUnitsTimedUpdateAllUnits,src/wasm/glue_tables.cpp,call,GlueTimed
 ,GlueUnitsTimedUpdateAllUnits,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueUnitsTimedUpdateAllUnits,src/wasm/glue_tables.cpp,field_read,UnitsSeam::UpdateAllUnits
@@ -56345,6 +56774,14 @@ address,function,file,kind,target
 ,GlueUnitsUnitRefUnlink,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
 ,GlueUnitsUnitRefUnlink,src/wasm/glue_tables.cpp,function,
 ,GlueUnitsUnitRefUnlink,src/wasm/glue_tables.cpp,global_escape,s_unitsGlue
+,GlueUnitsUnitTypeSetAddTypeOrCategory,src/wasm/glue_tables.cpp,call,GlueCall
+,GlueUnitsUnitTypeSetAddTypeOrCategory,src/wasm/glue_tables.cpp,call,GlueObject
+,GlueUnitsUnitTypeSetAddTypeOrCategory,src/wasm/glue_tables.cpp,call,GlueScratchMark
+,GlueUnitsUnitTypeSetAddTypeOrCategory,src/wasm/glue_tables.cpp,call,GlueScratchRelease
+,GlueUnitsUnitTypeSetAddTypeOrCategory,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i32
+,GlueUnitsUnitTypeSetAddTypeOrCategory,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
+,GlueUnitsUnitTypeSetAddTypeOrCategory,src/wasm/glue_tables.cpp,function,
+,GlueUnitsUnitTypeSetAddTypeOrCategory,src/wasm/glue_tables.cpp,global_escape,s_unitsGlue
 ,GlueUnitsUpdateAllUnits,src/wasm/glue_tables.cpp,call,GlueCall
 ,GlueUnitsUpdateAllUnits,src/wasm/glue_tables.cpp,call,GlueScratchMark
 ,GlueUnitsUpdateAllUnits,src/wasm/glue_tables.cpp,call,GlueScratchRelease
@@ -62386,11 +62823,13 @@ address,function,file,kind,target
 ,MapTimeNative,src/wasm/glue_tables.cpp,call,operator=
 ,MapTimeNative,src/wasm/glue_tables.cpp,deref_read,*MapSeam
 ,MapTimeNative,src/wasm/glue_tables.cpp,field_read,Seams::map
+,MapTimeNative,src/wasm/glue_tables.cpp,field_write,MapSeam::AllocateBuckets
 ,MapTimeNative,src/wasm/glue_tables.cpp,field_write,MapSeam::Apply
 ,MapTimeNative,src/wasm/glue_tables.cpp,field_write,MapSeam::BuildAllPassMaps
 ,MapTimeNative,src/wasm/glue_tables.cpp,field_write,MapSeam::CanBuildAt
 ,MapTimeNative,src/wasm/glue_tables.cpp,field_write,MapSeam::CanPlaceFootprintAt
 ,MapTimeNative,src/wasm/glue_tables.cpp,field_write,MapSeam::CanPlaceUnitFootprint
+,MapTimeNative,src/wasm/glue_tables.cpp,field_write,MapSeam::FreeBuckets
 ,MapTimeNative,src/wasm/glue_tables.cpp,field_write,MapSeam::GetCellMeanHeight
 ,MapTimeNative,src/wasm/glue_tables.cpp,field_write,MapSeam::GetGroundHeight
 ,MapTimeNative,src/wasm/glue_tables.cpp,field_write,MapSeam::IsPadSlotFree
@@ -62402,11 +62841,13 @@ address,function,file,kind,target
 ,MapTimeNative,src/wasm/glue_tables.cpp,field_write,MapSeam::SnapWorldPosToFootprint
 ,MapTimeNative,src/wasm/glue_tables.cpp,field_write,MapSeam::UnitsInRange
 ,MapTimeNative,src/wasm/glue_tables.cpp,field_write,Seams::map
+,MapTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueMapTimedAllocateBuckets
 ,MapTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueMapTimedApply
 ,MapTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueMapTimedBuildAllPassMaps
 ,MapTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueMapTimedCanBuildAt
 ,MapTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueMapTimedCanPlaceFootprintAt
 ,MapTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueMapTimedCanPlaceUnitFootprint
+,MapTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueMapTimedFreeBuckets
 ,MapTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueMapTimedGetCellMeanHeight
 ,MapTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueMapTimedGetGroundHeight
 ,MapTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueMapTimedIsPadSlotFree
@@ -62430,11 +62871,13 @@ address,function,file,kind,target
 ,MapUseSeam,src/wasm/glue_tables.cpp,call,operator=
 ,MapUseSeam,src/wasm/glue_tables.cpp,deref_read,*MapSeam
 ,MapUseSeam,src/wasm/glue_tables.cpp,field_read,Seams::map
+,MapUseSeam,src/wasm/glue_tables.cpp,field_write,MapSeam::AllocateBuckets
 ,MapUseSeam,src/wasm/glue_tables.cpp,field_write,MapSeam::Apply
 ,MapUseSeam,src/wasm/glue_tables.cpp,field_write,MapSeam::BuildAllPassMaps
 ,MapUseSeam,src/wasm/glue_tables.cpp,field_write,MapSeam::CanBuildAt
 ,MapUseSeam,src/wasm/glue_tables.cpp,field_write,MapSeam::CanPlaceFootprintAt
 ,MapUseSeam,src/wasm/glue_tables.cpp,field_write,MapSeam::CanPlaceUnitFootprint
+,MapUseSeam,src/wasm/glue_tables.cpp,field_write,MapSeam::FreeBuckets
 ,MapUseSeam,src/wasm/glue_tables.cpp,field_write,MapSeam::GetCellMeanHeight
 ,MapUseSeam,src/wasm/glue_tables.cpp,field_write,MapSeam::GetGroundHeight
 ,MapUseSeam,src/wasm/glue_tables.cpp,field_write,MapSeam::IsPadSlotFree
@@ -62446,11 +62889,13 @@ address,function,file,kind,target
 ,MapUseSeam,src/wasm/glue_tables.cpp,field_write,MapSeam::SnapWorldPosToFootprint
 ,MapUseSeam,src/wasm/glue_tables.cpp,field_write,MapSeam::UnitsInRange
 ,MapUseSeam,src/wasm/glue_tables.cpp,field_write,Seams::map
+,MapUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueMapAllocateBuckets
 ,MapUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueMapApply
 ,MapUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueMapBuildAllPassMaps
 ,MapUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueMapCanBuildAt
 ,MapUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueMapCanPlaceFootprintAt
 ,MapUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueMapCanPlaceUnitFootprint
+,MapUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueMapFreeBuckets
 ,MapUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueMapGetCellMeanHeight
 ,MapUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueMapGetGroundHeight
 ,MapUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueMapIsPadSlotFree
@@ -62787,6 +63232,13 @@ address,function,file,kind,target
 ,MissionTimeNative,src/wasm/glue_tables.cpp,field_write,MissionSeam::GetNameSlot
 ,MissionTimeNative,src/wasm/glue_tables.cpp,field_write,MissionSeam::GetStartPosition
 ,MissionTimeNative,src/wasm/glue_tables.cpp,field_write,MissionSeam::HasMissionName
+,MissionTimeNative,src/wasm/glue_tables.cpp,field_write,MissionSeam::LoadCampaign
+,MissionTimeNative,src/wasm/glue_tables.cpp,field_write,MissionSeam::LoadMissionByName
+,MissionTimeNative,src/wasm/glue_tables.cpp,field_write,MissionSeam::RefreshMapList
+,MissionTimeNative,src/wasm/glue_tables.cpp,field_write,MissionSeam::SelectMission
+,MissionTimeNative,src/wasm/glue_tables.cpp,field_write,MissionSeam::SelectSchema
+,MissionTimeNative,src/wasm/glue_tables.cpp,field_write,MissionSeam::SetMissionType
+,MissionTimeNative,src/wasm/glue_tables.cpp,field_write,MissionSeam::SetMissionUnitPosition
 ,MissionTimeNative,src/wasm/glue_tables.cpp,field_write,Seams::mission
 ,MissionTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueMissionTimedCountMissionFeatures
 ,MissionTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueMissionTimedCountMissionUnits
@@ -62800,6 +63252,13 @@ address,function,file,kind,target
 ,MissionTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueMissionTimedGetNameSlot
 ,MissionTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueMissionTimedGetStartPosition
 ,MissionTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueMissionTimedHasMissionName
+,MissionTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueMissionTimedLoadCampaign
+,MissionTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueMissionTimedLoadMissionByName
+,MissionTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueMissionTimedRefreshMapList
+,MissionTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueMissionTimedSelectMission
+,MissionTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueMissionTimedSelectSchema
+,MissionTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueMissionTimedSetMissionType
+,MissionTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueMissionTimedSetMissionUnitPosition
 ,MissionTimeNative,src/wasm/glue_tables.cpp,function,
 ,MissionTimeNative,src/wasm/glue_tables.cpp,global_escape,s_missionTimed
 ,MissionTimeNative,src/wasm/glue_tables.cpp,global_read,g_seams
@@ -62827,6 +63286,13 @@ address,function,file,kind,target
 ,MissionUseSeam,src/wasm/glue_tables.cpp,field_write,MissionSeam::GetNameSlot
 ,MissionUseSeam,src/wasm/glue_tables.cpp,field_write,MissionSeam::GetStartPosition
 ,MissionUseSeam,src/wasm/glue_tables.cpp,field_write,MissionSeam::HasMissionName
+,MissionUseSeam,src/wasm/glue_tables.cpp,field_write,MissionSeam::LoadCampaign
+,MissionUseSeam,src/wasm/glue_tables.cpp,field_write,MissionSeam::LoadMissionByName
+,MissionUseSeam,src/wasm/glue_tables.cpp,field_write,MissionSeam::RefreshMapList
+,MissionUseSeam,src/wasm/glue_tables.cpp,field_write,MissionSeam::SelectMission
+,MissionUseSeam,src/wasm/glue_tables.cpp,field_write,MissionSeam::SelectSchema
+,MissionUseSeam,src/wasm/glue_tables.cpp,field_write,MissionSeam::SetMissionType
+,MissionUseSeam,src/wasm/glue_tables.cpp,field_write,MissionSeam::SetMissionUnitPosition
 ,MissionUseSeam,src/wasm/glue_tables.cpp,field_write,Seams::mission
 ,MissionUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueMissionCountMissionFeatures
 ,MissionUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueMissionCountMissionUnits
@@ -62840,6 +63306,13 @@ address,function,file,kind,target
 ,MissionUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueMissionGetNameSlot
 ,MissionUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueMissionGetStartPosition
 ,MissionUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueMissionHasMissionName
+,MissionUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueMissionLoadCampaign
+,MissionUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueMissionLoadMissionByName
+,MissionUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueMissionRefreshMapList
+,MissionUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueMissionSelectMission
+,MissionUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueMissionSelectSchema
+,MissionUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueMissionSetMissionType
+,MissionUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueMissionSetMissionUnitPosition
 ,MissionUseSeam,src/wasm/glue_tables.cpp,function,
 ,MissionUseSeam,src/wasm/glue_tables.cpp,global_escape,s_missionSeam
 ,MissionUseSeam,src/wasm/glue_tables.cpp,global_read,g_seams
@@ -65333,6 +65806,7 @@ address,function,file,kind,target
 ,PathfindingTimeNative,src/wasm/glue_tables.cpp,field_write,PathfindingSeam::Init
 ,PathfindingTimeNative,src/wasm/glue_tables.cpp,field_write,PathfindingSeam::Poll
 ,PathfindingTimeNative,src/wasm/glue_tables.cpp,field_write,PathfindingSeam::RegionSize
+,PathfindingTimeNative,src/wasm/glue_tables.cpp,field_write,PathfindingSeam::SetSearchScale
 ,PathfindingTimeNative,src/wasm/glue_tables.cpp,field_write,PathfindingSeam::Shutdown
 ,PathfindingTimeNative,src/wasm/glue_tables.cpp,field_write,PathfindingSeam::Step
 ,PathfindingTimeNative,src/wasm/glue_tables.cpp,field_write,PathfindingSeam::Submit
@@ -65342,6 +65816,7 @@ address,function,file,kind,target
 ,PathfindingTimeNative,src/wasm/glue_tables.cpp,fn_ref,GluePathfindingTimedInit
 ,PathfindingTimeNative,src/wasm/glue_tables.cpp,fn_ref,GluePathfindingTimedPoll
 ,PathfindingTimeNative,src/wasm/glue_tables.cpp,fn_ref,GluePathfindingTimedRegionSize
+,PathfindingTimeNative,src/wasm/glue_tables.cpp,fn_ref,GluePathfindingTimedSetSearchScale
 ,PathfindingTimeNative,src/wasm/glue_tables.cpp,fn_ref,GluePathfindingTimedShutdown
 ,PathfindingTimeNative,src/wasm/glue_tables.cpp,fn_ref,GluePathfindingTimedStep
 ,PathfindingTimeNative,src/wasm/glue_tables.cpp,fn_ref,GluePathfindingTimedSubmit
@@ -65360,6 +65835,7 @@ address,function,file,kind,target
 ,PathfindingUseSeam,src/wasm/glue_tables.cpp,field_write,PathfindingSeam::Init
 ,PathfindingUseSeam,src/wasm/glue_tables.cpp,field_write,PathfindingSeam::Poll
 ,PathfindingUseSeam,src/wasm/glue_tables.cpp,field_write,PathfindingSeam::RegionSize
+,PathfindingUseSeam,src/wasm/glue_tables.cpp,field_write,PathfindingSeam::SetSearchScale
 ,PathfindingUseSeam,src/wasm/glue_tables.cpp,field_write,PathfindingSeam::Shutdown
 ,PathfindingUseSeam,src/wasm/glue_tables.cpp,field_write,PathfindingSeam::Step
 ,PathfindingUseSeam,src/wasm/glue_tables.cpp,field_write,PathfindingSeam::Submit
@@ -65369,6 +65845,7 @@ address,function,file,kind,target
 ,PathfindingUseSeam,src/wasm/glue_tables.cpp,fn_ref,GluePathfindingInit
 ,PathfindingUseSeam,src/wasm/glue_tables.cpp,fn_ref,GluePathfindingPoll
 ,PathfindingUseSeam,src/wasm/glue_tables.cpp,fn_ref,GluePathfindingRegionSize
+,PathfindingUseSeam,src/wasm/glue_tables.cpp,fn_ref,GluePathfindingSetSearchScale
 ,PathfindingUseSeam,src/wasm/glue_tables.cpp,fn_ref,GluePathfindingShutdown
 ,PathfindingUseSeam,src/wasm/glue_tables.cpp,fn_ref,GluePathfindingStep
 ,PathfindingUseSeam,src/wasm/glue_tables.cpp,fn_ref,GluePathfindingSubmit
@@ -66262,9 +66739,16 @@ address,function,file,kind,target
 ,PlayersTimeNative,src/wasm/glue_tables.cpp,field_read,Seams::players
 ,PlayersTimeNative,src/wasm/glue_tables.cpp,field_write,PlayersSeam::Apply
 ,PlayersTimeNative,src/wasm/glue_tables.cpp,field_write,PlayersSeam::DeactivateConditions
+,PlayersTimeNative,src/wasm/glue_tables.cpp,field_write,PlayersSeam::DeleteConditions
+,PlayersTimeNative,src/wasm/glue_tables.cpp,field_write,PlayersSeam::FreeConditions
 ,PlayersTimeNative,src/wasm/glue_tables.cpp,field_write,PlayersSeam::Init
+,PlayersTimeNative,src/wasm/glue_tables.cpp,field_write,PlayersSeam::InitPlayerResources
 ,PlayersTimeNative,src/wasm/glue_tables.cpp,field_write,PlayersSeam::InitPlayers
+,PlayersTimeNative,src/wasm/glue_tables.cpp,field_write,PlayersSeam::NewConditions
+,PlayersTimeNative,src/wasm/glue_tables.cpp,field_write,PlayersSeam::RebuildAIFeatureCells
 ,PlayersTimeNative,src/wasm/glue_tables.cpp,field_write,PlayersSeam::RegionSize
+,PlayersTimeNative,src/wasm/glue_tables.cpp,field_write,PlayersSeam::RegisterConditions
+,PlayersTimeNative,src/wasm/glue_tables.cpp,field_write,PlayersSeam::SetupPlayerSlot
 ,PlayersTimeNative,src/wasm/glue_tables.cpp,field_write,PlayersSeam::Shutdown
 ,PlayersTimeNative,src/wasm/glue_tables.cpp,field_write,PlayersSeam::UpdatePlayerBody
 ,PlayersTimeNative,src/wasm/glue_tables.cpp,field_write,PlayersSeam::UpdatePlayerHead
@@ -66275,9 +66759,16 @@ address,function,file,kind,target
 ,PlayersTimeNative,src/wasm/glue_tables.cpp,field_write,Seams::players
 ,PlayersTimeNative,src/wasm/glue_tables.cpp,fn_ref,GluePlayersTimedApply
 ,PlayersTimeNative,src/wasm/glue_tables.cpp,fn_ref,GluePlayersTimedDeactivateConditions
+,PlayersTimeNative,src/wasm/glue_tables.cpp,fn_ref,GluePlayersTimedDeleteConditions
+,PlayersTimeNative,src/wasm/glue_tables.cpp,fn_ref,GluePlayersTimedFreeConditions
 ,PlayersTimeNative,src/wasm/glue_tables.cpp,fn_ref,GluePlayersTimedInit
+,PlayersTimeNative,src/wasm/glue_tables.cpp,fn_ref,GluePlayersTimedInitPlayerResources
 ,PlayersTimeNative,src/wasm/glue_tables.cpp,fn_ref,GluePlayersTimedInitPlayers
+,PlayersTimeNative,src/wasm/glue_tables.cpp,fn_ref,GluePlayersTimedNewConditions
+,PlayersTimeNative,src/wasm/glue_tables.cpp,fn_ref,GluePlayersTimedRebuildAIFeatureCells
 ,PlayersTimeNative,src/wasm/glue_tables.cpp,fn_ref,GluePlayersTimedRegionSize
+,PlayersTimeNative,src/wasm/glue_tables.cpp,fn_ref,GluePlayersTimedRegisterConditions
+,PlayersTimeNative,src/wasm/glue_tables.cpp,fn_ref,GluePlayersTimedSetupPlayerSlot
 ,PlayersTimeNative,src/wasm/glue_tables.cpp,fn_ref,GluePlayersTimedShutdown
 ,PlayersTimeNative,src/wasm/glue_tables.cpp,fn_ref,GluePlayersTimedUpdatePlayerBody
 ,PlayersTimeNative,src/wasm/glue_tables.cpp,fn_ref,GluePlayersTimedUpdatePlayerHead
@@ -66297,9 +66788,16 @@ address,function,file,kind,target
 ,PlayersUseSeam,src/wasm/glue_tables.cpp,field_read,Seams::players
 ,PlayersUseSeam,src/wasm/glue_tables.cpp,field_write,PlayersSeam::Apply
 ,PlayersUseSeam,src/wasm/glue_tables.cpp,field_write,PlayersSeam::DeactivateConditions
+,PlayersUseSeam,src/wasm/glue_tables.cpp,field_write,PlayersSeam::DeleteConditions
+,PlayersUseSeam,src/wasm/glue_tables.cpp,field_write,PlayersSeam::FreeConditions
 ,PlayersUseSeam,src/wasm/glue_tables.cpp,field_write,PlayersSeam::Init
+,PlayersUseSeam,src/wasm/glue_tables.cpp,field_write,PlayersSeam::InitPlayerResources
 ,PlayersUseSeam,src/wasm/glue_tables.cpp,field_write,PlayersSeam::InitPlayers
+,PlayersUseSeam,src/wasm/glue_tables.cpp,field_write,PlayersSeam::NewConditions
+,PlayersUseSeam,src/wasm/glue_tables.cpp,field_write,PlayersSeam::RebuildAIFeatureCells
 ,PlayersUseSeam,src/wasm/glue_tables.cpp,field_write,PlayersSeam::RegionSize
+,PlayersUseSeam,src/wasm/glue_tables.cpp,field_write,PlayersSeam::RegisterConditions
+,PlayersUseSeam,src/wasm/glue_tables.cpp,field_write,PlayersSeam::SetupPlayerSlot
 ,PlayersUseSeam,src/wasm/glue_tables.cpp,field_write,PlayersSeam::Shutdown
 ,PlayersUseSeam,src/wasm/glue_tables.cpp,field_write,PlayersSeam::UpdatePlayerBody
 ,PlayersUseSeam,src/wasm/glue_tables.cpp,field_write,PlayersSeam::UpdatePlayerHead
@@ -66310,9 +66808,16 @@ address,function,file,kind,target
 ,PlayersUseSeam,src/wasm/glue_tables.cpp,field_write,Seams::players
 ,PlayersUseSeam,src/wasm/glue_tables.cpp,fn_ref,GluePlayersApply
 ,PlayersUseSeam,src/wasm/glue_tables.cpp,fn_ref,GluePlayersDeactivateConditions
+,PlayersUseSeam,src/wasm/glue_tables.cpp,fn_ref,GluePlayersDeleteConditions
+,PlayersUseSeam,src/wasm/glue_tables.cpp,fn_ref,GluePlayersFreeConditions
 ,PlayersUseSeam,src/wasm/glue_tables.cpp,fn_ref,GluePlayersInit
+,PlayersUseSeam,src/wasm/glue_tables.cpp,fn_ref,GluePlayersInitPlayerResources
 ,PlayersUseSeam,src/wasm/glue_tables.cpp,fn_ref,GluePlayersInitPlayers
+,PlayersUseSeam,src/wasm/glue_tables.cpp,fn_ref,GluePlayersNewConditions
+,PlayersUseSeam,src/wasm/glue_tables.cpp,fn_ref,GluePlayersRebuildAIFeatureCells
 ,PlayersUseSeam,src/wasm/glue_tables.cpp,fn_ref,GluePlayersRegionSize
+,PlayersUseSeam,src/wasm/glue_tables.cpp,fn_ref,GluePlayersRegisterConditions
+,PlayersUseSeam,src/wasm/glue_tables.cpp,fn_ref,GluePlayersSetupPlayerSlot
 ,PlayersUseSeam,src/wasm/glue_tables.cpp,fn_ref,GluePlayersShutdown
 ,PlayersUseSeam,src/wasm/glue_tables.cpp,fn_ref,GluePlayersUpdatePlayerBody
 ,PlayersUseSeam,src/wasm/glue_tables.cpp,fn_ref,GluePlayersUpdatePlayerHead
@@ -78820,21 +79325,26 @@ address,function,file,kind,target
 ,UnitsTimeNative,src/wasm/glue_tables.cpp,field_write,UnitsSeam::CanRepair
 ,UnitsTimeNative,src/wasm/glue_tables.cpp,field_write,UnitsSeam::CreateFactoryIndex
 ,UnitsTimeNative,src/wasm/glue_tables.cpp,field_write,UnitsSeam::CreateUnit
+,UnitsTimeNative,src/wasm/glue_tables.cpp,field_write,UnitsSeam::FindMissionUnit
 ,UnitsTimeNative,src/wasm/glue_tables.cpp,field_write,UnitsSeam::FindUnitType
 ,UnitsTimeNative,src/wasm/glue_tables.cpp,field_write,UnitsSeam::FindUnitTypeId
 ,UnitsTimeNative,src/wasm/glue_tables.cpp,field_write,UnitsSeam::FreeFactoryIndex
 ,UnitsTimeNative,src/wasm/glue_tables.cpp,field_write,UnitsSeam::GetFactoriesInRadius
 ,UnitsTimeNative,src/wasm/glue_tables.cpp,field_write,UnitsSeam::GetMovementLimits
 ,UnitsTimeNative,src/wasm/glue_tables.cpp,field_write,UnitsSeam::InitUnitCategories
+,UnitsTimeNative,src/wasm/glue_tables.cpp,field_write,UnitsSeam::KillAllUnits
 ,UnitsTimeNative,src/wasm/glue_tables.cpp,field_write,UnitsSeam::KillUnit
+,UnitsTimeNative,src/wasm/glue_tables.cpp,field_write,UnitsSeam::KillUnitsOfType
 ,UnitsTimeNative,src/wasm/glue_tables.cpp,field_write,UnitsSeam::LoadDownloadMenus
 ,UnitsTimeNative,src/wasm/glue_tables.cpp,field_write,UnitsSeam::LoadUnitTypes
 ,UnitsTimeNative,src/wasm/glue_tables.cpp,field_write,UnitsSeam::RefreshFactoryIndex
+,UnitsTimeNative,src/wasm/glue_tables.cpp,field_write,UnitsSeam::ReloadUnitType
 ,UnitsTimeNative,src/wasm/glue_tables.cpp,field_write,UnitsSeam::UnitRefGet
 ,UnitsTimeNative,src/wasm/glue_tables.cpp,field_write,UnitsSeam::UnitRefInit
 ,UnitsTimeNative,src/wasm/glue_tables.cpp,field_write,UnitsSeam::UnitRefSetUnit
 ,UnitsTimeNative,src/wasm/glue_tables.cpp,field_write,UnitsSeam::UnitRefSetValue
 ,UnitsTimeNative,src/wasm/glue_tables.cpp,field_write,UnitsSeam::UnitRefUnlink
+,UnitsTimeNative,src/wasm/glue_tables.cpp,field_write,UnitsSeam::UnitTypeSetAddTypeOrCategory
 ,UnitsTimeNative,src/wasm/glue_tables.cpp,field_write,UnitsSeam::UpdateAllUnits
 ,UnitsTimeNative,src/wasm/glue_tables.cpp,field_write,UnitsSeam::UpdateUnitBody
 ,UnitsTimeNative,src/wasm/glue_tables.cpp,field_write,UnitsSeam::UpdateUnitHead
@@ -78848,21 +79358,26 @@ address,function,file,kind,target
 ,UnitsTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueUnitsTimedCanRepair
 ,UnitsTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueUnitsTimedCreateFactoryIndex
 ,UnitsTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueUnitsTimedCreateUnit
+,UnitsTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueUnitsTimedFindMissionUnit
 ,UnitsTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueUnitsTimedFindUnitType
 ,UnitsTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueUnitsTimedFindUnitTypeId
 ,UnitsTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueUnitsTimedFreeFactoryIndex
 ,UnitsTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueUnitsTimedGetFactoriesInRadius
 ,UnitsTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueUnitsTimedGetMovementLimits
 ,UnitsTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueUnitsTimedInitUnitCategories
+,UnitsTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueUnitsTimedKillAllUnits
 ,UnitsTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueUnitsTimedKillUnit
+,UnitsTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueUnitsTimedKillUnitsOfType
 ,UnitsTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueUnitsTimedLoadDownloadMenus
 ,UnitsTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueUnitsTimedLoadUnitTypes
 ,UnitsTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueUnitsTimedRefreshFactoryIndex
+,UnitsTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueUnitsTimedReloadUnitType
 ,UnitsTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueUnitsTimedUnitRefGet
 ,UnitsTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueUnitsTimedUnitRefInit
 ,UnitsTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueUnitsTimedUnitRefSetUnit
 ,UnitsTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueUnitsTimedUnitRefSetValue
 ,UnitsTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueUnitsTimedUnitRefUnlink
+,UnitsTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueUnitsTimedUnitTypeSetAddTypeOrCategory
 ,UnitsTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueUnitsTimedUpdateAllUnits
 ,UnitsTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueUnitsTimedUpdateUnitBody
 ,UnitsTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueUnitsTimedUpdateUnitHead
@@ -78887,21 +79402,26 @@ address,function,file,kind,target
 ,UnitsUseSeam,src/wasm/glue_tables.cpp,field_write,UnitsSeam::CanRepair
 ,UnitsUseSeam,src/wasm/glue_tables.cpp,field_write,UnitsSeam::CreateFactoryIndex
 ,UnitsUseSeam,src/wasm/glue_tables.cpp,field_write,UnitsSeam::CreateUnit
+,UnitsUseSeam,src/wasm/glue_tables.cpp,field_write,UnitsSeam::FindMissionUnit
 ,UnitsUseSeam,src/wasm/glue_tables.cpp,field_write,UnitsSeam::FindUnitType
 ,UnitsUseSeam,src/wasm/glue_tables.cpp,field_write,UnitsSeam::FindUnitTypeId
 ,UnitsUseSeam,src/wasm/glue_tables.cpp,field_write,UnitsSeam::FreeFactoryIndex
 ,UnitsUseSeam,src/wasm/glue_tables.cpp,field_write,UnitsSeam::GetFactoriesInRadius
 ,UnitsUseSeam,src/wasm/glue_tables.cpp,field_write,UnitsSeam::GetMovementLimits
 ,UnitsUseSeam,src/wasm/glue_tables.cpp,field_write,UnitsSeam::InitUnitCategories
+,UnitsUseSeam,src/wasm/glue_tables.cpp,field_write,UnitsSeam::KillAllUnits
 ,UnitsUseSeam,src/wasm/glue_tables.cpp,field_write,UnitsSeam::KillUnit
+,UnitsUseSeam,src/wasm/glue_tables.cpp,field_write,UnitsSeam::KillUnitsOfType
 ,UnitsUseSeam,src/wasm/glue_tables.cpp,field_write,UnitsSeam::LoadDownloadMenus
 ,UnitsUseSeam,src/wasm/glue_tables.cpp,field_write,UnitsSeam::LoadUnitTypes
 ,UnitsUseSeam,src/wasm/glue_tables.cpp,field_write,UnitsSeam::RefreshFactoryIndex
+,UnitsUseSeam,src/wasm/glue_tables.cpp,field_write,UnitsSeam::ReloadUnitType
 ,UnitsUseSeam,src/wasm/glue_tables.cpp,field_write,UnitsSeam::UnitRefGet
 ,UnitsUseSeam,src/wasm/glue_tables.cpp,field_write,UnitsSeam::UnitRefInit
 ,UnitsUseSeam,src/wasm/glue_tables.cpp,field_write,UnitsSeam::UnitRefSetUnit
 ,UnitsUseSeam,src/wasm/glue_tables.cpp,field_write,UnitsSeam::UnitRefSetValue
 ,UnitsUseSeam,src/wasm/glue_tables.cpp,field_write,UnitsSeam::UnitRefUnlink
+,UnitsUseSeam,src/wasm/glue_tables.cpp,field_write,UnitsSeam::UnitTypeSetAddTypeOrCategory
 ,UnitsUseSeam,src/wasm/glue_tables.cpp,field_write,UnitsSeam::UpdateAllUnits
 ,UnitsUseSeam,src/wasm/glue_tables.cpp,field_write,UnitsSeam::UpdateUnitBody
 ,UnitsUseSeam,src/wasm/glue_tables.cpp,field_write,UnitsSeam::UpdateUnitHead
@@ -78915,21 +79435,26 @@ address,function,file,kind,target
 ,UnitsUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueUnitsCanRepair
 ,UnitsUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueUnitsCreateFactoryIndex
 ,UnitsUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueUnitsCreateUnit
+,UnitsUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueUnitsFindMissionUnit
 ,UnitsUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueUnitsFindUnitType
 ,UnitsUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueUnitsFindUnitTypeId
 ,UnitsUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueUnitsFreeFactoryIndex
 ,UnitsUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueUnitsGetFactoriesInRadius
 ,UnitsUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueUnitsGetMovementLimits
 ,UnitsUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueUnitsInitUnitCategories
+,UnitsUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueUnitsKillAllUnits
 ,UnitsUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueUnitsKillUnit
+,UnitsUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueUnitsKillUnitsOfType
 ,UnitsUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueUnitsLoadDownloadMenus
 ,UnitsUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueUnitsLoadUnitTypes
 ,UnitsUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueUnitsRefreshFactoryIndex
+,UnitsUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueUnitsReloadUnitType
 ,UnitsUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueUnitsUnitRefGet
 ,UnitsUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueUnitsUnitRefInit
 ,UnitsUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueUnitsUnitRefSetUnit
 ,UnitsUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueUnitsUnitRefSetValue
 ,UnitsUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueUnitsUnitRefUnlink
+,UnitsUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueUnitsUnitTypeSetAddTypeOrCategory
 ,UnitsUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueUnitsUpdateAllUnits
 ,UnitsUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueUnitsUpdateUnitBody
 ,UnitsUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueUnitsUpdateUnitHead

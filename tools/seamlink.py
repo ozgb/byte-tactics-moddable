@@ -102,6 +102,9 @@ slots, engine and allowed indirect calls. It fails, for each pilot, on:
                 The WASM glue's imports of the set-up slots that a recorded load slot of a module calls (players' InitPlayers calls FindOrLoadFeatureType,
                 CreateUnitIndex, CreateFactoryIndex, CreatePlayerAI, CreateSquads, CreateSquadManager and LoadProfiles, and los_radar's LoadTntMap calls InitFeatureAnimPool,
                 LoadFeatureType, PlaceMissionFeatures, StampFeatureMetal and AllocateBuckets) are listed callers too: GlueImport<Module><Slot> of src/wasm/glue_tables.cpp.
+                So are the imports of the set-up slots that the set-up slots exported since #1966 call (the mission's load calls NewConditions,
+                RegisterConditions and DeleteConditions, players' RebuildAIFeatureCells calls ai's RebuildFeatureCells, and ai's LoadProfiles calls
+                UnitTypeSetAddTypeOrCategory).
                 Los_radar's set-up slots, LoadTntMap, InitRadar, FreeRadar, FreeMapResources, CreateUnitIndex, FreeUnitIndex, LoadMappingData and SaveMappingData, run outside the tick too;
                 their callers are LoadBattleAssets and ShutdownIngameSystems (src/game/game_state.cpp), FreePlayers and InitPlayerSlot (src/game/players.cpp) and LoadSavedGameState and SaveGameFile (src/game/settings_campaign.cpp).
                 Map's set-up slots, BuildAllPassMaps, FreePassMaps, LoadMetalPlotmap, LoadPlayerFeaturesPlotmap,
@@ -369,7 +372,10 @@ PLAYERS = Pilot(
     setup=("LoadDefaultAIScript", "InitPlayers", "FreePlayers", "InitPlayerResources", "LoadPlayerControllers", "LoadPlayers", "SavePlayers",
            "RebuildAIFeatureCells", "SetupPlayerSlot", "DeactivateConditions", "LoadConditions", "SaveConditions", "RegisterConditions",
            "FreeConditions", "DeleteConditions", "NewConditions"),
-    setup_callers=(("ApplySlotsToGamePlayers", "src/frontend/skirmish_menu.cpp"), ("CampaignSetupFrame", "src/game/main_loop.cpp"),
+    setup_callers=(("GlueImportPlayersNewConditions", "src/wasm/glue_tables.cpp"),
+                   ("GlueImportPlayersRegisterConditions", "src/wasm/glue_tables.cpp"),
+                   ("GlueImportPlayersDeleteConditions", "src/wasm/glue_tables.cpp"),
+                   ("ApplySlotsToGamePlayers", "src/frontend/skirmish_menu.cpp"), ("CampaignSetupFrame", "src/game/main_loop.cpp"),
                    ("CmdKill", "src/game/console_commands.cpp"), ("CreateMissionUnits", "src/units/unit_commands.cpp"),
                    ("LoadBattleAssets", "src/game/game_state.cpp"), ("LoadMatch", "src/game/game_load.cpp"),
                    ("LoadSavedGameState", "src/game/settings_campaign.cpp"), ("Mission::LoadMission", "src/mission/map_list.cpp"),
@@ -388,6 +394,7 @@ AI = Pilot(
                    ("GlueImportAiCreateSquadManager", "src/wasm/glue_tables.cpp"),
                    ("GlueImportAiCreateSquads", "src/wasm/glue_tables.cpp"),
                    ("GlueImportAiLoadProfiles", "src/wasm/glue_tables.cpp"),
+                   ("GlueImportAiRebuildFeatureCells", "src/wasm/glue_tables.cpp"),
                    ("CmdPrintWeights", "src/game/console_commands.cpp"), ("CmdReloadAIProfiles", "src/game/console_commands.cpp"),
                    ("FreePlayers", "src/game/players.cpp"),
                    ("InitPlayerSlot", "src/game/players.cpp"), ("InitPlayers", "src/game/players.cpp"),
@@ -453,6 +460,7 @@ UNITS = Pilot(
            "FreeUnitTypes", "LoadDownloadMenus", "FreeDownloadMenus", "FreeMovementClasses", "InitUnitCategories", "FreeUnitCategories",
            "KillAllUnits", "KillUnitsOfType", "ReloadUnitType", "KillUnit", "LoadUnits", "SaveUnits", "CreateFactoryIndex", "FreeFactoryIndex"),
     setup_callers=(("GlueImportUnitsCreateFactoryIndex", "src/wasm/glue_tables.cpp"),
+                   ("GlueImportUnitsUnitTypeSetAddTypeOrCategory", "src/wasm/glue_tables.cpp"),
                    ("LoadBattleAssets", "src/game/game_state.cpp"), ("ShutdownIngameSystems", "src/game/game_state.cpp"),
                    ("ShutdownGame", "src/game/game_state.cpp"), ("CmdKill", "src/game/console_commands.cpp"),
                    ("CmdLimitSlot", "src/game/console_commands.cpp"), ("CmdReload", "src/game/console_commands.cpp"),

@@ -682,7 +682,7 @@ def slot_thunk(w, subsystem, index, slot, glue):
             continue
         if not pointer(ctype):
             field = scalar_field(ctype)
-            cast ={"f64": "(double)", "f32": "(float)", "i32": "(int)"}[field]
+            cast = {"f64": "(double)", "f32": "(float)", "i32": "(int)"}[field]
             w(f"    slotArgs[{i}].{field} = {cast}{name};")
             continue
         base = pointee(ctype).replace("const ", "").strip()

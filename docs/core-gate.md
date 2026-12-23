@@ -448,7 +448,10 @@ word (`docs/module-abi.md`, section 19, "The block size") and allocates only bel
 **The files directory.** The fourth argument of `replay`, when there is one, names a directory of the inputs whose files the
 replay's files service serves as loose files, as the game serves the files of its directory (`docs/module-abi.md`, section
 9.1): a path a service is given is a path below it, and the directory holds no archive. A call with a fourth argument has a
-third, 0 for the default block size. Without one, a replay reads no file.
+third, 0 for the default block size. Without one, a replay reads no file. The repository stores a TDF file of such a
+directory as `<name>.tdf.txt`, since it refuses files of the game's data formats, and the gate gives it to the core as
+`<name>.tdf`: the inputs directory holds `host/tdf/gamedata/walk.tdf` where `reference/core/` holds
+`host/tdf/gamedata/walk.tdf.txt`, with the same bytes.
 
 **Loads and the seal** (`docs/module-abi.md`, sections 18.4 and 18.5). A call line whose tick is `-` or 0 is a call of the
 match load, which runs before tick 1: `LoadAlloc` is legal in it, and the core seals what the load allocated when it returns.
@@ -596,8 +599,9 @@ recording's lines have run out is not judged: no vector makes one.
 **The parser vectors** (`docs/module-abi.md`, sections 9.3 and 19, "The parsers in the engine module"). Once a call's
 recorded import lines have run out, the core answers `BuildDataPath`, the seven TDF services and the four GAF services
 itself, as the engine module answers them, and the value lists the `i` line of each such call with its arguments; the
-record a TDF call names is `rec#N`, numbered in the order the parse makes the records (the root first, then each record
-before the records inside it, in the order of the file), and the handles the module holds are those of section 8.1. Each
+record a TDF call names is `rec#N`, numbered from 1 over the whole replay in the order the parses make the records (the
+root first, then each record before the records inside it, in the order of the file, so the records of a second load
+continue the count), and the handles the module holds are those of section 8.1. Each
 vector replays `call 0 LoadMeteorDefaults` of `subsystem wind_meteors 3.1`, with no import line, against a fixture shaped
 as the refusal vectors' (above), which reads hand-written TDF files from the files directory `host/tdf/` and shows what
 the services answered in the `params` fields it writes: a sum of results by digits, or a text the module read and passed
@@ -617,7 +621,8 @@ and `bad.tdf` holds a record whose field has no `=`.
 | `tdf_flags` | writes -1 in the flags word after `TdfFile_Construct`, loads `walk.tdf`, selects `Meteor` and shows the three words | `o params.radius 1`, `density` 1, `duration` 2 and `interval` 0: the root and the current record are the handles 1 and 2, and the flags word is 0 after the load |
 | `tdf_parse_error` | loads `gamedata\bad.tdf` | `{"error": "fatal", "modules": ["wind_meteors"], "message": "Parse error in .TDF File! Data field - '=' not found - name = 'Meteor' from file gamedata\\bad.tdf"}` |
 | `tdf_destruct` | loads `walk.tdf`, selects `Meteor`, destructs the file, then reads `Radius` of the record it had selected | `{"error": "import", "modules": ["wind_meteors"], "message": "import TdfRecord_GetFieldInt: unknown handle 2"}`: `TdfFile_Destruct` releases the handles of the file's records |
-| `tdf_handles_full` | loads `gamedata\many.tdf` and selects `r0`, `r1` and on, each twice, so that each is current | `{"error": "glue", "modules": ["wind_meteors"], "message": "wind_meteors: the handle table is full"}`: the root and 31 records fill the table, and the 32nd record is the 33rd handle |
+| `tdf_reload` | loads `walk.tdf`, selects `Meteor`, loads `walk.tdf` again into the same file, selects `Inner`, then `Other` and reads its `Radius`, selects `Meteor` twice and reads its `Radius` and `Weapon` | `o params.weapon "Hailstone"`, `o params.radius 1110101`, `density` 3 and `duration` 250, and the reads name `rec#10` and `rec#7`: the second load frees the first load's records and leaves no record current (so `Inner` is looked for in the new root and not found), and the reads answer from the new records |
+| `tdf_handles_full` | loads `gamedata\many.tdf` and selects `r0`, `r1` and on from the root, each followed by a second select of the same name, which looks inside the record just selected, finds no such child and leaves no record current, so that the next select looks in the root again | `{"error": "glue", "modules": ["wind_meteors"], "message": "wind_meteors: the handle table is full"}`: the root and 31 records fill the table, and the 32nd record is the 33rd handle |
 | `build_data_path` | `BuildDataPath` of `gamedata` and `meteor.old` with `tdf`, an empty extension and none, and of `game.data` and `meteor` with `tdf`, then loads each path | the paths `"gamedata\\meteor.tdf"`, `"gamedata\\meteor.old"` twice and `"game.tdf"`, and `o params.radius 100` and `density` 1: the extension replaces the text from the path's last full stop, which is `dir`'s when the name has none, and no language directory is tried |
 | `gaf_own` | `InitMeteors` (a load call) builds a frame table of three frames with `LoadAlloc`, durations 2, 1 and 3 and the loop flag set; `LoadMeteorDefaults` calls `GetGafFrame` of indexes 2, 3 and -1, `InitGafSequence` at index 1, `StepGafSequence` four times and `GetGafSequenceFrame` | `o params.weapon "B"`, `o params.radius 1611`, `density` 111, `duration` 11001 and `interval` 2: the third frame's address, 0 past the count and for a negative index, the cursor at index 1 with 1 tick and the loop flag, the steps' results, and the first frame with 2 ticks after the sequence loops |
 | `gaf_not_load_address` | the table's first frame address is 0x14000000, inside the load region but past its fill mark, and `LoadMeteorDefaults` calls `GetGafFrame` of index 0 | `{"error": "fatal", "modules": ["wind_meteors"], "message": "load_data: 14000000 is not a load address"}` |

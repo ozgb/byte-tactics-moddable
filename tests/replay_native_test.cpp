@@ -2436,6 +2436,8 @@ static bool CoreAnswersService()
 
 char* CoreBuildDataPath(char* buf, const char* dir, const char* name, const char* ext)
 {
+    if (buf == nullptr || dir == nullptr || name == nullptr)
+        return nullptr;
     strcpy(buf, dir);
     strcat(buf, "\\");
     strcat(buf, name);

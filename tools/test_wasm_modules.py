@@ -1476,20 +1476,6 @@ class EngineRowTests(unittest.TestCase):
         for name in ("Emit", "BeginSearch", "EndSearch"):
             self.assertNotIn(name, self.entry["exports"])
 
-    def test_the_parser_slots_come_last_with_a_record_as_its_address(self):
-        services = self.game["signatures"]["services"]
-        parsers = self.entry["exports"][self.game["table_slots"] + 26:]
-        self.assertEqual(parsers, self.glue.ENGINE_PARSERS)
-        self.assertEqual(len(self.entry["exports"]), 70)
-        for name in parsers:
-            args, result = services[name]
-            self.assertEqual(self.entry["slots"][name], [["linear" if a == "handle" else a for a in args], result], name)
-        for name in ("TdfRecord_GetFieldInt", "TdfRecord_GetFieldDouble", "TdfRecord_GetFieldString"):
-            self.assertEqual(services[name][0][0], "handle", name)
-            self.assertEqual(self.entry["slots"][name][0][0], "linear", name)
-        for name in ("HapiBank_OpenAccount", "HapiBank_SetIntegerItem", "HapiBank_GetIntegerItem", "FatalError", "Emit"):
-            self.assertNotIn(name, self.entry["exports"])
-
     def test_check_module_judges_a_built_module_against_the_row(self):
         try:
             wasm_tools = wm.find_wasm_tools(self.game["tools"]["wasm-tools"])

@@ -1066,6 +1066,18 @@
   ]
  },
  {
+  "name": "tdf_reload",
+  "calls": [
+   [
+    "replay",
+    "host/tdf_reload.txt",
+    "host/wind_meteors_tdf_reload.wasm",
+    "0",
+    "host/tdf"
+   ]
+  ]
+ },
+ {
   "name": "tdf_handles_full",
   "calls": [
    [

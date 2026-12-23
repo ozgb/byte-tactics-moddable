@@ -853,6 +853,20 @@ class Made(unittest.TestCase):
             coregate.make_inputs(where, self.module)
         self.assertEqual((where / "raster-made" / "alpha.txt").read_text(), LIST_TEXT)
 
+    def test_a_stored_tdf_fixture_is_served_under_its_tdf_name(self) -> None:
+        with mock.patch.object(coregate, "VECTORS", self.vectors):
+            (self.vectors / "host" / "tdf").mkdir(parents=True)
+            (self.vectors / "host" / "tdf" / "walk.tdf.txt").write_text("[A]\n{\n}\n")
+            (self.vectors / "host" / "plain.txt").write_text("kept")
+            where = self.where / "inputs"
+            where.mkdir()
+            coregate.make_inputs(where, self.module)
+        self.assertEqual((where / "host" / "tdf" / "walk.tdf").read_text(), "[A]\n{\n}\n")
+        self.assertFalse((where / "host" / "tdf" / "walk.tdf.txt").exists())
+        self.assertEqual((where / "host" / "plain.txt").read_text(), "kept")
+        for stored in coregate.VECTORS.rglob("*"):
+            self.assertNotEqual(stored.suffix.lower(), ".tdf", stored)
+
     def test_the_trusted_adapter_answers_from_the_stored_frames(self) -> None:
         import coreadapter
         calls, out = self.where / "calls", self.where / "out"

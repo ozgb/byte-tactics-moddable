@@ -138,13 +138,25 @@ def calls_text(calls: list[list[str]]) -> str:
     return "".join("\t".join(c) + "\n" for c in calls)
 
 
+GAME_DATA_STORED = ".tdf.txt"
+
+
+def served_path(dest: Path) -> Path:
+    """Where the inputs directory holds a stored vector file: a TDF fixture is stored as NAME.tdf.txt, since the repository
+    refuses game data extensions (ci.yml, "No game data or Microsoft software"), and the core reads it as NAME.tdf
+    (docs/core-gate.md, "The files directory")."""
+    if dest.name.lower().endswith(GAME_DATA_STORED):
+        return dest.with_name(dest.name[:-len(".txt")])
+    return dest
+
+
 def make_inputs(where: Path, module: Path, raster: bool = False) -> None:
     """The inputs directory: reference/core/ with each .xz unpacked, the trace schema and the module, and with `raster`
     the stored display lists unpacked as raster/<scenario>.txt (the frames and their hashes stay on the host)."""
     for src in VECTORS.rglob("*"):
         if src.is_dir() or src.parent == VECTORS:
             continue
-        dest = where / src.relative_to(VECTORS)
+        dest = served_path(where / src.relative_to(VECTORS))
         dest.parent.mkdir(parents=True, exist_ok=True)
         if src.suffix == ".xz":
             dest.with_suffix("").write_bytes(lzma.decompress(src.read_bytes()))

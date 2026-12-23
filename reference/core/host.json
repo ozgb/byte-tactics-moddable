@@ -741,6 +741,13 @@
   "results": [
    ["replay", {"error": "import", "modules": ["wind_meteors"], "message": "import TdfRecord_GetFieldInt: unknown handle 2"}]
   ]},
+ {"name": "tdf_reload",
+  "calls": [
+   ["replay", "host/tdf_reload.txt", "host/wind_meteors_tdf_reload.wasm", "0", "host/tdf"]
+  ],
+  "results": [
+   ["replay", [["i services.TdfFile_Construct file#1", "i services.TdfFile_LoadFile file#1 \"gamedata\\\\walk.tdf\"", "i services.TdfFile_SelectRecord file#1 \"Meteor\"", "i services.TdfFile_LoadFile file#1 \"gamedata\\\\walk.tdf\"", "i services.TdfFile_SelectRecord file#1 \"Inner\"", "i services.TdfFile_SelectRecord file#1 \"Other\"", "i services.TdfRecord_GetFieldInt rec#10 \"Radius\" -1", "i services.TdfFile_SelectRecord file#1 \"Meteor\"", "i services.TdfFile_SelectRecord file#1 \"Meteor\"", "i services.TdfRecord_GetFieldInt rec#7 \"Radius\" -1", "i services.TdfRecord_GetFieldString rec#7 \"Weapon\" 32 null", "o params.weapon \"Hailstone\"", "o params.radius 1110101", "o params.density f32:0x40400000", "o params.duration f32:0x437a0000", "o params.interval f32:0x00000000"]]]
+  ]},
  {"name": "tdf_handles_full",
   "calls": [
    ["replay", "host/tdf_handles_full.txt", "host/wind_meteors_tdf_handles_full.wasm", "0", "host/tdf"]

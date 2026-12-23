@@ -115,15 +115,31 @@ void Own(CoreTdfRecord* record)
         Own(*child);
 }
 
-void Disown(CoreTdfRecord* record)
+void Collect(CoreTdfRecord* record, std::vector<const void*>& tree)
 {
     if (record == nullptr)
         return;
-    Is is = { record };
-    s_records.erase(std::remove_if(s_records.begin(), s_records.end(), is), s_records.end());
+    tree.push_back(record);
     for (CoreTdfRecord** child = record->children.first; child != nullptr && child < record->children.last; child++)
-        Disown(*child);
+        Collect(*child, tree);
 }
+
+void Forget(const std::vector<const void*>& tree)
+{
+    for (size_t i = 0; i < tree.size(); i++) {
+        Is is = { tree[i] };
+        s_records.erase(std::remove_if(s_records.begin(), s_records.end(), is), s_records.end());
+    }
+}
+
+void Disown(CoreTdfRecord* record)
+{
+    std::vector<const void*> tree;
+    Collect(record, tree);
+    Forget(tree);
+}
+
+char s_unchanged;
 
 bool Owned(const void* record)
 {
@@ -164,14 +180,19 @@ int CoreTdfLoadFile(void* file, const char* path)
     CoreTdfFile* f = (CoreTdfFile*)file;
     if (!Owned(f->root) || !Owned(f->current))
         return 0;
-    CoreTdfRecord* before = f->root;
+    std::vector<const void*> before;
+    Collect(f->root, before);
+    CoreTdfRecord* current = f->current;
+    f->current = (CoreTdfRecord*)&s_unchanged;
     int result = 0;
     s_parsing = true;
     if (setjmp(s_parseFailed) == 0)
         result = f->LoadFile(path);
     s_parsing = false;
-    if (f->root != before) {
-        Disown(before);
+    if (f->current == (CoreTdfRecord*)&s_unchanged) {
+        f->current = current;
+    } else {
+        Forget(before);
         Own(f->root);
     }
     f->flags = 0;

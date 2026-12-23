@@ -128,7 +128,7 @@ integer.
 | Call | Arguments | Value |
 | --- | --- | --- |
 | `srand` | stream, seed | seeds the stream: its word afterwards |
-| `rand` | stream | `GameRand`: `[value, word]`, the value drawn and the stream's word afterwards |
+| `rand` | stream | `GameRand`: `[value, word]`, the value drawn and the stream's word afterwards; a stream given as a decimal number other than 0 and 1 is none (`docs/module-abi.md`, section 9.3, a malformed argument): `[0, null]`, and no word changes |
 | `shuffle` | stream, d | one draw of a shuffle from the stream for a range of `d` (the draw of a shuffle that widens the value 15 bits at a time while the range is above 0x7fff, and returns it modulo `d`): `[value, word]` |
 | `seed` | seed | seeds the generator: its word afterwards |
 | `int` | range | `RandomInt(range)`: `[value, word]` (a range below 2 gives 0 and leaves the word alone) |
@@ -138,24 +138,60 @@ Every vector seeds each stream and the generator before it draws from them, so t
 not judged. These are the words a trace hashes as `rng.crtHoldrand` (the `main` stream) and the Park-Miller state of `rng` (the
 generator); the `load` stream is in no row.
 
+`stream-invalid` draws from the streams 2, 3 and 4294967295 between seeding and drawing from the two streams, and its
+`state` shows that the three words are as seeded. `long-load` draws 400 values from the load stream, and
+`load-reseed-keeps-main` reseeds the load stream between draws of the main stream, which goes on as if it had not.
+
 ### events
 
-The queue is the one of `docs/sim-events.md`. A record is written `[kind, flags, tick, [six arguments]]`, each an
-unsigned integer. A run starts in test mode, with the tick counter 0 and the queue empty.
+The queue is the one of `docs/sim-events.md`, and the radar arena and the load brackets are the engine module's
+(`docs/module-abi.md`, section 19, "What each slot does" and "The load bracket"). A record is written `[kind, flags, tick,
+[six arguments]]`, each an unsigned integer. A run starts in test mode, with the tick counter 0, the queue and the arena
+empty, no bracket of the load open and the load region (the game manifest's `load_data`, 67108864 bytes) empty, with no
+class word table in it.
 
 | Call | Arguments | Value |
 | --- | --- | --- |
-| `mode` | `test` or `play` | `null`: the mode of the run from now on |
+| `mode` | `test` or `play` | `null`: the mode of the run. A vector gives it once, as its first call, since a run's mode never changes (`engine_host.TestMode`, section 19) |
+| `absent` | `queue` or `arena` | `null`: the block has no queue (or no arena) in this run (section 19, "The queue and the arena": the head's word is 0). A vector gives it before any call that needs the queue or the arena |
 | `tick` | n | `null`: the tick counter that the events recorded from now on carry |
-| `record` | kind, flags, then 0 to 12 arguments | `[head, tail, dropped]` afterwards; in test mode, an event that does not fit ends the run with the value `"full"` |
+| `record` | kind, flags, then 0 to 12 arguments | `[head, tail, dropped]` afterwards; in test mode, an event that does not fit ends the run with the value `"full"`; with no queue, `null` in play mode, and in test mode the end of the run (below) |
 | `repeat` | count, kind, flags, then 0 to 12 arguments | `record` of the same event `count` times: `[head, tail, dropped]` after the last; in test mode, the one that does not fit ends the run with `"full"` |
 | `counters` | none | `[head, tail, dropped, reserved]` |
 | `ring` | index | the record at that index of the ring (0 to 4095) |
 | `pending` | none | the pending records, oldest first, without draining them |
 | `drain` | none | the records the drain hands over, oldest first; the queue is empty afterwards |
+| `capture` | bytes, 0 to 2097152 | `SimCaptureAlloc` with an offset address of the core's own: `[offset, used, dropped]` afterwards, the offset it wrote and the arena's two header words; `[null, used, dropped]` when a full arena refuses it in play mode; `null` with no arena in play mode; in test mode a full arena, or none, ends the run |
+| `load_begin` | kind | `null`: `LoadBegin(kind)`, an `EngineLoadKind` (0 the process-start load, 1 a match load, 2 a reload) |
+| `load_end` | kind | `null`: `LoadEnd(kind)`, with the kind its `load_begin` was given |
+| `load_alloc` | size | `LoadAlloc(size)`: the offset of the allocation from the region's base; outside a bracket, or when the region cannot hold it, the end of the run |
 
 An event of seven to twelve arguments is two records, as `docs/sim-events.md`, "The record", states, and both are in
 `pending`, `drain` and the ring. `flags` is the event's flags; the core sets bit 15 of the second record itself.
+
+**The end of a run.** Besides `"full"` for a full queue, the other errors of the group end the run with `{"error":
+"fatal", "message": TEXT}`, TEXT the engine module's text: `The sim event queue does not exist.`, `The sim radar arena is
+full.` and `The sim radar arena does not exist.` (section 19, "What each slot does"), and `load_data: LoadAlloc outside a
+load` and `load_data: the region is full` (section 13).
+
+`record` hands the event to the queue as the engine's own code does, so the kinds that the `RecordSimEvent` service refuses
+(24 and those above 35, section 9.3) are judged by the `host` group, where a module calls the service
+(`record_event_kind`, `record_event_kind_24`, and `record_event_kind_zero` for kind 0, which the service takes).
+
+| Vectors | What they judge |
+| --- | --- |
+| `absent-queue-test`, `absent-queue-play`, `absent-arena-test`, `absent-arena-play` | a block with no queue or no arena: in test mode the first call that needs it ends the run; in play mode `record` records and counts nothing and `capture` returns nothing, and the other one still works |
+| `capture-sizes` | sizes rounded up to 8 (1, 8, 9, 0, 7, 104, 16): each offset is the `used` before the call, and a size of 0 reserves nothing |
+| `capture-fill-exact-test`, `capture-full-test` | an arena filled to its last byte, a size of 0 at its end, then a size that does not fit, in test mode |
+| `capture-full-play`, `capture-and-queue-play` | the same in play mode: each refusal adds 1 to the arena's `dropped`, a later size that fits is taken, and the queue's `dropped` and the arena's are apart |
+| `load-outside` | `LoadAlloc` at depth 0 |
+| `load-end-at-depth-0` | `LoadEnd` of kinds 0 and 2 at depth 0 leaves the depth at 0: a bracket opened after them takes `LoadAlloc`, and once its one `LoadEnd` closes it, `LoadAlloc` is outside a load again. What such a call does to the mark is not judged, since the host only closes a bracket it opened |
+| `load-nesting` | brackets of the three kinds inside one another: the depth falls to 0 only when the outermost closes |
+| `load-process-mark`, `load-process-nested`, `load-process-inside-match` | the mark: taken when the outermost bracket of a process-start load closes (not when a process-start bracket closes inside another), returned to when the outermost bracket of a match load opens, and never by a reload |
+| `load-no-process-mark`, `load-match-inside-match` | a match load with no process-start load closed before it keeps the fill mark, and a match bracket inside another resets nothing |
+| `load-full`, `load-full-unsigned` | a region filled to its last byte, then `LoadAlloc(0)` (8 bytes), and a size of 4294967295 |
+
+`mode-switch` fills the queue in play mode, drains it and records again: the mode is given once, as in every vector.
 
 ### commands
 
@@ -374,7 +410,7 @@ The gate makes no `call` or `fuel` call that names a module not loaded, and no `
 | Call | Arguments | Value |
 | --- | --- | --- |
 | `presentation` | module | runs a presentation module (section 17 of `docs/module-abi.md`) through one `Load` and one `Frame` with an empty frame input, and then, when `Frame` returns, one `Shutdown`: `null` when all three return, or the error that ends the run, which stops it before `Shutdown` (the presentation vectors, below) |
-| `replay` | recording, module | a list with one entry for each `call` line of the recording, in order: the list of the `i` lines of the imports the module calls once the recording's import lines for that call have run out (an import that differs from the next recorded line is a mismatch instead, which the list does not show), then the `w` lines, then the closing `o` lines (`docs/replay-format.md`, "Lines"), that the core's replay of that call gives, each a string without its indentation, as `"w SimGlobals.g_meteorScheduleGap 1800"` |
+| `replay` | recording, module, and a block size or none | a list with one entry for each `call` line of the recording, in order: the list of the `i` lines of the imports the module calls once the recording's import lines for that call have run out (an import that differs from the next recorded line is a mismatch instead, which the list does not show), then the `w` lines, then the closing `o` lines (`docs/replay-format.md`, "Lines"), that the core's replay of that call gives, each a string without its indentation, as `"w SimGlobals.g_meteorScheduleGap 1800"` |
 
 The recording, in `reference/core/host/`, is a file of `tests/replay/wind_meteors/` with what the core must produce taken
 out: every `w` line and every closing `o` line (`docs/replay-format.md`, "Lines") is withheld, and the rest (the `call`
@@ -396,6 +432,14 @@ handle table (section 8.1), `{"error": "glue", "modules": ["wind_meteors"], "mes
 table is full"}`. `FatalError` (section 13) ends it with the message itself, not a trap text: `{"error": "fatal",
 "modules": ["wind_meteors"], "message": TEXT}`, where TEXT is the module's message up to its NUL, its first line
 break or its 699th byte, whichever comes first.
+
+**The block size.** The third argument of `replay`, when there is one, is the size of the block in bytes, as the scenario key
+`block_bytes` gives it (`docs/scenario-format.md`): 0 or a multiple of 65536 from 33554432 to 268435456. Left out or 0, it is
+33554432, the size the modules need. The core makes every block of the replay that size, writes it as the head's size
+word (`docs/module-abi.md`, section 19, "The block size") and allocates only below it. An allocation the block cannot hold
+(section 13, "The sim block runs out") ends the run as `FatalError` does, with section 13's text: `{"error": "fatal",
+"modules": ["wind_meteors"], "message": "sim block: out of memory, the match setup's block size is too small (size S, ceiling
+268435456)"}`, `S` the size word in decimal.
 
 **Loads and the seal** (`docs/module-abi.md`, sections 18.4 and 18.5). A call line whose tick is `-` or 0 is a call of the
 match load, which runs before tick 1: `LoadAlloc` is legal in it, and the core seals what the load allocated when it returns.
@@ -454,6 +498,17 @@ data words at 0x30000 to 0x3000c and the eight slots, and does in one slot what 
 | `gaf_step_null_cursor` | `StepGafSequence(0)`, with `params.radius` set to 9 before | `o params.radius 0`, with no `services.StepGafSequence` line: a null cursor gives 0 |
 | `gaf_sequence_frame_null_cursor` | `GetGafSequenceFrame(0)`, with `params.radius` set to 9 before | `o params.radius 0`, with no `services.GetGafSequenceFrame` line: a null cursor gives a null frame |
 | `emit_size`, `emit_past`, `emit_kind`, `emit_payload_size`, `emit_weapon` | `Emit` of a SPAWN of 3 bytes, of one that runs past the memory, of kind 81, of 40 bytes, and of weapon 256 | section 13's five `Emit` texts; a size of 3 is refused as outside an effect before its kind is read (section 9.3 gives the order of the checks) |
+| `free_outside_below`, `free_outside_above`, `free_outside_memory` | `SimFree` of 65536 (in the memory, below the block), of the block's base plus its size word (the first byte past it) and of 0xFFFFFFF0 (outside the memory) | `import SimFree: the pointer is outside the sim block`: an address outside the block is refused the same way whether or not it lies in the memory |
+| `realloc_outside_below`, `realloc_outside_above`, `realloc_outside_memory` | `SimRealloc` of the same three addresses | `import SimRealloc: the pointer is outside the sim block` |
+| `realloc_zero` | `SimAlloc(24)`, then `SimRealloc` of it to 0, then `SimFree` of the old address; 7 when the realloc returned null | `o params.radius 7`, with the recording's two lines and no `SimFree` line of its own: a size of 0 frees the allocation and returns null, and the later free of an address already returned does nothing |
+| `realloc_null_zero` | `SimRealloc(null, 0)`, 7 when the result is not null and 8-byte aligned, then `SimFree` of it | `o params.radius 7`: a null address allocates as `SimAlloc(0)` does, so the size of 0 frees nothing |
+| `realloc_not_live` | `SimAlloc(24)`, `SimFree` of it, then `SimRealloc` of that address to 40; 7 when it returned null | `o params.radius 7`, with no `SimRealloc` line: a reallocation of an address that is not a live allocation returns null and leaves no import line (section 9.3) |
+| `record_event_kind_zero` | `RecordSimEvent` of kind 0 with one argument, 5 | `i services.RecordSimEvent 0 0 [5] 1`, then `o params.radius 7`: kind 0 is a kind of `interfaces/sim_events.h` and is queued |
+| `record_event_kind_24` | `RecordSimEvent` of kind 24 with one argument | `o params.radius 7`, with no `i services.RecordSimEvent` line: kind 24 has no event, so the call changes nothing, as for kind 36 |
+| `record_event_order` | `RecordSimEvent` of kind 36 (refused) with 3 arguments that start 4 bytes below the memory's end | `import RecordSimEvent: the buffer runs past the module memory`: the buffer is checked before the kind |
+| `alloc_tagged_pointer` | `SimAllocTagged` with the tag at 0xFFFFFFF0 and a size of 8 | `import SimAllocTagged: pointer argument 0 is outside the module memory`, whatever the allocation would have done |
+| `block_word_default`, `block_word_min`, `block_word_64m`, `block_word_max` | writes the block head's size word (offset 0x18) to `params.radius`; the replays give no block size, 33554432, 67108864 and 268435456 | `o params.radius 33554432`, `33554432`, `67108864` and `268435456`: the word is the block size of the replay, and none gives the size the modules need |
+| `alloc_past_block`, `alloc_past_block_64m` | `SimAlloc` of the size word plus 1, with no block size and with 67108864 | `{"error": "fatal", ..., "message": "sim block: out of memory, the match setup's block size is too small (size 33554432, ceiling 268435456)"}`, and `size 67108864` for the second (section 13, "The sim block runs out") |
 
 **The class word vectors** (section 7.1 of `docs/module-abi.md`). Each replays a hand-made recording of another entry
 against a fixture of that entry, `<entry>_<vector>.wasm`, shaped as above with that entry's data words and slots. The
@@ -467,6 +522,42 @@ holds the same word, or -1:
 | `class_word_condition` | players `Apply`: the word at 0 of `victory[0]` of `Game.list_391ed`, a `VictoryKillAllMobileUnits` | `o result 35`, that class's entry, after the `w` lines of every field of the write set the call reaches, none of which it changed |
 | `class_word_condition_base` | as `class_word_condition`, the word at 12, the class's `UnitScanVisitor` base | `o result 36`, the entry of that base of the class |
 | `class_word_goal` | movement `HasNetState`: the word at 0 of `obj` of the argument's `motion`, a `LiteGoal` | `o result 18`, that class's entry |
+
+**The weapons vectors** (section 7.2 and section 13 of `docs/module-abi.md`). Each replays a recording of one call line,
+`call 1 UpdateProjectiles` of `subsystem weapons 4.0`, with no other line, against a fixture `weapons_<vector>.wasm` shaped
+as the weapons entry of the game manifest. The slot makes one import call with an argument outside the memory, 0xFFFFFFF0,
+and an in-memory address, 360704, for any other pointer; the value is the refusal, `{"error": "import", "modules":
+["weapons"], "message": TEXT}`, so a host that runs the slot before it checks the arguments fails:
+
+| Vector | Call | TEXT |
+| --- | --- | --- |
+| `weapon_fire_origin`, `weapon_fire_aim` | `network.SendWeaponFire` with the origin (argument 3), then the aim (argument 4), outside the memory | `import network.SendWeaponFire: pointer argument 3 is outside the module memory`, and `4` for the second |
+| `weapon_fire_at_origin`, `weapon_fire_at_aim` | `network.SendWeaponFireAt` the same, arguments 1 and 2 | `import network.SendWeaponFireAt: pointer argument 1 is outside the module memory`, and `2` for the second |
+| `script_call_by_name_text` | `network.SendScriptCallByName` with the text (argument 1) outside the memory | `import network.SendScriptCallByName: pointer argument 1 is outside the module memory` |
+| `emit_kind_80_other` | `Emit` of a SPAWN (kind 80) of 36 bytes at 360704 from the weapons entry | `import Emit: the kind is not in the module's publishes table`: only wind_meteors publishes kind 80 (`wasm/modules.json`), so another module's SPAWN is refused before any check of its payload |
+
+**The allocator vectors** (section 13 of `docs/module-abi.md`, the `SimAlloc`, `SimAllocTagged`, `SimFree` and
+`SimRealloc` rows). Each replays a recording of `call 1 UpdatePlayerHead` of `subsystem players 5.5` against a fixture
+`players_<vector>.wasm`, shaped as the players entry and run with the largest budget, 2147483647. The slot checks what it
+was given and returns 7 when every check holds, or 1000 plus the sum of the failures: 1 an address that is not 8-byte
+aligned, 2 bytes that are not zero, 4 bytes that the call should have kept and did not, 8 a null address, 16 a
+`SimRealloc` that does not return null, 32 bytes of a live allocation that changed. The value is the call's lines, ending
+`w region null` and `o result 7`. Where the recording holds no import lines, the value lists the `i` lines too, with
+every block named `alloc#?`: no line names the blocks, so the value is the same wherever the allocator places them,
+and a reallocation may move or stay (section 13 lets it).
+
+| Vector | Calls | Checks |
+| --- | --- | --- |
+| `realloc_grow` | `SimAlloc(24)`, written with a pattern, then `SimRealloc` to 1040 | the result is aligned, its first 24 bytes are the pattern and the other 1016 are zero |
+| `realloc_shrink_grow` | `SimAlloc(1040)`, written with a pattern, `SimRealloc` to 24, then to 1040 | each result is aligned, the first 24 bytes are kept through both, and the 1016 past them are zero after the grow |
+| `alloc_tagged_size` | `SimAllocTagged` with the tag `tag` and a size of 1040, then all 1040 bytes written and freed | the address is aligned and all 1040 bytes are zero: the size is the one the call asks for |
+| `alloc_dirty_again` | `SimAlloc(1040)`, every byte written 255, `SimFree`, then `SimAlloc(1040)` again | the second address is aligned and zeroed, though the block may give the freed bytes back |
+| `free_not_returned` | `SimAlloc(2048)` as A and `SimAlloc(64)` as B; B's 64 bytes and the 8 before them copied into A at 512, then `SimRealloc` to 32 and `SimFree` of A plus 520, an aligned address inside A that no call returned; then `SimFree` of A and B and a new `SimAlloc(64)` | the reallocation returns null, A and B are unchanged after both calls, and the new allocation is aligned and zeroed: liveness is a fact about calls, not about the bytes of a block |
+| `free_chunk_reused` | `SimAlloc(112904)` for a table, then 28226 calls of `SimAlloc(1040)`, every second one freed, then 131072 calls of `SimAlloc(32)`, each written | every address is aligned and zeroed, and the run never ends with the out-of-memory text: the 32-byte allocations need more than the block's untouched space and fit in the freed blocks |
+
+The recording of `free_chunk_reused` (`free_chunk_reused.txt.xz`, unpacked by the gate) writes its 173412 import lines
+with no names (`i services.SimAlloc 1040`, `i services.SimFree alloc#?`), since a replay names at most 8192 blocks of a kind
+(`docs/replay-format.md`).
 
 **The presentation vectors** (section 17 of `docs/module-abi.md`, "`Send`'s size rule"). Each is one `presentation` call
 of a fixture beside the vectors, `presentation_<vector>.wasm`, made from its `.wat` with the canonical-NaN pass and the fuel pass. A fixture is shaped
@@ -983,5 +1074,21 @@ Lifting the freeze removes the header rows.
   digests, not here), sizes other than the one a call names (640x480 when it names none), palettes other than the 256 colours of the stored frames, and any
   frame of a scenario that has no `frames` line. A core is judged on the frames of the `frames` ticks only, so a frame
   between them that a core draws wrongly shows only if a later frame inherits it.
+- **The allocator's capacity** (#1875, the capacity ruling): how much space an allocation takes
+  besides its size, which free space serves it and where it lies are a core's own, so no vector judges the point at which
+  a block runs out. What is judged is the end itself, with a request larger than the block (`alloc_past_block`), that a
+  free chunk that holds a request serves it (`free_chunk_reused`). No vector judges a long churn of mixed sizes in a
+  nearly full block: the in-repo engine's allocator runs out in one held about 90 percent full (#1957).
+- **The network stubs** of the engine module (`docs/module-abi.md`, section 19) are judged by no group: a replay answers a
+  module's `network` import from its recording (or with 0 once the recording's lines have run out), so no call reaches a
+  core's stub. The `host` group judges only the host's check of their pointer arguments, which comes before the import
+  (`weapon_fire_origin` and the other refusal vectors of the weapons fixtures).
+- **A snapshot line of a recording** (`i services.SimCaptureAlloc 104 = snapshot#1`, as the los_radar recordings have) is
+  answered by the replayer from the recording: it shows the module's call and nothing of what an arena does with it.
+  The `events` group's `capture` vectors judge the arena.
+- **Capture and restore of a block** (`docs/module-abi.md`, section 19, "What it keeps") are judged by no group: no call
+  takes or restores a capture, and what a host reads to take one is not behaviour a vector shows. `alloc_dirty_again`
+  judges what a restore must keep true of the allocator: bytes a freed allocation held read 0 when they are allocated
+  again.
 - **Runtime results at large sizes:** a `sprintf` width or precision above 4096 and a `shuffle` of more than 2^24
   elements are in no record (`tests/runtime/vectors/README.md`, "Left out"), and a core may refuse them.

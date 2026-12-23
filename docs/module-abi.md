@@ -1003,7 +1003,7 @@ names, kinds, majors and refusal texts do not change. The in-repo game loads no 
 recording shows what it does, and this is the contract: an address the import does not trap on (section 7.2) that is not
 what the argument must be, or a number outside its range, makes the call return 0 (null, for an address; `-1` for
 `GetSlotDpid` and `10` for `FindSlotByDpid`, their answers for none) and write nothing. For each service above:
-`SimFree` of an address that is not a live allocation (not one `SimAlloc`, `SimAllocTagged` or `SimRealloc` returned, or one already
+`GameRand` with a stream other than 0 and 1, which returns 0 and steps no word; `SimFree` of an address that is not a live allocation (not one `SimAlloc`, `SimAllocTagged` or `SimRealloc` returned, or one already
 returned); `SimRealloc` of such an address, which returns null; `RecordSimEvent` with a kind that is not
 a kind of `interfaces/sim_events.h`, or with a null array and a count above 0; `SimCaptureAlloc` with a null offset
 address; `GetGafFrame` with a null table; `InitGafSequence` with a null cursor or animation, or a negative index;
@@ -1360,7 +1360,7 @@ Every error or trap ends the game, in this version. There is no recovery and no 
   does not fit before the memory's end), `unknown handle <n>`, `null handle`,
   `returned a buffer other than the one it was given`, `returned a weapon outside the sim block` (or an `object`, a
   `region` or a `pointer`, by the result's mode), `returned a pointer outside the module memory`, `the world view is not
-  set`; `SimFree` and `SimRealloc` add `the pointer is outside the sim block`; `Emit` adds `the size is outside an effect`, `the effect runs past the module memory`, `the kind is not in the module's publishes table`, `the kind is not routed from the module's outbox` and `the size is not the payload's size of its kind`, and a per-kind hook adds its own (wind_meteors' SPAWN: `the weapon slot is outside the table of weapons`).
+  set`; `SimFree` and `SimRealloc` add `the pointer is outside the sim block` (an address that is not null and lies outside the block, in the memory or not: the whole refusals are `import SimFree: the pointer is outside the sim block` and `import SimRealloc: the pointer is outside the sim block`, so the trap reads `<module> trapped at tick <tick>: import SimFree: the pointer is outside the sim block`); `Emit` adds `the size is outside an effect`, `the effect runs past the module memory`, `the kind is not in the module's publishes table`, `the kind is not routed from the module's outbox` and `the size is not the payload's size of its kind`, and a per-kind hook adds its own (wind_meteors' SPAWN: `the weapon slot is outside the table of weapons`).
 - **Load data errors** end the game with the text itself (not a trap text): `load_data: <hex> is not a load
   address` (a GAF service or a model argument was given an address of the memory that is neither a copy the host made nor inside an allocation of the module's own `LoadAlloc`), `load_data: the load
   data changed at tick <tick>` (a module wrote a byte of a copy, of the class word table or of what `LoadAlloc` returned before the seal, which it must never do),

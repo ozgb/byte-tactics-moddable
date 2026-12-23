@@ -1,0 +1,10 @@
+bt-replay 2
+subsystem players 5.5
+call 1 UpdatePlayerHead
+  i services.SimAlloc 2048 = alloc#1
+  i services.SimAlloc 64 = alloc#2
+  i services.SimFree alloc#1
+  i services.SimFree alloc#2
+  i services.SimAlloc 64 = alloc#3
+  i services.SimFree alloc#3
+  a size 0

@@ -446,5 +446,222 @@
   ],
   "results": [
    ["presentation", {"error": "import", "modules": ["presentation"], "message": "import Send: the kind is not a PresentationCommandKind"}]
+  ]},
+ {"name": "realloc_zero",
+  "calls": [
+   ["replay", "host/realloc_zero.txt", "host/wind_meteors_realloc_zero.wasm"]
+  ],
+  "results": [
+   ["replay", [["o params.weapon \"\"", "o params.radius 7", "o params.density f32:0x00000000", "o params.duration f32:0x00000000", "o params.interval f32:0x00000000"]]]
+  ]},
+ {"name": "realloc_null_zero",
+  "calls": [
+   ["replay", "host/realloc_null_zero.txt", "host/wind_meteors_realloc_null_zero.wasm"]
+  ],
+  "results": [
+   ["replay", [["o params.weapon \"\"", "o params.radius 7", "o params.density f32:0x00000000", "o params.duration f32:0x00000000", "o params.interval f32:0x00000000"]]]
+  ]},
+ {"name": "realloc_not_live",
+  "calls": [
+   ["replay", "host/realloc_not_live.txt", "host/wind_meteors_realloc_not_live.wasm"]
+  ],
+  "results": [
+   ["replay", [["o params.weapon \"\"", "o params.radius 7", "o params.density f32:0x00000000", "o params.duration f32:0x00000000", "o params.interval f32:0x00000000"]]]
+  ]},
+ {"name": "free_outside_below",
+  "calls": [
+   ["replay", "host/free_outside_below.txt", "host/wind_meteors_free_outside_below.wasm"]
+  ],
+  "results": [
+   ["replay", {"error": "import", "modules": ["wind_meteors"], "message": "import SimFree: the pointer is outside the sim block"}]
+  ]},
+ {"name": "free_outside_above",
+  "calls": [
+   ["replay", "host/free_outside_above.txt", "host/wind_meteors_free_outside_above.wasm"]
+  ],
+  "results": [
+   ["replay", {"error": "import", "modules": ["wind_meteors"], "message": "import SimFree: the pointer is outside the sim block"}]
+  ]},
+ {"name": "realloc_outside_below",
+  "calls": [
+   ["replay", "host/realloc_outside_below.txt", "host/wind_meteors_realloc_outside_below.wasm"]
+  ],
+  "results": [
+   ["replay", {"error": "import", "modules": ["wind_meteors"], "message": "import SimRealloc: the pointer is outside the sim block"}]
+  ]},
+ {"name": "realloc_outside_above",
+  "calls": [
+   ["replay", "host/realloc_outside_above.txt", "host/wind_meteors_realloc_outside_above.wasm"]
+  ],
+  "results": [
+   ["replay", {"error": "import", "modules": ["wind_meteors"], "message": "import SimRealloc: the pointer is outside the sim block"}]
+  ]},
+ {"name": "free_outside_memory",
+  "calls": [
+   ["replay", "host/free_outside_memory.txt", "host/wind_meteors_free_outside_memory.wasm"]
+  ],
+  "results": [
+   ["replay", {"error": "import", "modules": ["wind_meteors"], "message": "import SimFree: the pointer is outside the sim block"}]
+  ]},
+ {"name": "realloc_outside_memory",
+  "calls": [
+   ["replay", "host/realloc_outside_memory.txt", "host/wind_meteors_realloc_outside_memory.wasm"]
+  ],
+  "results": [
+   ["replay", {"error": "import", "modules": ["wind_meteors"], "message": "import SimRealloc: the pointer is outside the sim block"}]
+  ]},
+ {"name": "record_event_kind_zero",
+  "calls": [
+   ["replay", "host/record_event_kind_zero.txt", "host/wind_meteors_record_event_kind_zero.wasm"]
+  ],
+  "results": [
+   ["replay", [["i services.RecordSimEvent 0 0 [5] 1", "o params.weapon \"\"", "o params.radius 7", "o params.density f32:0x00000000", "o params.duration f32:0x00000000", "o params.interval f32:0x00000000"]]]
+  ]},
+ {"name": "record_event_kind_24",
+  "calls": [
+   ["replay", "host/record_event_kind_24.txt", "host/wind_meteors_record_event_kind_24.wasm"]
+  ],
+  "results": [
+   ["replay", [["o params.weapon \"\"", "o params.radius 7", "o params.density f32:0x00000000", "o params.duration f32:0x00000000", "o params.interval f32:0x00000000"]]]
+  ]},
+ {"name": "record_event_order",
+  "calls": [
+   ["replay", "host/record_event_order.txt", "host/wind_meteors_record_event_order.wasm"]
+  ],
+  "results": [
+   ["replay", {"error": "import", "modules": ["wind_meteors"], "message": "import RecordSimEvent: the buffer runs past the module memory"}]
+  ]},
+ {"name": "alloc_tagged_pointer",
+  "calls": [
+   ["replay", "host/alloc_tagged_pointer.txt", "host/wind_meteors_alloc_tagged_pointer.wasm"]
+  ],
+  "results": [
+   ["replay", {"error": "import", "modules": ["wind_meteors"], "message": "import SimAllocTagged: pointer argument 0 is outside the module memory"}]
+  ]},
+ {"name": "block_word_default",
+  "calls": [
+   ["replay", "host/block_word.txt", "host/wind_meteors_block_word.wasm"]
+  ],
+  "results": [
+   ["replay", [["o params.weapon \"\"", "o params.radius 33554432", "o params.density f32:0x00000000", "o params.duration f32:0x00000000", "o params.interval f32:0x00000000"]]]
+  ]},
+ {"name": "block_word_min",
+  "calls": [
+   ["replay", "host/block_word.txt", "host/wind_meteors_block_word.wasm", "33554432"]
+  ],
+  "results": [
+   ["replay", [["o params.weapon \"\"", "o params.radius 33554432", "o params.density f32:0x00000000", "o params.duration f32:0x00000000", "o params.interval f32:0x00000000"]]]
+  ]},
+ {"name": "block_word_64m",
+  "calls": [
+   ["replay", "host/block_word.txt", "host/wind_meteors_block_word.wasm", "67108864"]
+  ],
+  "results": [
+   ["replay", [["o params.weapon \"\"", "o params.radius 67108864", "o params.density f32:0x00000000", "o params.duration f32:0x00000000", "o params.interval f32:0x00000000"]]]
+  ]},
+ {"name": "block_word_max",
+  "calls": [
+   ["replay", "host/block_word.txt", "host/wind_meteors_block_word.wasm", "268435456"]
+  ],
+  "results": [
+   ["replay", [["o params.weapon \"\"", "o params.radius 268435456", "o params.density f32:0x00000000", "o params.duration f32:0x00000000", "o params.interval f32:0x00000000"]]]
+  ]},
+ {"name": "alloc_past_block",
+  "calls": [
+   ["replay", "host/alloc_past_block.txt", "host/wind_meteors_alloc_past_block.wasm"]
+  ],
+  "results": [
+   ["replay", {"error": "fatal", "modules": ["wind_meteors"], "message": "sim block: out of memory, the match setup's block size is too small (size 33554432, ceiling 268435456)"}]
+  ]},
+ {"name": "alloc_past_block_64m",
+  "calls": [
+   ["replay", "host/alloc_past_block.txt", "host/wind_meteors_alloc_past_block.wasm", "67108864"]
+  ],
+  "results": [
+   ["replay", {"error": "fatal", "modules": ["wind_meteors"], "message": "sim block: out of memory, the match setup's block size is too small (size 67108864, ceiling 268435456)"}]
+  ]},
+ {"name": "weapon_fire_origin",
+  "calls": [
+   ["replay", "host/weapon_fire_origin.txt", "host/weapons_weapon_fire_origin.wasm"]
+  ],
+  "results": [
+   ["replay", {"error": "import", "modules": ["weapons"], "message": "import network.SendWeaponFire: pointer argument 3 is outside the module memory"}]
+  ]},
+ {"name": "weapon_fire_aim",
+  "calls": [
+   ["replay", "host/weapon_fire_aim.txt", "host/weapons_weapon_fire_aim.wasm"]
+  ],
+  "results": [
+   ["replay", {"error": "import", "modules": ["weapons"], "message": "import network.SendWeaponFire: pointer argument 4 is outside the module memory"}]
+  ]},
+ {"name": "weapon_fire_at_origin",
+  "calls": [
+   ["replay", "host/weapon_fire_at_origin.txt", "host/weapons_weapon_fire_at_origin.wasm"]
+  ],
+  "results": [
+   ["replay", {"error": "import", "modules": ["weapons"], "message": "import network.SendWeaponFireAt: pointer argument 1 is outside the module memory"}]
+  ]},
+ {"name": "weapon_fire_at_aim",
+  "calls": [
+   ["replay", "host/weapon_fire_at_aim.txt", "host/weapons_weapon_fire_at_aim.wasm"]
+  ],
+  "results": [
+   ["replay", {"error": "import", "modules": ["weapons"], "message": "import network.SendWeaponFireAt: pointer argument 2 is outside the module memory"}]
+  ]},
+ {"name": "script_call_by_name_text",
+  "calls": [
+   ["replay", "host/script_call_by_name_text.txt", "host/weapons_script_call_by_name_text.wasm"]
+  ],
+  "results": [
+   ["replay", {"error": "import", "modules": ["weapons"], "message": "import network.SendScriptCallByName: pointer argument 1 is outside the module memory"}]
+  ]},
+ {"name": "emit_kind_80_other",
+  "calls": [
+   ["replay", "host/emit_kind_80_other.txt", "host/weapons_emit_kind_80_other.wasm"]
+  ],
+  "results": [
+   ["replay", {"error": "import", "modules": ["weapons"], "message": "import Emit: the kind is not in the module's publishes table"}]
+  ]},
+ {"name": "realloc_grow",
+  "calls": [
+   ["replay", "host/realloc_grow.txt", "host/players_realloc_grow.wasm"]
+  ],
+  "results": [
+   ["replay", [["i services.SimAlloc 24", "i services.SimRealloc alloc#? 1040", "w region null", "o result 7"]]]
+  ]},
+ {"name": "realloc_shrink_grow",
+  "calls": [
+   ["replay", "host/realloc_shrink_grow.txt", "host/players_realloc_shrink_grow.wasm"]
+  ],
+  "results": [
+   ["replay", [["i services.SimAlloc 1040", "i services.SimRealloc alloc#? 24", "i services.SimRealloc alloc#? 1040", "w region null", "o result 7"]]]
+  ]},
+ {"name": "alloc_tagged_size",
+  "calls": [
+   ["replay", "host/alloc_tagged_size.txt", "host/players_alloc_tagged_size.wasm"]
+  ],
+  "results": [
+   ["replay", [["w region null", "o result 7"]]]
+  ]},
+ {"name": "alloc_dirty_again",
+  "calls": [
+   ["replay", "host/alloc_dirty_again.txt", "host/players_alloc_dirty_again.wasm"]
+  ],
+  "results": [
+   ["replay", [["w region null", "o result 7"]]]
+  ]},
+ {"name": "free_not_returned",
+  "calls": [
+   ["replay", "host/free_not_returned.txt", "host/players_free_not_returned.wasm"]
+  ],
+  "results": [
+   ["replay", [["w region null", "o result 7"]]]
+  ]},
+ {"name": "free_chunk_reused",
+  "calls": [
+   ["replay", "host/free_chunk_reused.txt", "host/players_free_chunk_reused.wasm"]
+  ],
+  "results": [
+   ["replay", [["w region null", "o result 7"]]]
   ]}
 ]}

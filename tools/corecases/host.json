@@ -624,5 +624,319 @@
     "host/presentation_send_pair_kind_size.wasm"
    ]
   ]
+ },
+ {
+  "name": "realloc_zero",
+  "calls": [
+   [
+    "replay",
+    "host/realloc_zero.txt",
+    "host/wind_meteors_realloc_zero.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "realloc_null_zero",
+  "calls": [
+   [
+    "replay",
+    "host/realloc_null_zero.txt",
+    "host/wind_meteors_realloc_null_zero.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "realloc_not_live",
+  "calls": [
+   [
+    "replay",
+    "host/realloc_not_live.txt",
+    "host/wind_meteors_realloc_not_live.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "free_outside_below",
+  "calls": [
+   [
+    "replay",
+    "host/free_outside_below.txt",
+    "host/wind_meteors_free_outside_below.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "free_outside_above",
+  "calls": [
+   [
+    "replay",
+    "host/free_outside_above.txt",
+    "host/wind_meteors_free_outside_above.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "realloc_outside_below",
+  "calls": [
+   [
+    "replay",
+    "host/realloc_outside_below.txt",
+    "host/wind_meteors_realloc_outside_below.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "realloc_outside_above",
+  "calls": [
+   [
+    "replay",
+    "host/realloc_outside_above.txt",
+    "host/wind_meteors_realloc_outside_above.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "free_outside_memory",
+  "calls": [
+   [
+    "replay",
+    "host/free_outside_memory.txt",
+    "host/wind_meteors_free_outside_memory.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "realloc_outside_memory",
+  "calls": [
+   [
+    "replay",
+    "host/realloc_outside_memory.txt",
+    "host/wind_meteors_realloc_outside_memory.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "record_event_kind_zero",
+  "calls": [
+   [
+    "replay",
+    "host/record_event_kind_zero.txt",
+    "host/wind_meteors_record_event_kind_zero.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "record_event_kind_24",
+  "calls": [
+   [
+    "replay",
+    "host/record_event_kind_24.txt",
+    "host/wind_meteors_record_event_kind_24.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "record_event_order",
+  "calls": [
+   [
+    "replay",
+    "host/record_event_order.txt",
+    "host/wind_meteors_record_event_order.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "alloc_tagged_pointer",
+  "calls": [
+   [
+    "replay",
+    "host/alloc_tagged_pointer.txt",
+    "host/wind_meteors_alloc_tagged_pointer.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "block_word_default",
+  "calls": [
+   [
+    "replay",
+    "host/block_word.txt",
+    "host/wind_meteors_block_word.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "block_word_min",
+  "calls": [
+   [
+    "replay",
+    "host/block_word.txt",
+    "host/wind_meteors_block_word.wasm",
+    "33554432"
+   ]
+  ]
+ },
+ {
+  "name": "block_word_64m",
+  "calls": [
+   [
+    "replay",
+    "host/block_word.txt",
+    "host/wind_meteors_block_word.wasm",
+    "67108864"
+   ]
+  ]
+ },
+ {
+  "name": "block_word_max",
+  "calls": [
+   [
+    "replay",
+    "host/block_word.txt",
+    "host/wind_meteors_block_word.wasm",
+    "268435456"
+   ]
+  ]
+ },
+ {
+  "name": "alloc_past_block",
+  "calls": [
+   [
+    "replay",
+    "host/alloc_past_block.txt",
+    "host/wind_meteors_alloc_past_block.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "alloc_past_block_64m",
+  "calls": [
+   [
+    "replay",
+    "host/alloc_past_block.txt",
+    "host/wind_meteors_alloc_past_block.wasm",
+    "67108864"
+   ]
+  ]
+ },
+ {
+  "name": "weapon_fire_origin",
+  "calls": [
+   [
+    "replay",
+    "host/weapon_fire_origin.txt",
+    "host/weapons_weapon_fire_origin.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "weapon_fire_aim",
+  "calls": [
+   [
+    "replay",
+    "host/weapon_fire_aim.txt",
+    "host/weapons_weapon_fire_aim.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "weapon_fire_at_origin",
+  "calls": [
+   [
+    "replay",
+    "host/weapon_fire_at_origin.txt",
+    "host/weapons_weapon_fire_at_origin.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "weapon_fire_at_aim",
+  "calls": [
+   [
+    "replay",
+    "host/weapon_fire_at_aim.txt",
+    "host/weapons_weapon_fire_at_aim.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "script_call_by_name_text",
+  "calls": [
+   [
+    "replay",
+    "host/script_call_by_name_text.txt",
+    "host/weapons_script_call_by_name_text.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "emit_kind_80_other",
+  "calls": [
+   [
+    "replay",
+    "host/emit_kind_80_other.txt",
+    "host/weapons_emit_kind_80_other.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "realloc_grow",
+  "calls": [
+   [
+    "replay",
+    "host/realloc_grow.txt",
+    "host/players_realloc_grow.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "realloc_shrink_grow",
+  "calls": [
+   [
+    "replay",
+    "host/realloc_shrink_grow.txt",
+    "host/players_realloc_shrink_grow.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "alloc_tagged_size",
+  "calls": [
+   [
+    "replay",
+    "host/alloc_tagged_size.txt",
+    "host/players_alloc_tagged_size.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "alloc_dirty_again",
+  "calls": [
+   [
+    "replay",
+    "host/alloc_dirty_again.txt",
+    "host/players_alloc_dirty_again.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "free_not_returned",
+  "calls": [
+   [
+    "replay",
+    "host/free_not_returned.txt",
+    "host/players_free_not_returned.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "free_chunk_reused",
+  "calls": [
+   [
+    "replay",
+    "host/free_chunk_reused.txt",
+    "host/players_free_chunk_reused.wasm"
+   ]
+  ]
  }
 ]

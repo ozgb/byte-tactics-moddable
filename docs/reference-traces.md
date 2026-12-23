@@ -1,8 +1,8 @@
 # Checking a new engine against the reference traces
 
-The git tag `reference-traces-v123` is the fixed target for anyone writing a new
+The git tag `reference-traces-v124` is the fixed target for anyone writing a new
 engine. Check your engine's game state against it, or take the deterministic
-code as a base. This page names the current tag: **`reference-traces-v123`**.
+code as a base. This page names the current tag: **`reference-traces-v124`**.
 
 ## What the tag holds
 
@@ -22,7 +22,7 @@ code as a base. This page names the current tag: **`reference-traces-v123`**.
 Check the tag out to get all four:
 
 ```sh
-git checkout reference-traces-v123
+git checkout reference-traces-v124
 ```
 
 A tag is never moved. Read this page at the tag you target.
@@ -209,7 +209,7 @@ What the code shows about the players fields (the player loader and saver):
 A tag is never moved. A later change to the trace format, the scenario list or
 the digests that should become a target gets a new tag (`reference-traces-v54`
 and so on), and this page is updated to name it. The current tag is
-`reference-traces-v123`. The oracle kit (`tools/oraclekit.py export`) takes the `interfaces-v*` tag on the commit it is
+`reference-traces-v124`. The oracle kit (`tools/oraclekit.py export`) takes the `interfaces-v*` tag on the commit it is
 exported from and pairs it with the highest `reference-traces-v*` tag merged into that commit, so the two need not be on
 the same commit: the kits at `interfaces-v55` and `interfaces-v56` pair with `reference-traces-v51`, and the kit at
 `interfaces-v57`, on the commit of `reference-traces-v52`, pairs with it, the kits at `interfaces-v58` to
@@ -262,7 +262,8 @@ the kits from the next `interfaces` tag after v245 to `interfaces-v251` pair wit
 the kits from `interfaces-v252` (on the commit of `reference-traces-v120`) to `interfaces-v254` pair with `reference-traces-v120`,
 the kits from `interfaces-v255` (on the commit of `reference-traces-v121`) to `interfaces-v258` pair with `reference-traces-v121`,
 the kit at `interfaces-v259` (on the commit of `reference-traces-v122`) pairs with `reference-traces-v122`,
-and those from the next `interfaces` tag after v259 (on the commit of `reference-traces-v123`) pair with `reference-traces-v123`, until the next `reference-traces` tag.
+the kits from the next `interfaces` tag after v259 (on the commit of `reference-traces-v123`) to `interfaces-v261` pair with `reference-traces-v123`,
+and those from the next `interfaces` tag after v261 (on the commit of `reference-traces-v124`) pair with `reference-traces-v124`, until the next `reference-traces` tag.
 
 - `reference-traces-v1`: the map, line of sight and pathfinder, and the
   per-unit heap objects.
@@ -643,6 +644,7 @@ and those from the next `interfaces` tag after v259 (on the commit of `reference
 - `reference-traces-v121` (#1880): the 175 scenarios of v120 and their stored data unchanged, and the core gate's vectors of v120 with one added and none changed (`docs/core-gate.md`, "loader and fuel"): in `loader`, `nan_vector_integer`, a wrapped module whose only vector code is integer (an `i32x4.add`) and which has no vector float operation, loads, and a call into it returns the in-repo engine's value. Its kit is `interfaces-v255`, on its commit.
 - `reference-traces-v122` (#1949): the 175 scenarios of v121 and their stored data unchanged, and the core gate's vectors of v121 with twenty added and none changed (`docs/core-gate.md`, "loader and fuel"): in `loader`, one `nan_refused_<shape>_relaxed_<op>` for each relaxed SIMD operation, which `docs/module-abi.md` section 3.3 now refuses (the twelve integer ones as relaxed SIMD operations, the eight float ones as vector float operations, as before), each a `load` refused as `nan_unwrapped`. Its kit is the next `interfaces` tag after v258, on its commit.
 - `reference-traces-v123` (#1948): the 178 scenarios, the 175 of v122 and three new ones for the clean room's leftovers: `ui-console-wildcard-edge` (`+armfa*` typed through the chat line with the pointer near the right edge of The Pass, so that its second and third units start again at the left of the map), `console-sealevel-cursor` (console lines of one tick that change the sea level and the cell's feature that the next line's cursor reads) and `frontend-side0-after-core` (the new campaign screen's Side0 picture pressed while Core is selected), each with its digests, sounds, UI log, events, display digest and presentation recording, the two with `input` lines with their interface command logs, and `frontend-side0-after-core` with its setup log. They are recorded from the reference commit `626e0a63a`, as v122's are, and the 175 of v122 are unchanged. `console-sealevel-cursor` is judged in the core's verdict, and the other two join the core gate's play group for a core with the presentation module. The access data of the three are stored (`data/access*/`), with the tables over 178 scenarios and the seven defer groups played on the three (trace equal, `defer_held` 0, `defer_third_stores` 0). The core gate's vectors of v122 are unchanged. Its kit is the next `interfaces` tag after v259.
+- `reference-traces-v124` (#1955, #1957): the 178 scenarios of v123 and their stored data unchanged, and the core gate's vectors of v123 with 53 added and one changed, for the engine module's kit gaps (`docs/core-gate.md`, "rand", "events" and "host"). In `rand`, three added: `stream-invalid` (a stream other than 0 and 1 returns 0 and steps no word, which the reference now does: before, stream 2 stepped the block head's size word), `long-load` and `load-reseed-keeps-main`. In `events`, nineteen added (an absent queue or arena in either mode, the arena's sizes, rounding and fill, the load brackets' nesting, kind 2 and `LoadEnd` at depth 0) and `mode-switch` changed: it no longer sets the mode a second time, since a run's mode is set once at its start and never changes. In `host`, thirty-one added: the `SimFree` and `SimRealloc` refusals outside the block and the `SimRealloc` rows, `RecordSimEvent` of kinds 0 and 24 and the order of its checks, the block size word and the out-of-memory text with a block size given to `replay` (a new third argument), the pointer arguments of `SimAllocTagged` and the network calls, `Emit` of kind 80 from a module that does not publish it, and the allocator vectors on players fixtures. Its kit is the next `interfaces` tag after v261.
 
 The reference's save of `save-midgame` is stored in `reference/saves/save-midgame.sav` (#623), beside the
 traces and the sound logs, and `tools/reference.py --check` compares each scenario's `harness.sav` with it

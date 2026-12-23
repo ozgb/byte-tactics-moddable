@@ -1,6 +1,7 @@
 #define BX_CALL __cdecl
 #include "game_rand.h"
 #include "block.h"
+#include "../../interfaces/rand_stream.h"
 #include "../harness/replay.h"
 #include "../../lib/bitexact/bitexact.h"
 #if BT_ACCESS_LOG
@@ -14,6 +15,8 @@ static bx_rand_state* Stream(RandStream stream)
 
 int __cdecl GameRand(RandStream stream)
 {
+    if ((unsigned)stream > RAND_STREAM_LOAD)
+        return 0;
 #if BT_ACCESS_LOG
     AccessLogDraw((int)stream + 1, __builtin_return_address(0));
 #endif

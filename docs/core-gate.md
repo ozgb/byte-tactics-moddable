@@ -64,7 +64,7 @@ the wrong call, or a missing one, is `differs`.
 | `commands` | the delivery of the commands of a tick (`docs/commands.md`, sections 1 and 2): their order and the tick each precedes |
 | `loader` | the manifest and module checks of `docs/module-abi.md`, section 5.2, and the start-up errors and traps of section 13 |
 | `fuel` | the fuel of section 11: the budget set for each tick, the fuel left, and the call at which a module runs out |
-| `host` | hosting a module: the recordings of `tests/replay/wind_meteors/` replayed against a wind_meteors module, as `docs/replay-format.md` states ("Replaying"), the import refusals and the full handle table of `docs/module-abi.md` sections 8.1 and 13 on fixture modules, `LoadAlloc`'s legal window and size refusals, the seal and the region's reset between matches (sections 18.4 and 18.5) on fixture modules, and the class word table of section 7.1 on fixtures of players and movement, and the order of `Send`'s refusals (section 17) on fixtures of the presentation module |
+| `host` | hosting a module: the recordings of `tests/replay/wind_meteors/` replayed against a wind_meteors module, as `docs/replay-format.md` states ("Replaying"), the import refusals and the full handle table of `docs/module-abi.md` sections 8.1 and 13 on fixture modules, `LoadAlloc`'s legal window and size refusals, the seal and the region's reset between matches (sections 18.4 and 18.5) on fixture modules, and the class word table of section 7.1 on fixtures of players and movement, the order of `Send`'s refusals (section 17) on fixtures of the presentation module, and the world views' unit walk (sections 9.2 and 19) on a fixture of economy |
 | `files` | the files gate (`docs/files-gate.md`), with its own groups |
 | `console` | reading a console line (`docs/commands.md`, section 3) and the events of the commands of section 4.2 that need nothing but a stated match setup |
 | `runtime` | the results of the runtime calls of the game logic: the entries of the runtime vectors, one call per record |
@@ -220,6 +220,10 @@ Section 5.2's refusals of the numbers are vectors for each number a manifest has
 `manifest_size_budget_fraction`). `blocked` is accepted as a reason or as `true` (`manifest_blocked_reason`,
 `manifest_blocked_true`) and refused as `false` or a number (`manifest_blocked_false`, `manifest_blocked_number`). `manifest_pages_max` accepts `memory_pages` 65536 with the block at its ceiling and
 a `fuel_budget` of 2147483647, and the fuel group's `budget_max` runs a module on that budget.
+`table_slots_past_range` (section 2.3: slots past `table_slots` get no table entry) loads `a`, six slots at `table_base` 0
+with `table_slots` 4, and `b`, one slot at `table_base` 4, and calls `a`'s `probe` with 3, 4 and 5, which calls the table
+entry of that index: entry 3 is `a`'s fourth slot (`{"result": 3}`), entry 4 is `b`'s slot (`{"result": 40}`), not `a`'s
+fifth, and entry 5 is empty, a `table` trap of `a`.
 
 | Call | Arguments | Value |
 | --- | --- | --- |
@@ -558,6 +562,31 @@ and a reallocation may move or stay (section 13 lets it).
 The recording of `free_chunk_reused` (`free_chunk_reused.txt.xz`, unpacked by the gate) writes its 173412 import lines
 with no names (`i services.SimAlloc 1040`, `i services.SimFree alloc#?`), since a replay names at most 8192 blocks of a kind
 (`docs/replay-format.md`).
+
+**The world view vectors** (`docs/module-abi.md`, sections 9.2 and 19). Once a call's recorded import lines have run out,
+the core answers a world view import itself, as it answers a service: `FirstUnit`, `LastUnit` and `NextUnit` of either
+world view and `econworld.UnitInfo`, from the block as the world view's header states (`interfaces/economy.h`,
+`interfaces/pathfinding.h`), and the value lists the `i` line of each such import with its arguments. A recording's `r`
+lines may set any field of the replay schema, not only the fields of the slot's object sets: a world view reads fields
+that no economy slot's sets hold, here `Player.unitsBegin`, `Player.unitsEnd` and `Unit.flags`. Each vector replays
+`call 0 Init`, which gives the module its world view, and `call 1 RequestGranted` of `subsystem economy 5.0` against
+`economy_walk.wasm`, shaped as the economy entry. Its `RequestGranted(unit, player)` walks the player's unit slots from
+`FirstUnit` to `LastUnit` with `NextUnit`, calling `UnitInfo` on each, then calls `UnitInfo` on `NextUnit` of the last
+slot, and returns the slots it visited, plus 100 for each unit in play, plus 10000 when the slot after the last holds a
+unit in play. Player 0's slots are `Unit#1` to `Unit#3`, so the `i` lines of each value show the walk's answers by the
+slots they name (a unit is named by its slot, wherever the block holds the units), ending with `Unit#4`, the slot after
+the last:
+
+| Vector | Units in play (`flags` with bit 0x10000000) | Value |
+| --- | --- | --- |
+| `walk_empty` | none | `o result 3`: the walk visits the three slots and finds no unit |
+| `walk_end` | `Unit#1` to `Unit#4` | `o result 10303`: the walk stops at `LastUnit`, and `NextUnit` of the last slot is the slot after it, the next player's first, which the walk neither skips nor wraps |
+| `walk_removed` | `Unit#1` and `Unit#3`; `Unit#2` holds a unit no longer in play (`flags` 0x221) | `o result 203`: the walk goes on past the removed unit, and `UnitInfo` reports it not in play |
+
+The vectors walk through `econworld` only: `pathworld`'s units are block offsets in a value (`docs/replay-format.md`),
+which the allocator's placement decides, while `econworld`'s are named by their slot. The walk is one slot of the engine
+module for both world views (`docs/module-abi.md`, section 19). What a core answers for any other world view call once a
+recording's lines have run out is not judged: no vector makes one.
 
 **The presentation vectors** (section 17 of `docs/module-abi.md`, "`Send`'s size rule"). Each is one `presentation` call
 of a fixture beside the vectors, `presentation_<vector>.wasm`, made from its `.wat` with the canonical-NaN pass and the fuel pass. A fixture is shaped

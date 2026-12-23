@@ -124,6 +124,8 @@ unsigned int __stdcall Imp_econworld_Tick()
     ReplayText t;
     StartImport(t, "econworld.Tick");
     const char* r = Enter(t);
+    if (CoreAnswers() && g_coreEconworld.Tick != nullptr)
+        return g_coreEconworld.Tick();
     return ParseResult<unsigned int>(r);
 }
 
@@ -132,6 +134,8 @@ int __stdcall Imp_econworld_Difficulty()
     ReplayText t;
     StartImport(t, "econworld.Difficulty");
     const char* r = Enter(t);
+    if (CoreAnswers() && g_coreEconworld.Difficulty != nullptr)
+        return g_coreEconworld.Difficulty();
     return ParseResult<int>(r);
 }
 
@@ -140,6 +144,8 @@ int __stdcall Imp_econworld_SharingEnabled()
     ReplayText t;
     StartImport(t, "econworld.SharingEnabled");
     const char* r = Enter(t);
+    if (CoreAnswers() && g_coreEconworld.SharingEnabled != nullptr)
+        return g_coreEconworld.SharingEnabled();
     return ParseResult<int>(r);
 }
 
@@ -148,6 +154,8 @@ float __stdcall Imp_econworld_Wind()
     ReplayText t;
     StartImport(t, "econworld.Wind");
     const char* r = Enter(t);
+    if (CoreAnswers() && g_coreEconworld.Wind != nullptr)
+        return g_coreEconworld.Wind();
     return ParseResult<float>(r);
 }
 
@@ -156,6 +164,8 @@ float __stdcall Imp_econworld_Tide()
     ReplayText t;
     StartImport(t, "econworld.Tide");
     const char* r = Enter(t);
+    if (CoreAnswers() && g_coreEconworld.Tide != nullptr)
+        return g_coreEconworld.Tide();
     return ParseResult<float>(r);
 }
 
@@ -166,6 +176,8 @@ void __stdcall Imp_econworld_PlayerInfo(int a0, EconPlayerInfo* a1)
     Space(t);
     ReplayValue(t, a0);
     const char* r = Enter(t);
+    if (CoreAnswers() && g_coreEconworld.PlayerInfo != nullptr)
+        return g_coreEconworld.PlayerInfo(a0, a1);
     *a1 = ParseValueText<EconPlayerInfo>(ROK_ECONPLAYERINFO, r);
     (void)r;
 }
@@ -179,6 +191,8 @@ int __stdcall Imp_econworld_Allied(int a0, int a1)
     Space(t);
     ReplayValue(t, a1);
     const char* r = Enter(t);
+    if (CoreAnswers() && g_coreEconworld.Allied != nullptr)
+        return g_coreEconworld.Allied(a0, a1);
     return ParseResult<int>(r);
 }
 
@@ -189,6 +203,8 @@ EconUnit __stdcall Imp_econworld_FirstUnit(int a0)
     Space(t);
     ReplayValue(t, a0);
     const char* r = Enter(t);
+    if (CoreAnswers() && g_coreEconworld.FirstUnit != nullptr)
+        return g_coreEconworld.FirstUnit(a0);
     return ReplayRefOffset(ReplayResolveObject(r, nullptr, g_objects, AllocObject));
 }
 
@@ -199,6 +215,8 @@ EconUnit __stdcall Imp_econworld_LastUnit(int a0)
     Space(t);
     ReplayValue(t, a0);
     const char* r = Enter(t);
+    if (CoreAnswers() && g_coreEconworld.LastUnit != nullptr)
+        return g_coreEconworld.LastUnit(a0);
     return ReplayRefOffset(ReplayResolveObject(r, nullptr, g_objects, AllocObject));
 }
 
@@ -209,6 +227,8 @@ EconUnit __stdcall Imp_econworld_NextUnit(EconUnit a0)
     Space(t);
     ReplayAddObjectName(t, g_objects, ROK_UNIT, ReplayRefPtr(a0), true);
     const char* r = Enter(t);
+    if (CoreAnswers() && g_coreEconworld.NextUnit != nullptr)
+        return g_coreEconworld.NextUnit(a0);
     return ReplayRefOffset(ReplayResolveObject(r, nullptr, g_objects, AllocObject));
 }
 
@@ -219,6 +239,8 @@ int __stdcall Imp_econworld_UnitSlot(EconUnit a0)
     Space(t);
     ReplayAddObjectName(t, g_objects, ROK_UNIT, ReplayRefPtr(a0), true);
     const char* r = Enter(t);
+    if (CoreAnswers() && g_coreEconworld.UnitSlot != nullptr)
+        return g_coreEconworld.UnitSlot(a0);
     return ParseResult<int>(r);
 }
 
@@ -229,6 +251,8 @@ int __stdcall Imp_econworld_UnitInfo(EconUnit a0, EconUnitInfo* a1)
     Space(t);
     ReplayAddObjectName(t, g_objects, ROK_UNIT, ReplayRefPtr(a0), true);
     const char* r = Enter(t);
+    if (CoreAnswers() && g_coreEconworld.UnitInfo != nullptr)
+        return g_coreEconworld.UnitInfo(a0, a1);
     ApplyInOut(a1, "uinfo", ROK_ECONUNITINFO);
     return ParseResult<int>(r);
 }
@@ -240,6 +264,8 @@ void __stdcall Imp_econworld_TypeInfo(EconType a0, EconTypeInfo* a1)
     Space(t);
     ReplayValue(t, a0);
     const char* r = Enter(t);
+    if (CoreAnswers() && g_coreEconworld.TypeInfo != nullptr)
+        return g_coreEconworld.TypeInfo(a0, a1);
     *a1 = ParseValueText<EconTypeInfo>(ROK_ECONTYPEINFO, r);
     (void)r;
 }
@@ -253,6 +279,8 @@ int __stdcall Imp_econworld_CellMetal(int a0, int a1)
     Space(t);
     ReplayValue(t, a1);
     const char* r = Enter(t);
+    if (CoreAnswers() && g_coreEconworld.CellMetal != nullptr)
+        return g_coreEconworld.CellMetal(a0, a1);
     return ParseResult<int>(r);
 }
 
@@ -265,6 +293,8 @@ void __stdcall Imp_econworld_Emit(const EconomyEventHeader* a0, unsigned int a1)
     Space(t);
     ReplayValue(t, a1);
     const char* r = Enter(t);
+    if (CoreAnswers() && g_coreEconworld.Emit != nullptr)
+        return g_coreEconworld.Emit(a0, a1);
     (void)r;
 }
 
@@ -1182,6 +1212,8 @@ unsigned int __stdcall Imp_pathworld_Tick()
     ReplayText t;
     StartImport(t, "pathworld.Tick");
     const char* r = Enter(t);
+    if (CoreAnswers() && g_corePathworld.Tick != nullptr)
+        return g_corePathworld.Tick();
     return ParseResult<unsigned int>(r);
 }
 
@@ -1190,6 +1222,8 @@ unsigned int __stdcall Imp_pathworld_SearchStepLimit()
     ReplayText t;
     StartImport(t, "pathworld.SearchStepLimit");
     const char* r = Enter(t);
+    if (CoreAnswers() && g_corePathworld.SearchStepLimit != nullptr)
+        return g_corePathworld.SearchStepLimit();
     return ParseResult<unsigned int>(r);
 }
 
@@ -1198,6 +1232,8 @@ int __stdcall Imp_pathworld_PlayerCount()
     ReplayText t;
     StartImport(t, "pathworld.PlayerCount");
     const char* r = Enter(t);
+    if (CoreAnswers() && g_corePathworld.PlayerCount != nullptr)
+        return g_corePathworld.PlayerCount();
     return ParseResult<int>(r);
 }
 
@@ -1208,6 +1244,8 @@ int __stdcall Imp_pathworld_IsPlaying(int a0)
     Space(t);
     ReplayValue(t, a0);
     const char* r = Enter(t);
+    if (CoreAnswers() && g_corePathworld.IsPlaying != nullptr)
+        return g_corePathworld.IsPlaying(a0);
     return ParseResult<int>(r);
 }
 
@@ -1216,6 +1254,8 @@ int __stdcall Imp_pathworld_UnitsPerPlayer()
     ReplayText t;
     StartImport(t, "pathworld.UnitsPerPlayer");
     const char* r = Enter(t);
+    if (CoreAnswers() && g_corePathworld.UnitsPerPlayer != nullptr)
+        return g_corePathworld.UnitsPerPlayer();
     return ParseResult<int>(r);
 }
 
@@ -1226,6 +1266,8 @@ PathUnit __stdcall Imp_pathworld_FirstUnit(int a0)
     Space(t);
     ReplayValue(t, a0);
     const char* r = Enter(t);
+    if (CoreAnswers() && g_corePathworld.FirstUnit != nullptr)
+        return g_corePathworld.FirstUnit(a0);
     return ParseResult<PathUnit>(r);
 }
 
@@ -1236,6 +1278,8 @@ PathUnit __stdcall Imp_pathworld_LastUnit(int a0)
     Space(t);
     ReplayValue(t, a0);
     const char* r = Enter(t);
+    if (CoreAnswers() && g_corePathworld.LastUnit != nullptr)
+        return g_corePathworld.LastUnit(a0);
     return ParseResult<PathUnit>(r);
 }
 
@@ -1246,6 +1290,8 @@ PathUnit __stdcall Imp_pathworld_NextUnit(PathUnit a0)
     Space(t);
     ReplayValue(t, a0);
     const char* r = Enter(t);
+    if (CoreAnswers() && g_corePathworld.NextUnit != nullptr)
+        return g_corePathworld.NextUnit(a0);
     return ParseResult<PathUnit>(r);
 }
 
@@ -1256,6 +1302,8 @@ int __stdcall Imp_pathworld_UnitState(PathUnit a0, PathUnitState* a1)
     Space(t);
     ReplayValue(t, a0);
     const char* r = Enter(t);
+    if (CoreAnswers() && g_corePathworld.UnitState != nullptr)
+        return g_corePathworld.UnitState(a0, a1);
     ApplyInOut(a1, "out", ROK_PATHUNITSTATE);
     return ParseResult<int>(r);
 }
@@ -1267,6 +1315,8 @@ PathClass __stdcall Imp_pathworld_MoveClass(int a0)
     Space(t);
     ReplayValue(t, a0);
     const char* r = Enter(t);
+    if (CoreAnswers() && g_corePathworld.MoveClass != nullptr)
+        return g_corePathworld.MoveClass(a0);
     return ParseResult<PathClass>(r);
 }
 
@@ -1281,6 +1331,8 @@ int __stdcall Imp_pathworld_InBounds(PathClass a0, int a1, int a2)
     Space(t);
     ReplayValue(t, a2);
     const char* r = Enter(t);
+    if (CoreAnswers() && g_corePathworld.InBounds != nullptr)
+        return g_corePathworld.InBounds(a0, a1, a2);
     return ParseResult<int>(r);
 }
 
@@ -1295,6 +1347,8 @@ int __stdcall Imp_pathworld_Pass(PathClass a0, int a1, int a2)
     Space(t);
     ReplayValue(t, a2);
     const char* r = Enter(t);
+    if (CoreAnswers() && g_corePathworld.Pass != nullptr)
+        return g_corePathworld.Pass(a0, a1, a2);
     return ParseResult<int>(r);
 }
 
@@ -1303,6 +1357,8 @@ void __stdcall Imp_pathworld_SeenSize(int* a0, int* a1)
     ReplayText t;
     StartImport(t, "pathworld.SeenSize");
     const char* r = Enter(t);
+    if (CoreAnswers() && g_corePathworld.SeenSize != nullptr)
+        return g_corePathworld.SeenSize(a0, a1);
     ApplyOutScalar(a0, "width");
     ApplyOutScalar(a1, "height");
     (void)r;
@@ -1319,6 +1375,8 @@ int __stdcall Imp_pathworld_Seen(int a0, int a1, int a2)
     Space(t);
     ReplayValue(t, a2);
     const char* r = Enter(t);
+    if (CoreAnswers() && g_corePathworld.Seen != nullptr)
+        return g_corePathworld.Seen(a0, a1, a2);
     return ParseResult<int>(r);
 }
 
@@ -1337,6 +1395,8 @@ int __stdcall Imp_pathworld_LineOfSight(PathClass a0, int a1, int a2, int a3, in
     Space(t);
     ReplayValue(t, a4);
     const char* r = Enter(t);
+    if (CoreAnswers() && g_corePathworld.LineOfSight != nullptr)
+        return g_corePathworld.LineOfSight(a0, a1, a2, a3, a4);
     return ParseResult<int>(r);
 }
 
@@ -1351,6 +1411,8 @@ int __stdcall Imp_pathworld_TerrainPass(PathClass a0, int a1, int a2)
     Space(t);
     ReplayValue(t, a2);
     const char* r = Enter(t);
+    if (CoreAnswers() && g_corePathworld.TerrainPass != nullptr)
+        return g_corePathworld.TerrainPass(a0, a1, a2);
     return ParseResult<int>(r);
 }
 
@@ -1361,6 +1423,8 @@ void __stdcall Imp_pathworld_BeginSearch(PathUnit a0)
     Space(t);
     ReplayValue(t, a0);
     const char* r = Enter(t);
+    if (CoreAnswers() && g_corePathworld.BeginSearch != nullptr)
+        return g_corePathworld.BeginSearch(a0);
     (void)r;
 }
 
@@ -1371,6 +1435,8 @@ void __stdcall Imp_pathworld_EndSearch(PathUnit a0)
     Space(t);
     ReplayValue(t, a0);
     const char* r = Enter(t);
+    if (CoreAnswers() && g_corePathworld.EndSearch != nullptr)
+        return g_corePathworld.EndSearch(a0);
     (void)r;
 }
 

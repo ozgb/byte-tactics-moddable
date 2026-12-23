@@ -332,6 +332,7 @@ bool g_loadSeen;
 bool g_coreFault;
 bool g_coreNoSeal;
 bool g_coreDropped;
+bool g_coreUnanswered;
 ReplayText g_coreImports;
 ReplayText g_coreWrites;
 ReplayText g_coreClosings;
@@ -1322,6 +1323,7 @@ void DeliverLoadImport(const char* name)
 
 const char* Enter(const ReplayText& actual)
 {
+    g_coreUnanswered = false;
     if (g_loading)
         return "";
     g_enterSerial++;
@@ -1341,6 +1343,7 @@ const char* Enter(const ReplayText& actual)
     if (next == g_callEnd || strncmp(g_lines[next], "  i ", 4) != 0) {
         Diff(key, "no such import call", actual.Data());
         if (g_core) {
+            g_coreUnanswered = true;
             char name[96];
             sprintf(name, "%.*s", nameLength < 95 ? nameLength : 95, actual.Data());
             CoreJson(g_coreImports, "i", name, space == nullptr ? "" : space + 1);
@@ -3705,6 +3708,59 @@ int __stdcall UnitsNative_GetMovementLimits(MapMoveLimits* out, int capacity)
     return 0;
 }
 
+static Unit* CoreUnitOf(unsigned int unit)
+{
+    Ref<Unit> ref;
+    ref.offset = unit;
+    return ref.get();
+}
+
+static unsigned int __stdcall CoreFirstUnit(int player)
+{
+    return g_game->players[player].unitsBegin.offset;
+}
+
+static unsigned int __stdcall CoreLastUnit(int player)
+{
+    return g_game->players[player].unitsEnd.offset;
+}
+
+static unsigned int __stdcall CoreNextUnit(unsigned int unit)
+{
+    return Ref<Unit>(CoreUnitOf(unit) + 1).offset;
+}
+
+static int __stdcall CoreUnitInfo(EconUnit unit, EconUnitInfo* out)
+{
+    Unit* u = CoreUnitOf(unit);
+    out->player = u->playerIndex;
+    out->type = u->unitDefIndex;
+    out->structure = (u->flags & 0x20000000) != 0;
+    out->active = (u->activateFlags & 1) != 0;
+    out->cloakOn = u->cloakOn != 0;
+    out->cloakBlocked = (u->flags & 0x1000) != 0;
+    out->moving = (u->flags & 0xc) != 0;
+    out->workTime = (unsigned int)u->workTime;
+    out->buildLeft = u->buildLeft;
+    out->extraction = *(float*)&u->extraction;
+    out->cellX = u->cell.x;
+    out->cellY = u->cell.y;
+    out->footprintX = u->footprint.x;
+    out->footprintY = u->footprint.y;
+    out->hasScript = u->script != nullptr;
+    return (u->flags & 0x10000000) != 0;
+}
+
+bool CoreAnswers()
+{
+    return g_core && g_coreUnanswered;
+}
+
+EconomyWorldView g_coreEconworld = { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, CoreFirstUnit, CoreLastUnit, CoreNextUnit, nullptr,
+    CoreUnitInfo, nullptr, nullptr, nullptr };
+PathWorldView g_corePathworld = { nullptr, nullptr, nullptr, nullptr, nullptr, CoreFirstUnit, CoreLastUnit, CoreNextUnit, nullptr, nullptr, nullptr,
+    nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr };
+
 #include "replay_slots.h"
 #include "replay_shapes.h"
 
@@ -4210,7 +4266,7 @@ bool RestoreObjectLine(const char* name, const char* value, const char* file, co
     const ReplayObjectField* f = k.field;
     if (p == nullptr || f == nullptr)
         Fatal(file, g_callIndex, "an object line that names no object or field", line);
-    if (sets != nullptr && !InObjectSet(sets->objReads, sets->objReadCount, f) && !InObjectSet(sets->objWrites, sets->objWriteCount, f))
+    if (sets != nullptr && !g_core && !InObjectSet(sets->objReads, sets->objReadCount, f) && !InObjectSet(sets->objWrites, sets->objWriteCount, f))
         Fatal(file, g_callIndex, "field is not in the object sets of the slot", name);
     if (!ReplayFieldLive(*f, p))
         return true;

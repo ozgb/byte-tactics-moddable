@@ -84,6 +84,7 @@
 /alternatename:?OrderSquad@@YGXPAUPlayer@@HEHPAUUnit@@PAUVec3@@HH@Z=?OrderSquad@@YGXPAUPlayer@@HEHPAUUnit@@HHH@Z
 /alternatename:?PickRandomReclaimableResourcesInRadius@@YGHPAUVec3@@HPAPAU1@PAM12@Z=?PickRandomReclaimableResourcesInRadius@@YGHPAUVec3@@TFixed@@PAPAU1@PAM23@Z
 /alternatename:?RegisterOrderTypes@@YGXPAXH@Z=?RegisterOrderTypes@@YGXPAUOrderTableEntry@@H@Z
+/alternatename:?ReleaseRef@StringRefView@@QAEXXZ=?ReleaseRef@StringRef@@QAEXXZ
 /alternatename:?ScaleUnitWeights@@YGXHPAVUnitTypeSet@@MH@Z=?ScaleUnitWeights@@YGXHPAIMH@Z
 /alternatename:?Serialize@ApproachRadius@@YGXXZ=?Serialize@ApproachRadius@@QAEHHPAVHapiBank@@PAD@Z
 /alternatename:?Serialize@PointMarker@@YGXXZ=?Serialize@PointMarker@@QAEHHPAVHapiBank@@PAD@Z

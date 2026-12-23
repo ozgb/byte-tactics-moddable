@@ -1278,7 +1278,7 @@ def entry_wat(entry, extra_imports="", extra_exports="", skip=None, optional=())
     lines.append(f'  (global (mut i32) (i32.const {entry["data_base"] + 4096}))')
     lines.append(f'  (data (i32.const {entry["data_base"]}) "\\00")')
     for name, (kinds, result) in entry["slots"].items():
-        body = "" if result == "void" else " (i32.const 0)"
+        body = "" if result == "void" else f" ({wm.kind_wasm(result)}.const 0)"
         lines.append(f'  (func (export "{name}"){signature(kinds, result)}{body})')
     for index, name in enumerate(entry["data"]):
         lines.append(f'  (global (export "{name}") i32 (i32.const {entry["data_base"] + 16 + 4 * index}))')
@@ -1425,9 +1425,10 @@ class EngineRowTests(unittest.TestCase):
         self.assertEqual(self.entry["slots"]["LoadBegin"], [["int"], "void"])
         self.assertEqual(self.entry["slots"]["LoadEnd"], [["int"], "void"])
 
-    def test_it_imports_only_fail_log_and_test_mode_and_is_never_loaded(self):
+    def test_it_imports_engine_host_and_two_files_calls_and_is_never_loaded(self):
         self.assertEqual(self.entry["imports"], {"engine_host": {"Fail": [["linear", "int"], "void"], "Log": [["linear", "int"], "void"],
-                                                                 "TestMode": [[], "int"]}})
+                                                                 "TestMode": [[], "int"]},
+                                                 "files": {"LengthByName": [["linear"], "int"], "ReadAt": [["linear", "linear", "int", "int"], "linear"]}})
         self.assertEqual(self.entry["data"], ["g_game", "g_simGlobals", "g_blockBase"])
         self.assertTrue(wm.is_blocked(self.entry))
         for key in ("publishes", "engine", "fuel_budget", "size_budget", "optional_imports"):
@@ -1441,14 +1442,28 @@ class EngineRowTests(unittest.TestCase):
 
     def test_the_majors_are_the_engine_header(self):
         majors = wm.header_majors()
-        self.assertEqual(self.entry["majors"], {"engine": majors["engine"], "engine_host": majors["engine"],
+        self.assertEqual(self.entry["majors"], {"engine": majors["engine"], "engine_host": majors["engine"], "files": majors["files"],
                                                 "econworld": majors["economy"], "pathworld": majors["pathfinding"]})
         self.assertEqual(wm.check_majors(self.game, majors), [])
+
+    def test_the_parser_slots_come_last_with_a_record_as_its_address(self):
+        services = self.game["signatures"]["services"]
+        parsers = self.entry["exports"][self.game["table_slots"] + 26:]
+        self.assertEqual(parsers, self.glue.ENGINE_PARSERS)
+        self.assertEqual(len(self.entry["exports"]), 70)
+        for name in parsers:
+            args, result = services[name]
+            self.assertEqual(self.entry["slots"][name], [["linear" if a == "handle" else a for a in args], result], name)
+        for name in ("TdfRecord_GetFieldInt", "TdfRecord_GetFieldDouble", "TdfRecord_GetFieldString"):
+            self.assertEqual(services[name][0][0], "handle", name)
+            self.assertEqual(self.entry["slots"][name][0][0], "linear", name)
+        for name in ("HapiBank_OpenAccount", "HapiBank_SetIntegerItem", "HapiBank_GetIntegerItem", "FatalError", "Emit"):
+            self.assertNotIn(name, self.entry["exports"])
 
     def test_the_world_view_slots_follow_the_range_and_answer_both_groups(self):
         econ = self.game["signatures"]["econworld"]
         path = self.game["signatures"]["pathworld"]
-        world = self.entry["exports"][self.game["table_slots"]:]
+        world = self.entry["exports"][self.game["table_slots"]:self.game["table_slots"] + 26]
         self.assertEqual(world, [n for n in econ if n != "Emit"] + [n for n in path if n not in econ and n not in ("BeginSearch", "EndSearch")])
         self.assertEqual(len(world), 26)
         for name in world:
@@ -1459,6 +1474,20 @@ class EngineRowTests(unittest.TestCase):
             self.assertEqual(econ[name], path[name], name)
             self.assertEqual(world.count(name), 1, name)
         for name in ("Emit", "BeginSearch", "EndSearch"):
+            self.assertNotIn(name, self.entry["exports"])
+
+    def test_the_parser_slots_come_last_with_a_record_as_its_address(self):
+        services = self.game["signatures"]["services"]
+        parsers = self.entry["exports"][self.game["table_slots"] + 26:]
+        self.assertEqual(parsers, self.glue.ENGINE_PARSERS)
+        self.assertEqual(len(self.entry["exports"]), 70)
+        for name in parsers:
+            args, result = services[name]
+            self.assertEqual(self.entry["slots"][name], [["linear" if a == "handle" else a for a in args], result], name)
+        for name in ("TdfRecord_GetFieldInt", "TdfRecord_GetFieldDouble", "TdfRecord_GetFieldString"):
+            self.assertEqual(services[name][0][0], "handle", name)
+            self.assertEqual(self.entry["slots"][name][0][0], "linear", name)
+        for name in ("HapiBank_OpenAccount", "HapiBank_SetIntegerItem", "HapiBank_GetIntegerItem", "FatalError", "Emit"):
             self.assertNotIn(name, self.entry["exports"])
 
     def test_check_module_judges_a_built_module_against_the_row(self):
@@ -1476,8 +1505,10 @@ class EngineRowTests(unittest.TestCase):
                 return wm.check_module_file(self.game, self.entry, path, wasm_tools)
 
         self.assertEqual(judge(), [])
-        problems = judge(extra_imports='  (import "files" "ReadAt" (func (param i32 i32 i32 i32) (result i32)))')
-        self.assertTrue(any("imports files.ReadAt, which its manifest does not list" in p for p in problems), problems)
+        problems = judge(extra_imports='  (import "files" "FindFirst" (func (param i32 i32 i32 i32) (result i32)))')
+        self.assertTrue(any("imports files.FindFirst, which its manifest does not list" in p for p in problems), problems)
+        problems = judge(skip=("files", "ReadAt"))
+        self.assertTrue(any("lists files.ReadAt, which the module does not import" in p for p in problems), problems)
         problems = judge(skip=("engine_host", "Log"))
         self.assertTrue(any("lists engine_host.Log, which the module does not import" in p for p in problems), problems)
 

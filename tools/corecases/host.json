@@ -968,5 +968,145 @@
     "host/economy_walk.wasm"
    ]
   ]
+ },
+ {
+  "name": "tdf_walk",
+  "calls": [
+   [
+    "replay",
+    "host/tdf_walk.txt",
+    "host/wind_meteors_tdf_walk.wasm",
+    "0",
+    "host/tdf"
+   ]
+  ]
+ },
+ {
+  "name": "tdf_values",
+  "calls": [
+   [
+    "replay",
+    "host/tdf_values.txt",
+    "host/wind_meteors_tdf_values.wasm",
+    "0",
+    "host/tdf"
+   ]
+  ]
+ },
+ {
+  "name": "tdf_string",
+  "calls": [
+   [
+    "replay",
+    "host/tdf_string.txt",
+    "host/wind_meteors_tdf_string.wasm",
+    "0",
+    "host/tdf"
+   ]
+  ]
+ },
+ {
+  "name": "tdf_select",
+  "calls": [
+   [
+    "replay",
+    "host/tdf_select.txt",
+    "host/wind_meteors_tdf_select.wasm",
+    "0",
+    "host/tdf"
+   ]
+  ]
+ },
+ {
+  "name": "tdf_not_read",
+  "calls": [
+   [
+    "replay",
+    "host/tdf_not_read.txt",
+    "host/wind_meteors_tdf_not_read.wasm",
+    "0",
+    "host/tdf"
+   ]
+  ]
+ },
+ {
+  "name": "tdf_flags",
+  "calls": [
+   [
+    "replay",
+    "host/tdf_flags.txt",
+    "host/wind_meteors_tdf_flags.wasm",
+    "0",
+    "host/tdf"
+   ]
+  ]
+ },
+ {
+  "name": "tdf_parse_error",
+  "calls": [
+   [
+    "replay",
+    "host/tdf_parse_error.txt",
+    "host/wind_meteors_tdf_parse_error.wasm",
+    "0",
+    "host/tdf"
+   ]
+  ]
+ },
+ {
+  "name": "tdf_destruct",
+  "calls": [
+   [
+    "replay",
+    "host/tdf_destruct.txt",
+    "host/wind_meteors_tdf_destruct.wasm",
+    "0",
+    "host/tdf"
+   ]
+  ]
+ },
+ {
+  "name": "tdf_handles_full",
+  "calls": [
+   [
+    "replay",
+    "host/tdf_handles_full.txt",
+    "host/wind_meteors_tdf_handles_full.wasm",
+    "0",
+    "host/tdf"
+   ]
+  ]
+ },
+ {
+  "name": "build_data_path",
+  "calls": [
+   [
+    "replay",
+    "host/build_data_path.txt",
+    "host/wind_meteors_build_data_path.wasm",
+    "0",
+    "host/tdf"
+   ]
+  ]
+ },
+ {
+  "name": "gaf_own",
+  "calls": [
+   [
+    "replay",
+    "host/gaf_own.txt",
+    "host/wind_meteors_gaf_own.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "gaf_not_load_address",
+  "calls": [
+   [
+    "replay",
+    "host/gaf_not_load_address.txt",
+    "host/wind_meteors_gaf_not_load_address.wasm"
+   ]
+  ]
  }
 ]

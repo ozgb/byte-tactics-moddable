@@ -120,7 +120,7 @@ def answer_python(group: str, calls_path: str, out_path: str) -> int:
 def beside_modules(calls_path: str, build: Path) -> None:
     """The replayer loads the runtime from beside the module, so put the build's runtime there."""
     for call in read_calls(calls_path):
-        where = Path(call[-1]).resolve().parent
+        where = Path(call[2] if call[0] == "replay" else call[-1]).resolve().parent
         for name in ("wasmtime_host.dll", "modules.json"):
             if not (where / name).exists():
                 shutil.copyfile(build / name, where / name)

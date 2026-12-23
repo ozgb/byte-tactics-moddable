@@ -923,7 +923,8 @@ A module's imports are the allowlist below and nothing else.
   a group whose name starts with `wasi`, or from any group the entry does not list. No clock, no
   random source, no file or network function.
 - A module with a load slot lists `LoadAlloc` under `services` (the manifest has it for each such module), and a module that reads
-  a game file itself in its load lists the `files` calls it makes (`LengthByName`, `ReadAt`) under `files`. The lists are
+  a game file itself in its load lists the `files` calls it makes (`LengthByName`, `ReadAt`) under `files`, as the engine
+  module lists the two it reads a TDF file with, in whatever call `TdfFile_LoadFile` is imported (section 19). The lists are
   exact, so a module that lists a call it does not import is refused like one that imports a call it does not list.
 - The module's exports must equal the entry's `exports` plus its `data` plus `__fuel_set` and
   `__fuel_get`, exactly.
@@ -976,25 +977,43 @@ signatures are below.
 
 **Who answers a service.** The host answers every service, unless it loads the engine module (section 19). A host that does
 answers `GameRand`, `RandomInt`, `SimAlloc`, `SimFree`, `SimRealloc`, `LoadAlloc`, `RecordSimEvent` and `SimCaptureAlloc`
-through the engine module's slot of the same name, `SimAllocTagged` through its `SimAlloc` with the size, and every import of
-the `network` group (`interfaces/network.h`) through its slot of the same name; it answers the rest itself (`FatalError`,
-`BuildDataPath`, the TDF, bank and GAF services, `GetCobChecksum`, `GetSlotDpid`, `FindSlotByDpid`, `SchedPassDeliver` and
-`Emit`). The behaviour below is the same either way, in a test-mode run and in a live run, and a module cannot tell which answers: the
+through the engine module's slot of the same name, `SimAllocTagged` through its `SimAlloc` with the size, every import of
+the `network` group (`interfaces/network.h`) through its slot of the same name, and the parsers, `BuildDataPath`, the seven
+TDF services and the four GAF services, through its slot of the same name ("The parsers in the engine module", below); it
+answers the rest itself (`FatalError`, the bank services, `GetCobChecksum`, `GetSlotDpid`, `FindSlotByDpid`,
+`SchedPassDeliver` and `Emit`). The behaviour below is the same either way, in a test-mode run and in a live run, and a module cannot tell which answers: the
 names, kinds, majors and refusal texts do not change. The in-repo game loads no engine module.
+
+**The parsers in the engine module.** A host that loads the engine module keeps the handles of section 8.1 and translates
+them: the engine module keeps a file's records in the block, and a record is, for it, the linear address of the record. The
+`TdfRecord_*` slots take that address as their first argument (`linear`, where the import's is `handle`): the host checks the
+handle as section 7.2 says and passes the record's address to the slot. The `TdfFile_*` slots take the module's
+`TdfFileLayout` with record addresses in `root` and `current`: the host turns the handles there into addresses before the
+call and the addresses the slot leaves into handles after it, as it does for records the host answers itself, and
+`TdfFile_Destruct` releases the handles of the file's records. The parse, the order of a record's fields and which of
+two fields of one name a lookup returns are those of `docs/files-gate.md`, "The TDF reading", whichever answers. The records of a file that no `TdfFile_Destruct` unloads stay
+allocated in the block. The engine module reads the file with `files.LengthByName` and `files.ReadAt`, into `SimAlloc`
+allocations that `TdfFile_Destruct` frees, and writes 0 in `flags`, the third word of the layout, which no module reads: a
+module never reads the word, whichever answers. `BuildDataPath` builds the plain path only (section 18.3, "The data language
+directory"): `dir`, a backslash and `name`, and, when `ext` is neither null nor empty, the path cut at its last full stop
+(which may be one of `dir`'s, when `name` has none) and a full stop and `ext` appended. The GAF slots read frame tables and
+cursors as the rows below state, and a table, an animation or a frame address that is not load data ends the game as "The
+GAF services take load data" says. `FatalError` stays the host's, and a parse error of `TdfFile_LoadFile` ends the run with
+the parser's text (`Parse error in .TDF File! ...`) as `FatalError` does (section 13).
 
 | Import | Signature (kinds) | Behaviour |
 | --- | --- | --- |
 | `GameRand` | `[int] -> int` | advances the named random stream and returns the next value, 0 to 0x7fff; the stream's state is in the block |
 | `RandomInt` | `[int] -> int` | a random number in `[0, range)` from a generator of its own, whose state is `rng.seed` in the recordings and is not a game logic stream (`rng.main`, `rng.load`); a range below 2 gives 0 and leaves the generator alone |
 | `FatalError` | `[linear] -> void` | ends the game with the NUL-terminated message after the call unwinds (section 13); does not return to the module |
-| `BuildDataPath` | `[linear, linear, linear, linear] -> linear` | builds `dir/name.ext` below the data directory into the buffer (first argument) and returns the buffer's address; the host traps if the result is not the buffer |
-| `TdfFile_Construct` | `[linear] -> void` | builds an empty file in place, a `TdfFileLayout` (root, current record, flags) |
+| `BuildDataPath` | `[linear, linear, linear, linear] -> linear` | builds `dir\name.ext` below the data directory into the buffer (first argument) and returns the buffer's address: `dir`, a backslash and `name`, then, when `ext` is neither null nor empty, the path cut at its last full stop and `.ext` appended; the host traps if the result is not the buffer |
+| `TdfFile_Construct` | `[linear] -> void` | builds an empty file in place, a `TdfFileLayout` (root, current record, flags); a module never reads `flags`, and the engine module writes 0 there |
 | `TdfFile_Destruct` | `[linear] -> void` | unloads the file and frees the engine's records |
-| `TdfFile_LoadFile` | `[linear, linear] -> int` | loads and parses the file at a path; the result is the engine's status |
-| `TdfFile_SelectRecord` | `[linear, linear] -> int` | selects the child of the given name of the current record (of the root when none is current) as the current one |
-| `TdfRecord_GetFieldInt` | `[handle, linear, int] -> int` | reads an integer field, or the default (third argument) when it is missing |
-| `TdfRecord_GetFieldDouble` | `[handle, linear, f64] -> f64` | reads a double field, or the default |
-| `TdfRecord_GetFieldString` | `[handle, linear, linear, int, linear] -> int` | copies a field's text into a buffer (arguments: record, destination, key, size, default) |
+| `TdfFile_LoadFile` | `[linear, linear] -> int` | loads and parses the file at a path; returns 1 when the file was read, with the new root as `root`, no current record and the old records freed, and 0, changing nothing, when no file has the path or it is empty; a parse error ends the game with the parser's text (section 13) |
+| `TdfFile_SelectRecord` | `[linear, linear] -> int` | selects the first child of the given name, compared without case, of the current record (of the root when none is current) as the current one, and returns 1; when it has none, no record is current and it returns 0 |
+| `TdfRecord_GetFieldInt` | `[handle, linear, int] -> int` | reads an integer field, or the default (third argument) when it is missing; the field is the one a lookup of the key returns and its text reads as the integer of `docs/files-gate.md`, "The TDF reading" (a C `atoi`: `0x10` reads 0, `42abc` 42) |
+| `TdfRecord_GetFieldDouble` | `[handle, linear, f64] -> f64` | reads a double field, or the default; the text reads as the double of `docs/files-gate.md`, "The TDF reading" (`42abc` reads 42, a word 0) |
+| `TdfRecord_GetFieldString` | `[handle, linear, linear, int, linear] -> int` | copies a field's text into a buffer (arguments: record, destination, key, size, default), cut to `size - 1` bytes and a NUL, and returns 1; when the field is missing it copies the default whole (nothing when it is null) and returns 0 |
 | `HapiBank_OpenAccount` | `[handle, linear] -> int` | opens the named account of a saved-game bank |
 | `HapiBank_SetIntegerItem` | `[handle, linear, int] -> int` | writes an integer item of the open account |
 | `HapiBank_GetIntegerItem` | `[handle, linear, int] -> int` | reads an integer item, or the default |
@@ -1031,7 +1050,9 @@ argument; `GetSlotDpid` below 0 or above 10 leaves none.
 **The GAF services take load data.** The table of `GetGafFrame`, the animation of `InitGafSequence` and the animation a cursor holds for `GetGafSequenceFrame` and `StepGafSequence` are addresses
 of the `load_data` region (sections 2.1 and 7.1), and a cursor's animation is one too. An address of the memory that is
 neither a copy the host made nor inside an allocation the module made with `LoadAlloc` ends the game as a load data error (section 13), not as an import trap; one outside the
-memory is the pointer trap of section 7.2. A cursor (the 12-byte record that `InitGafSequence`, `StepGafSequence` and
+memory is the pointer trap of section 7.2. The engine module refuses every address outside the used part of the load region
+(from its base to the fill mark) with `load_data: <hex> is not a load address`; an address inside the used part that lies in
+no allocation or copy is outside the contract, and no vector passes one. A cursor (the 12-byte record that `InitGafSequence`, `StepGafSequence` and
 `GetGafSequenceFrame` take first) that starts inside the memory but whose 12 bytes reach past its end is refused with
 `import <service>: the cursor runs past the module memory` (section 13). The replayer takes the module's own table too, one a
 module built with `LoadAlloc`: it runs `InitGafSequence` and `StepGafSequence` on the table's bytes and judges the cursor they leave,
@@ -1379,7 +1400,7 @@ Every error or trap ends the game, in this version. There is no recovery and no 
   `region` or a `pointer`, by the result's mode), `returned a pointer outside the module memory`, `the world view is not
   set`; `SimFree` and `SimRealloc` add `the pointer is outside the sim block` (an address that is not null and lies outside the block, in the memory or not: the whole refusals are `import SimFree: the pointer is outside the sim block` and `import SimRealloc: the pointer is outside the sim block`, so the trap reads `<module> trapped at tick <tick>: import SimFree: the pointer is outside the sim block`); `Emit` adds `the size is outside an effect`, `the effect runs past the module memory`, `the kind is not in the module's publishes table`, `the kind is not routed from the module's outbox` and `the size is not the payload's size of its kind`, and a per-kind hook adds its own (wind_meteors' SPAWN: `the weapon slot is outside the table of weapons`).
 - **Load data errors** end the game with the text itself (not a trap text): `load_data: <hex> is not a load
-  address` (a GAF service or a model argument was given an address of the memory that is neither a copy the host made nor inside an allocation of the module's own `LoadAlloc`), `load_data: the load
+  address` (a GAF service or a model argument was given an address of the memory that is neither a copy the host made nor inside an allocation of the module's own `LoadAlloc`: the engine module refuses with it any address outside the used part of the region, from its base to the fill mark, and an address inside the used part that lies in no allocation or copy is outside the contract), `load_data: the load
   data changed at tick <tick>` (a module wrote a byte of a copy, of the class word table or of what `LoadAlloc` returned before the seal, which it must never do),
   `load_data: the region is full` (the host's copy or a `LoadAlloc` the region cannot hold), `load_data: LoadAlloc outside a load` (section 18.4), `load_data: the class words come first in the region` (the host wrote the class
   word table after mapping load data, or twice) and `load_data: out of memory`; a manifest without a `load_data` region fails at start-up with
@@ -2016,14 +2037,16 @@ accepted a module without its load exports would judge a different contract at t
 
 The engine module implements no subsystem and plays no part of the tick of its own. It answers, for the other modules, the
 engine services whose state is in the block: the random words, the allocators (the load allocator included), the sim event
-queue and its radar arena, and the `network` group, which a lockstep engine answers with a stub; and the world views
-`econworld` and `pathworld`, but for three calls (section 9.2, "A world view answered by a module"). The host answers the
-other services itself (section 9.3, "Who answers a service").
+queue and its radar arena, and the `network` group, which a lockstep engine answers with a stub; the world views
+`econworld` and `pathworld`, but for three calls (section 9.2, "A world view answered by a module"); and the text and frame
+parsers, `BuildDataPath` and the TDF and GAF services (section 9.3, "The parsers in the engine module"). The host answers the
+other services itself (section 9.3, "Who answers a service"): `FatalError`, the bank services (`HapiBank_*`),
+`GetCobChecksum`, `GetSlotDpid`, `FindSlotByDpid`, `SchedPassDeliver` and `Emit`.
 
 **The entry.** It is named `engine` and its `interface` is `engine` (`interfaces/engine.h`, `ENGINE_VERSION_MAJOR` 1). It is
 the first entry of the manifest, `data_base` 0x28000 and `table_base` 16: the window and range just below wind_meteors', so no
-other entry, the scratch area or `table_size` moved for it. Its `exports` are the 58 slots of `EngineEntries` in the header's
-order. The first 32 fill its table range, and the 26 world view slots after them get no table entry (section 2.3):
+other entry, the scratch area or `table_size` moved for it. Its `exports` are the 70 slots of `EngineEntries` in the header's
+order (`ENGINE_VERSION_MINOR` 2). The first 32 fill its table range, and the 38 slots after them get no table entry (section 2.3):
 
 - `GameRand`, `RandomInt`, `SimAlloc`, `SimFree`, `SimRealloc`, `LoadAlloc`, `RecordSimEvent` and `SimCaptureAlloc`, each with
   the kinds of the service it answers (section 9.3);
@@ -2036,17 +2059,25 @@ order. The first 32 fill its table range, and the 26 world view slots after them
   and `EndSearch`). `Tick`, `FirstUnit`, `LastUnit` and `NextUnit` are calls of both world views, with the same kinds and
   the same behaviour in both headers, so each is one slot, which answers both groups' import of its name, as `SimAlloc`
   answers `SimAllocTagged` too (section 9.3). A later major of either header that changes one of the four splits its slot
-  into one for each group, so the sharing is never silent.
+  into one for each group, so the sharing is never silent;
+- the 12 parser slots, in `services.h`'s order: `BuildDataPath`, `TdfFile_Construct`, `TdfFile_Destruct`,
+  `TdfFile_LoadFile`, `TdfFile_SelectRecord`, `TdfRecord_GetFieldInt`, `TdfRecord_GetFieldDouble`,
+  `TdfRecord_GetFieldString`, `GetGafFrame`, `InitGafSequence`, `StepGafSequence` and `GetGafSequenceFrame`, each with the
+  kinds of the service it answers, but that the first argument of the three `TdfRecord_*` slots is `linear` where the
+  import's is `handle`: the host turns the handle into the record's address (section 9.3, "The parsers in the engine
+  module").
 
 Its `data` is `g_game`, `g_simGlobals` and `g_blockBase` (section 8.2): it builds no data path. Its `majors` name `engine` and
-`engine_host`, the group of its imports, whose major is the header's, and `econworld` and `pathworld`, the world views it
-answers, each with its header's major, so a host refuses an engine module built against another major of either
+`engine_host`, a group of its imports, whose major is the header's, `files`, the other group of its imports, with that
+header's major, and `econworld` and `pathworld`, the world views it answers, each with its header's major, so a host refuses an engine module built against another major of either
 (section 10.2). It has no `publishes`, no `engine` key (section 4.2: that
 key names the slots another entry leaves to the host's native engine) and, like every blocked entry, no judged budgets: it
 carries none until a module of it is measured (section 11.3).
 
-**What it imports.** The calls of `EngineHostCalls`, as the group `engine_host`, and nothing else besides `env.memory` and
-`env.__indirect_function_table`: no `services`, no `files`, no clock, no random source and no network.
+**What it imports.** The calls of `EngineHostCalls`, as the group `engine_host`, and `LengthByName` and `ReadAt` of the
+`files` group (`interfaces/files.h`), with which `TdfFile_LoadFile` reads a file, and nothing else besides `env.memory` and
+`env.__indirect_function_table`: no `services`, no other `files` call, no clock, no random source and no network. The two
+`files` calls are those of section 9.1, under the same checks and with the same answers as for any module.
 
 | Import | Signature (kinds) | What the host does |
 | --- | --- | --- |
@@ -2112,13 +2143,13 @@ entry is a 32-bit little-endian unsigned word at a block offset, counted from th
 | 0x00 to 0x0c | the allocator's | the module | its own: no host and no other module reads them (the in-repo engine keeps its allocator's bookkeeping there) |
 | 0x10 | main stream | the host seeds it, `GameRand` steps it | the state word of the main random stream (`RAND_STREAM_MAIN`): the word a trace hashes as `rng.crtHoldrand` and the `main` word of the core gate's `rand` group (`docs/core-gate.md`); seeding a stream makes its word the seed |
 | 0x14 | load stream | the host seeds it, `GameRand` steps it | the state word of the load stream (`RAND_STREAM_LOAD`), the `load` word of the `rand` group |
-| 0x18 | block size | the host | the block's size in bytes ("The block size", below) |
-| 0x1c | search steps | the host | not the module's: it neither reads nor writes it (it is the search steps per tick of the block header, the scenario key `search_steps` of `docs/scenario-format.md`) |
+| 0x18 | block size | the host | the block's size in bytes ("The block size", below); the module reads it and never writes it |
+| 0x1c | search steps | the host | the search steps per tick of the block header, the scenario key `search_steps` of `docs/scenario-format.md`; the module reads it only to answer `pathworld.SearchStepLimit`, which returns the word, and never writes it |
 | 0x20 | depth | the module | the count of open brackets of the load (above) |
 | 0x24 | fill mark | the module | the bytes of the load region in use, as an offset from the region's base |
 | 0x28 | mark | the module | the fill mark a match load returns to, as an offset from the region's base; 0 until the process-start load closes (above) |
-| 0x2c | queue | the host | the block offset of the sim event queue, 0 while the block has none |
-| 0x30 | arena | the host | the block offset of the radar arena, 0 while the block has none |
+| 0x2c | queue | the host | the block offset of the sim event queue, 0 while the block has none; the module reads it and never writes it ("The queue and the arena", below) |
+| 0x30 | arena | the host | the block offset of the radar arena, 0 while the block has none; the module reads it and never writes it |
 | 0x34 to 0x3c | none | nobody | 0 |
 
 The module never seeds or resets a stream word: `GameRand` is the only slot that writes one. A host that loads the engine
@@ -2127,7 +2158,10 @@ in-repo engine each holds 1 until it is seeded). The in-repo engine leaves the f
 load words and where the queue and the arena are outside the block. The load words outlive a match, as the load region's
 bytes do: when the match ends and the engine drops the block (section 18.2), a host that loads the engine module keeps the
 three words as they are, and the next match's block starts with them. The host writes the other words it owns into each new
-block, and the module's own words start at 0 there, as the rest of a new block does. No other module reads the head.
+block, and the module's own words start at 0 there, as the rest of a new block does. No other module reads the head. No
+vector judges a search steps word other than 0: every pathfinding recording answers `pathworld.SearchStepLimit` with 0, since
+no scenario sets `search_steps`, and no core gate vector makes the call, so what the module returns for a word above 0 is
+unjudged, though the contract is the word itself.
 
 **The block size.** The host writes the word at 0x18 once in each block, before its first call of a slot of the module in
 that block: the match's block size in bytes, a multiple of 65536 from `block_size` to `block_max` of the manifest (the

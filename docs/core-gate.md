@@ -64,7 +64,7 @@ the wrong call, or a missing one, is `differs`.
 | `commands` | the delivery of the commands of a tick (`docs/commands.md`, sections 1 and 2): their order and the tick each precedes |
 | `loader` | the manifest and module checks of `docs/module-abi.md`, section 5.2, and the start-up errors and traps of section 13 |
 | `fuel` | the fuel of section 11: the budget set for each tick, the fuel left, and the call at which a module runs out |
-| `host` | hosting a module: the recordings of `tests/replay/wind_meteors/` replayed against a wind_meteors module, as `docs/replay-format.md` states ("Replaying"), the import refusals and the full handle table of `docs/module-abi.md` sections 8.1 and 13 on fixture modules, `LoadAlloc`'s legal window and size refusals, the seal and the region's reset between matches (sections 18.4 and 18.5) on fixture modules, and the class word table of section 7.1 on fixtures of players and movement, the order of `Send`'s refusals (section 17) on fixtures of the presentation module, and the world views' unit walk (sections 9.2 and 19) on a fixture of economy |
+| `host` | hosting a module: the recordings of `tests/replay/wind_meteors/` replayed against a wind_meteors module, as `docs/replay-format.md` states ("Replaying"), the import refusals and the full handle table of `docs/module-abi.md` sections 8.1 and 13 on fixture modules, `LoadAlloc`'s legal window and size refusals, the seal and the region's reset between matches (sections 18.4 and 18.5) on fixture modules, and the class word table of section 7.1 on fixtures of players and movement, the order of `Send`'s refusals (section 17) on fixtures of the presentation module, the world views' unit walk (sections 9.2 and 19) on a fixture of economy, and the text and frame parsers of the engine module (sections 9.3 and 19) on fixtures of wind_meteors |
 | `files` | the files gate (`docs/files-gate.md`), with its own groups |
 | `console` | reading a console line (`docs/commands.md`, section 3) and the events of the commands of section 4.2 that need nothing but a stated match setup |
 | `runtime` | the results of the runtime calls of the game logic: the entries of the runtime vectors, one call per record |
@@ -414,7 +414,7 @@ The gate makes no `call` or `fuel` call that names a module not loaded, and no `
 | Call | Arguments | Value |
 | --- | --- | --- |
 | `presentation` | module | runs a presentation module (section 17 of `docs/module-abi.md`) through one `Load` and one `Frame` with an empty frame input, and then, when `Frame` returns, one `Shutdown`: `null` when all three return, or the error that ends the run, which stops it before `Shutdown` (the presentation vectors, below) |
-| `replay` | recording, module, and a block size or none | a list with one entry for each `call` line of the recording, in order: the list of the `i` lines of the imports the module calls once the recording's import lines for that call have run out (an import that differs from the next recorded line is a mismatch instead, which the list does not show), then the `w` lines, then the closing `o` lines (`docs/replay-format.md`, "Lines"), that the core's replay of that call gives, each a string without its indentation, as `"w SimGlobals.g_meteorScheduleGap 1800"` |
+| `replay` | recording, module, a block size or none, and a files directory or none | a list with one entry for each `call` line of the recording, in order: the list of the `i` lines of the imports the module calls once the recording's import lines for that call have run out (an import that differs from the next recorded line is a mismatch instead, which the list does not show), then the `w` lines, then the closing `o` lines (`docs/replay-format.md`, "Lines"), that the core's replay of that call gives, each a string without its indentation, as `"w SimGlobals.g_meteorScheduleGap 1800"` |
 
 The recording, in `reference/core/host/`, is a file of `tests/replay/wind_meteors/` with what the core must produce taken
 out: every `w` line and every closing `o` line (`docs/replay-format.md`, "Lines") is withheld, and the rest (the `call`
@@ -444,6 +444,11 @@ word (`docs/module-abi.md`, section 19, "The block size") and allocates only bel
 (section 13, "The sim block runs out") ends the run as `FatalError` does, with section 13's text: `{"error": "fatal",
 "modules": ["wind_meteors"], "message": "sim block: out of memory, the match setup's block size is too small (size S, ceiling
 268435456)"}`, `S` the size word in decimal.
+
+**The files directory.** The fourth argument of `replay`, when there is one, names a directory of the inputs whose files the
+replay's files service serves as loose files, as the game serves the files of its directory (`docs/module-abi.md`, section
+9.1): a path a service is given is a path below it, and the directory holds no archive. A call with a fourth argument has a
+third, 0 for the default block size. Without one, a replay reads no file.
 
 **Loads and the seal** (`docs/module-abi.md`, sections 18.4 and 18.5). A call line whose tick is `-` or 0 is a call of the
 match load, which runs before tick 1: `LoadAlloc` is legal in it, and the core seals what the load allocated when it returns.
@@ -587,6 +592,42 @@ The vectors walk through `econworld` only: `pathworld`'s units are block offsets
 which the allocator's placement decides, while `econworld`'s are named by their slot. The walk is one slot of the engine
 module for both world views (`docs/module-abi.md`, section 19). What a core answers for any other world view call once a
 recording's lines have run out is not judged: no vector makes one.
+
+**The parser vectors** (`docs/module-abi.md`, sections 9.3 and 19, "The parsers in the engine module"). Once a call's
+recorded import lines have run out, the core answers `BuildDataPath`, the seven TDF services and the four GAF services
+itself, as the engine module answers them, and the value lists the `i` line of each such call with its arguments; the
+record a TDF call names is `rec#N`, numbered in the order the parse makes the records (the root first, then each record
+before the records inside it, in the order of the file), and the handles the module holds are those of section 8.1. Each
+vector replays `call 0 LoadMeteorDefaults` of `subsystem wind_meteors 3.1`, with no import line, against a fixture shaped
+as the refusal vectors' (above), which reads hand-written TDF files from the files directory `host/tdf/` and shows what
+the services answered in the `params` fields it writes: a sum of results by digits, or a text the module read and passed
+as the key or path of a later call, where its `i` line shows it. `walk.tdf` holds the record `Meteor`, with the fields
+`Weapon=Hailstone`, `Radius=  250 `, `Density=1.5`, `Hex=0x10`, `Trail=42abc`, `Name=first` and `name=second`, the records
+`Inner` (`Duration=7.25`, `Label=inner text`) and `inner` (`Duration=9`) inside it and a block comment after them, then
+the record `Other` (`Radius=3`); `many.tdf` holds the 34 records `r0` to `r33`, each with `Index`; `empty.tdf` is empty;
+and `bad.tdf` holds a record whose field has no `=`.
+
+| Vector | Calls | Value |
+| --- | --- | --- |
+| `tdf_walk` | loads `gamedata\walk.tdf`, selects `meteor`, reads `WEAPON` as a string (default `none`), `Radius` as an int, `Density` and `Absent` as doubles (defaults 9 and 2.5) and `Absent` as an int (default 7) | `o params.weapon "Hailstone"`, `o params.radius 250`, `density` 1.5, `duration` 2.5 and `interval` 1117: the load and the select give 1, a select and a key compare without case, a missing field gives the default, and the string read of a field that is present gives 1 |
+| `tdf_values` | reads `NAME` as a string, `Trail`, `Hex` and `Weapon` as ints and `Trail`, `Radius` and `Weapon` as doubles | `o params.weapon "second"`, `o params.radius 42000` (42, 0 and 0), `density` 42, `duration` 250 and `interval` 0: of two fields that differ only in case a lookup returns the later one (`docs/files-gate.md`, "The TDF reading"), and a text reads as `atoi` and `atof` read it |
+| `tdf_string` | reads `Weapon` with `size` 5 and default `dflt`, `Absent` with default `dflt`, and `Absent` with a null default into a buffer holding `kept`, then passes each buffer as a key | the keys `"Hail"`, `"dflt"` and `"kept"`, and `o params.radius 100`: a present field is cut to `size` - 1 bytes and gives 1, a missing one copies the default and gives 0, and with a null default copies nothing |
+| `tdf_select` | selects `Meteor`, then `INNER`, reads its `Duration` and `Label`, selects `Missing`, then `Other` and reads its `Radius`, selects `Meteor` twice and reads the root's `Radius` | `o params.weapon "inner text"`, `o params.radius 110101`, `density` 7.25, `duration` 3 and `interval` -1, and the reads name `rec#3`, `rec#5` and `rec#1`: a select looks in the current record, takes the first child of the name, leaves no record current when it finds none (so the next looks in the root again), and the root has no fields |
+| `tdf_not_read` | loads `gamedata\none.tdf`, which no file has, and `gamedata\empty.tdf` | `o params.radius 0` and the file's three words 0: neither load reads, and the file stays empty |
+| `tdf_flags` | writes -1 in the flags word after `TdfFile_Construct`, loads `walk.tdf`, selects `Meteor` and shows the three words | `o params.radius 1`, `density` 1, `duration` 2 and `interval` 0: the root and the current record are the handles 1 and 2, and the flags word is 0 after the load |
+| `tdf_parse_error` | loads `gamedata\bad.tdf` | `{"error": "fatal", "modules": ["wind_meteors"], "message": "Parse error in .TDF File! Data field - '=' not found - name = 'Meteor' from file gamedata\\bad.tdf"}` |
+| `tdf_destruct` | loads `walk.tdf`, selects `Meteor`, destructs the file, then reads `Radius` of the record it had selected | `{"error": "import", "modules": ["wind_meteors"], "message": "import TdfRecord_GetFieldInt: unknown handle 2"}`: `TdfFile_Destruct` releases the handles of the file's records |
+| `tdf_handles_full` | loads `gamedata\many.tdf` and selects `r0`, `r1` and on, each twice, so that each is current | `{"error": "glue", "modules": ["wind_meteors"], "message": "wind_meteors: the handle table is full"}`: the root and 31 records fill the table, and the 32nd record is the 33rd handle |
+| `build_data_path` | `BuildDataPath` of `gamedata` and `meteor.old` with `tdf`, an empty extension and none, and of `game.data` and `meteor` with `tdf`, then loads each path | the paths `"gamedata\\meteor.tdf"`, `"gamedata\\meteor.old"` twice and `"game.tdf"`, and `o params.radius 100` and `density` 1: the extension replaces the text from the path's last full stop, which is `dir`'s when the name has none, and no language directory is tried |
+| `gaf_own` | `InitMeteors` (a load call) builds a frame table of three frames with `LoadAlloc`, durations 2, 1 and 3 and the loop flag set; `LoadMeteorDefaults` calls `GetGafFrame` of indexes 2, 3 and -1, `InitGafSequence` at index 1, `StepGafSequence` four times and `GetGafSequenceFrame` | `o params.weapon "B"`, `o params.radius 1611`, `density` 111, `duration` 11001 and `interval` 2: the third frame's address, 0 past the count and for a negative index, the cursor at index 1 with 1 tick and the loop flag, the steps' results, and the first frame with 2 ticks after the sequence loops |
+| `gaf_not_load_address` | the table's first frame address is 0x14000000, inside the load region but past its fill mark, and `LoadMeteorDefaults` calls `GetGafFrame` of index 0 | `{"error": "fatal", "modules": ["wind_meteors"], "message": "load_data: 14000000 is not a load address"}` |
+
+The GAF calls on a copy the host made are judged by the recordings and the null vectors only: a replay names a host's frame
+table by its count alone (`docs/replay-format.md`), so once a recording's lines have run out the core reads no frame of
+one, and no vector asks it for one. What a core answers for an address inside the used part of the load region that lies
+in no allocation or copy is not judged (section 13 leaves it outside the contract), nor a select or a field read of a
+file that has no root. No vector judges a search steps word other than 0 (`docs/module-abi.md`, section 19, "The block's
+head"): no recording answers `pathworld.SearchStepLimit` with one, and no vector makes the call.
 
 **The presentation vectors** (section 17 of `docs/module-abi.md`, "`Send`'s size rule"). Each is one `presentation` call
 of a fixture beside the vectors, `presentation_<vector>.wasm`, made from its `.wat` with the canonical-NaN pass and the fuel pass. A fixture is shaped

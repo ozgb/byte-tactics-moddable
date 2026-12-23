@@ -1,0 +1,26 @@
+// The field kinds, nesting and comments of a TDF file
+[Meteor]
+	{
+	Weapon=Hailstone;
+	Radius=  250 ;
+	Density=1.5;
+	Hex=0x10;
+	Trail=42abc;
+	Name=first;
+	name=second;
+	[Inner]
+		{
+		Duration=7.25;
+		Label=inner text;
+		}
+	[inner]
+		{
+		Duration=9;
+		}
+	/* a block
+	   comment */
+	}
+[Other]
+	{
+	Radius=3;
+	}

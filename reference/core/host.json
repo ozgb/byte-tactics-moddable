@@ -684,5 +684,89 @@
   ],
   "results": [
    ["replay", [["w region [16]00000000000000000000000000000000"], ["i econworld.FirstUnit 0", "i econworld.LastUnit 0", "i econworld.UnitInfo Unit#1", "i econworld.NextUnit Unit#1", "i econworld.UnitInfo Unit#2", "i econworld.NextUnit Unit#2", "i econworld.UnitInfo Unit#3", "i econworld.NextUnit Unit#3", "i econworld.UnitInfo Unit#4", "o result 203"]]]
+  ]},
+ {"name": "tdf_walk",
+  "calls": [
+   ["replay", "host/tdf_walk.txt", "host/wind_meteors_tdf_walk.wasm", "0", "host/tdf"]
+  ],
+  "results": [
+   ["replay", [["i services.TdfFile_Construct file#1", "i services.TdfFile_LoadFile file#1 \"gamedata\\\\walk.tdf\"", "i services.TdfFile_SelectRecord file#1 \"meteor\"", "i services.TdfRecord_GetFieldString rec#2 \"WEAPON\" 32 \"none\"", "i services.TdfRecord_GetFieldInt rec#2 \"Radius\" -1", "i services.TdfRecord_GetFieldDouble rec#2 \"Density\" f64:0x4022000000000000", "i services.TdfRecord_GetFieldDouble rec#2 \"Absent\" f64:0x4004000000000000", "i services.TdfRecord_GetFieldInt rec#2 \"Absent\" 7", "o params.weapon \"Hailstone\"", "o params.radius 250", "o params.density f32:0x3fc00000", "o params.duration f32:0x40200000", "o params.interval f32:0x448ba000"]]]
+  ]},
+ {"name": "tdf_values",
+  "calls": [
+   ["replay", "host/tdf_values.txt", "host/wind_meteors_tdf_values.wasm", "0", "host/tdf"]
+  ],
+  "results": [
+   ["replay", [["i services.TdfFile_Construct file#1", "i services.TdfFile_LoadFile file#1 \"gamedata\\\\walk.tdf\"", "i services.TdfFile_SelectRecord file#1 \"Meteor\"", "i services.TdfRecord_GetFieldString rec#2 \"NAME\" 32 \"x\"", "i services.TdfRecord_GetFieldInt rec#2 \"Trail\" -1", "i services.TdfRecord_GetFieldInt rec#2 \"Hex\" -1", "i services.TdfRecord_GetFieldInt rec#2 \"Weapon\" -1", "i services.TdfRecord_GetFieldDouble rec#2 \"Trail\" f64:0xbff0000000000000", "i services.TdfRecord_GetFieldDouble rec#2 \"Radius\" f64:0xbff0000000000000", "i services.TdfRecord_GetFieldDouble rec#2 \"Weapon\" f64:0xbff0000000000000", "o params.weapon \"second\"", "o params.radius 42000", "o params.density f32:0x42280000", "o params.duration f32:0x437a0000", "o params.interval f32:0x00000000"]]]
+  ]},
+ {"name": "tdf_string",
+  "calls": [
+   ["replay", "host/tdf_string.txt", "host/wind_meteors_tdf_string.wasm", "0", "host/tdf"]
+  ],
+  "results": [
+   ["replay", [["i services.TdfFile_Construct file#1", "i services.TdfFile_LoadFile file#1 \"gamedata\\\\walk.tdf\"", "i services.TdfFile_SelectRecord file#1 \"Meteor\"", "i services.TdfRecord_GetFieldString rec#2 \"Weapon\" 5 \"dflt\"", "i services.TdfRecord_GetFieldString rec#2 \"Absent\" 32 \"dflt\"", "i services.TdfRecord_GetFieldString rec#2 \"Absent\" 32 null", "i services.TdfRecord_GetFieldInt rec#2 \"Hail\" 100", "i services.TdfRecord_GetFieldInt rec#2 \"dflt\" 100", "i services.TdfRecord_GetFieldInt rec#2 \"kept\" 100", "o params.weapon \"\"", "o params.radius 100", "o params.density f32:0x00000000", "o params.duration f32:0x00000000", "o params.interval f32:0x00000000"]]]
+  ]},
+ {"name": "tdf_select",
+  "calls": [
+   ["replay", "host/tdf_select.txt", "host/wind_meteors_tdf_select.wasm", "0", "host/tdf"]
+  ],
+  "results": [
+   ["replay", [["i services.TdfFile_Construct file#1", "i services.TdfFile_LoadFile file#1 \"gamedata\\\\walk.tdf\"", "i services.TdfFile_SelectRecord file#1 \"Meteor\"", "i services.TdfFile_SelectRecord file#1 \"INNER\"", "i services.TdfRecord_GetFieldDouble rec#3 \"Duration\" f64:0xbff0000000000000", "i services.TdfRecord_GetFieldString rec#3 \"Label\" 32 null", "i services.TdfFile_SelectRecord file#1 \"Missing\"", "i services.TdfFile_SelectRecord file#1 \"Other\"", "i services.TdfRecord_GetFieldInt rec#5 \"Radius\" -1", "i services.TdfFile_SelectRecord file#1 \"Meteor\"", "i services.TdfFile_SelectRecord file#1 \"Meteor\"", "i services.TdfRecord_GetFieldInt rec#1 \"Radius\" -1", "o params.weapon \"inner text\"", "o params.radius 110101", "o params.density f32:0x40e80000", "o params.duration f32:0x40400000", "o params.interval f32:0xbf800000"]]]
+  ]},
+ {"name": "tdf_not_read",
+  "calls": [
+   ["replay", "host/tdf_not_read.txt", "host/wind_meteors_tdf_not_read.wasm", "0", "host/tdf"]
+  ],
+  "results": [
+   ["replay", [["i services.TdfFile_Construct file#1", "i services.TdfFile_LoadFile file#1 \"gamedata\\\\none.tdf\"", "i services.TdfFile_LoadFile file#1 \"gamedata\\\\empty.tdf\"", "o params.weapon \"\"", "o params.radius 0", "o params.density f32:0x00000000", "o params.duration f32:0x00000000", "o params.interval f32:0x00000000"]]]
+  ]},
+ {"name": "tdf_flags",
+  "calls": [
+   ["replay", "host/tdf_flags.txt", "host/wind_meteors_tdf_flags.wasm", "0", "host/tdf"]
+  ],
+  "results": [
+   ["replay", [["i services.TdfFile_Construct file#1", "i services.TdfFile_LoadFile file#1 \"gamedata\\\\walk.tdf\"", "i services.TdfFile_SelectRecord file#1 \"Meteor\"", "o params.weapon \"\"", "o params.radius 1", "o params.density f32:0x3f800000", "o params.duration f32:0x40000000", "o params.interval f32:0x00000000"]]]
+  ]},
+ {"name": "tdf_parse_error",
+  "calls": [
+   ["replay", "host/tdf_parse_error.txt", "host/wind_meteors_tdf_parse_error.wasm", "0", "host/tdf"]
+  ],
+  "results": [
+   ["replay", {"error": "fatal", "modules": ["wind_meteors"], "message": "Parse error in .TDF File! Data field - '=' not found - name = 'Meteor' from file gamedata\\bad.tdf"}]
+  ]},
+ {"name": "tdf_destruct",
+  "calls": [
+   ["replay", "host/tdf_destruct.txt", "host/wind_meteors_tdf_destruct.wasm", "0", "host/tdf"]
+  ],
+  "results": [
+   ["replay", {"error": "import", "modules": ["wind_meteors"], "message": "import TdfRecord_GetFieldInt: unknown handle 2"}]
+  ]},
+ {"name": "tdf_handles_full",
+  "calls": [
+   ["replay", "host/tdf_handles_full.txt", "host/wind_meteors_tdf_handles_full.wasm", "0", "host/tdf"]
+  ],
+  "results": [
+   ["replay", {"error": "glue", "modules": ["wind_meteors"], "message": "wind_meteors: the handle table is full"}]
+  ]},
+ {"name": "build_data_path",
+  "calls": [
+   ["replay", "host/build_data_path.txt", "host/wind_meteors_build_data_path.wasm", "0", "host/tdf"]
+  ],
+  "results": [
+   ["replay", [["i services.TdfFile_Construct file#1", "i services.BuildDataPath \"gamedata\" \"meteor.old\" \"tdf\"", "i services.BuildDataPath \"gamedata\" \"meteor.old\" \"\"", "i services.BuildDataPath \"gamedata\" \"meteor.old\" null", "i services.BuildDataPath \"game.data\" \"meteor\" \"tdf\"", "i services.TdfFile_LoadFile file#1 \"gamedata\\\\meteor.tdf\"", "i services.TdfFile_LoadFile file#1 \"gamedata\\\\meteor.old\"", "i services.TdfFile_LoadFile file#1 \"gamedata\\\\meteor.old\"", "i services.TdfFile_LoadFile file#1 \"game.tdf\"", "o params.weapon \"\"", "o params.radius 100", "o params.density f32:0x3f800000", "o params.duration f32:0x00000000", "o params.interval f32:0x00000000"]]]
+  ]},
+ {"name": "gaf_own",
+  "calls": [
+   ["replay", "host/gaf_own.txt", "host/wind_meteors_gaf_own.wasm"]
+  ],
+  "results": [
+   ["replay", [["w SimGlobals.g_meteorNextStrikeTime 0", "w SimGlobals.g_meteorActive 0", "w SimGlobals.g_meteorWeapon null"], ["i services.GetGafFrame FrameTable#? 2", "i services.GetGafFrame FrameTable#? 3", "i services.GetGafFrame FrameTable#? -1", "i services.InitGafSequence Handle#? FrameTable#? 1", "i services.StepGafSequence Handle#?", "i services.StepGafSequence Handle#?", "i services.StepGafSequence Handle#?", "i services.StepGafSequence Handle#?", "i services.GetGafSequenceFrame Handle#?", "o params.weapon \"B\"", "o params.radius 1611", "o params.density f32:0x42de0000", "o params.duration f32:0x462be400", "o params.interval f32:0x40000000"]]]
+  ]},
+ {"name": "gaf_not_load_address",
+  "calls": [
+   ["replay", "host/gaf_not_load_address.txt", "host/wind_meteors_gaf_not_load_address.wasm"]
+  ],
+  "results": [
+   ["replay", {"error": "fatal", "modules": ["wind_meteors"], "message": "load_data: 14000000 is not a load address"}]
   ]}
 ]}

@@ -655,7 +655,7 @@
         "services": 4
       },
       "layout": 1,
-      "fuel_budget": 136740,
+      "fuel_budget": 162020,
       "size_budget": 23000,
       "data_base": 229376,
       "table_base": 80,
@@ -719,7 +719,7 @@
         "services": 4
       },
       "layout": 1,
-      "fuel_budget": 7797520,
+      "fuel_budget": 87402030,
       "size_budget": 71000,
       "data_base": 262144,
       "table_base": 112,
@@ -944,7 +944,7 @@
         "services": 4
       },
       "layout": 1,
-      "fuel_budget": 3976070,
+      "fuel_budget": 15550410,
       "size_budget": 182000,
       "data_base": 360448,
       "table_base": 208,
@@ -1040,7 +1040,7 @@
         "services": 4
       },
       "layout": 1,
-      "fuel_budget": 11420,
+      "fuel_budget": 14750,
       "size_budget": 13000,
       "data_base": 393216,
       "table_base": 240,
@@ -1185,7 +1185,7 @@
         "services": 4
       },
       "layout": 1,
-      "fuel_budget": 638590,
+      "fuel_budget": 1071090,
       "size_budget": 197000,
       "data_base": 458752,
       "table_base": 304,
@@ -1594,7 +1594,7 @@
         "mission": 2
       },
       "layout": 1,
-      "fuel_budget": 2611040,
+      "fuel_budget": 18621530,
       "size_budget": 78000,
       "data_base": 589824,
       "table_base": 432,
@@ -1671,7 +1671,7 @@
         "services": 4
       },
       "layout": 1,
-      "fuel_budget": 258980,
+      "fuel_budget": 343460,
       "size_budget": 76000,
       "data_base": 622592,
       "table_base": 464,
@@ -1730,7 +1730,7 @@
         "mission": 2
       },
       "layout": 1,
-      "fuel_budget": 55620,
+      "fuel_budget": 88930,
       "size_budget": 7000,
       "data_base": 655360,
       "table_base": 496,

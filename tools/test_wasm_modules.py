@@ -1413,8 +1413,8 @@ class EngineRowTests(unittest.TestCase):
 
     def test_the_slots_fill_the_table_range_and_answer_the_imports_with_their_kinds(self):
         network = list(self.game["signatures"]["network"])
-        self.assertEqual(len(self.entry["exports"]), self.game["table_slots"])
-        self.assertEqual(self.entry["exports"], self.glue.ENGINE_SERVICES + [s[0] for s in self.glue.seam_slots("network.h", "NetworkSeam")]
+        ranged = self.entry["exports"][:self.game["table_slots"]]
+        self.assertEqual(ranged, self.glue.ENGINE_SERVICES + [s[0] for s in self.glue.seam_slots("network.h", "NetworkSeam")]
                          + ["LoadBegin", "LoadEnd"])
         self.assertEqual(sorted(self.entry["exports"][8:30]), sorted(network))
         for name in self.glue.ENGINE_SERVICES:
@@ -1441,8 +1441,25 @@ class EngineRowTests(unittest.TestCase):
 
     def test_the_majors_are_the_engine_header(self):
         majors = wm.header_majors()
-        self.assertEqual(self.entry["majors"], {"engine": majors["engine"], "engine_host": majors["engine"]})
+        self.assertEqual(self.entry["majors"], {"engine": majors["engine"], "engine_host": majors["engine"],
+                                                "econworld": majors["economy"], "pathworld": majors["pathfinding"]})
         self.assertEqual(wm.check_majors(self.game, majors), [])
+
+    def test_the_world_view_slots_follow_the_range_and_answer_both_groups(self):
+        econ = self.game["signatures"]["econworld"]
+        path = self.game["signatures"]["pathworld"]
+        world = self.entry["exports"][self.game["table_slots"]:]
+        self.assertEqual(world, [n for n in econ if n != "Emit"] + [n for n in path if n not in econ and n not in ("BeginSearch", "EndSearch")])
+        self.assertEqual(len(world), 26)
+        for name in world:
+            for group in (econ, path):
+                if name in group:
+                    self.assertEqual(self.entry["slots"][name], group[name], name)
+        for name in ("Tick", "FirstUnit", "LastUnit", "NextUnit"):
+            self.assertEqual(econ[name], path[name], name)
+            self.assertEqual(world.count(name), 1, name)
+        for name in ("Emit", "BeginSearch", "EndSearch"):
+            self.assertNotIn(name, self.entry["exports"])
 
     def test_check_module_judges_a_built_module_against_the_row(self):
         try:

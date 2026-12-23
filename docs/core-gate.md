@@ -184,7 +184,8 @@ load` and `load_data: the region is full` (section 13).
 | `capture-sizes` | sizes rounded up to 8 (1, 8, 9, 0, 7, 104, 16): each offset is the `used` before the call, and a size of 0 reserves nothing |
 | `capture-fill-exact-test`, `capture-full-test` | an arena filled to its last byte, a size of 0 at its end, then a size that does not fit, in test mode |
 | `capture-full-play`, `capture-and-queue-play` | the same in play mode: each refusal adds 1 to the arena's `dropped`, a later size that fits is taken, and the queue's `dropped` and the arena's are apart |
-| `load-outside`, `load-end-at-depth-0` | `LoadAlloc` at depth 0, and `LoadEnd` at depth 0, which changes nothing (the depth does not go below 0) |
+| `load-outside` | `LoadAlloc` at depth 0 |
+| `load-end-at-depth-0` | `LoadEnd` of kinds 0 and 2 at depth 0 leaves the depth at 0: a bracket opened after them takes `LoadAlloc`, and once its one `LoadEnd` closes it, `LoadAlloc` is outside a load again. What such a call does to the mark is not judged, since the host only closes a bracket it opened |
 | `load-nesting` | brackets of the three kinds inside one another: the depth falls to 0 only when the outermost closes |
 | `load-process-mark`, `load-process-nested`, `load-process-inside-match` | the mark: taken when the outermost bracket of a process-start load closes (not when a process-start bracket closes inside another), returned to when the outermost bracket of a match load opens, and never by a reload |
 | `load-no-process-mark`, `load-match-inside-match` | a match load with no process-start load closed before it keeps the fill mark, and a match bracket inside another resets nothing |

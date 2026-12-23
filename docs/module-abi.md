@@ -139,10 +139,13 @@ A module's data, bss and stack must lie entirely inside its window:
   any host call. **A module's element segments must stay inside its range.** The reference's build
   check refuses a module whose segments leave it; the loader does not look at segments.
 - The loader also puts the module's slots in its range: slot *i* (the *i*-th name of the module's
-  `exports`) goes to entry `table_base + i`, **only if that entry is still empty after
+  `exports`) goes to entry `table_base + i`, **only if *i* is below `table_slots`, that entry is still empty after
   instantiation** and the slot is not adapted (section 10). A module whose own function pointers
   already fill the range, as the game manifest's module does, gets no loader entries; the host calls
-  such a slot by its export name, which is the only way the host ever calls a slot (section 6).
+  such a slot by its export name, which is the only way the host ever calls a slot (section 6). A module may
+  have more slots than `table_slots` (the engine module has, section 19): slot `table_slots` and every later one
+  gets no table entry, in its range or in another's, and is called by its export name like any other. The core
+  gate's `table_slots_past_range` vector judges this (`docs/core-gate.md`, "loader and fuel").
 - A call through the table is a plain `call_indirect` in the calling module. The only table entries a
   module may call are in its own range. A module that wants a function of another module calls an
   import (section 9).
@@ -459,7 +462,7 @@ valid JSON to the loader, so the whole manifest is refused as not valid JSON. A 
 | `majors` | the major of each interface it uses, section 10 | loader |
 | `layout` | the version of the state block layout the module was built against; it equals the top-level `layout` and `layout.json`'s `layout_version` (section 4.3) | checks; a module's own manifest |
 | `slots` | `{slot: [[argument kinds], result kind]}` | loader (adapters); checks |
-| `imports` | `{group: {import: [[argument kinds], result kind]}}`; a group is `services`, an interface (section 9.2), or a world view of an interface header (`econworld`, the `EconomyWorldView` of `economy.h`; `pathworld`, the `PathWorldView` of `pathfinding.h`), whose major is its header's; the engine module's is `engine_host`, whose major is `engine.h`'s (section 19) | loader (adapters); checks |
+| `imports` | `{group: {import: [[argument kinds], result kind]}}`; a group is `services`, an interface (section 9.2), or a world view of an interface header (`econworld`, the `EconomyWorldView` of `economy.h`; `pathworld`, the `PathWorldView` of `pathfinding.h`), whose major is its header's; a host answers a world view's import itself, or through the engine module's slot of the same name when it loads that module (sections 9.2 and 19); the engine module's group is `engine_host`, whose major is `engine.h`'s (section 19) | loader (adapters); checks |
 | `optional_imports` | the same shape as `imports`: the calls a module may import or not (section 9.1), for calls only a modded module makes; a name is in at most one of `imports` and `optional_imports`, and an entry with none has no `optional_imports`. Scripts' `{"mission": {"GetMissionParams": [["linear"], "void"]}}` (ozgb/btm#285) is the one entry today | loader (adapters); checks |
 | `publishes` | `{kind: payload size}`, the kinds the module may publish through `Emit` (the kind as a decimal string, the size in bytes; wind_meteors': `{"80": 36}`); each is a kind the route table (`data/routes.csv`, `docs/schedule.md`, "Routes") takes from the entry's outbox, its `interface` (its own effect kinds and the routed inbox kinds of other modules), with that kind's payload size | host (the `Emit` import); checks |
 | `fuel_budget` | fuel per tick, section 11; required unless `blocked`; a blocked entry may carry one, provisional and not judged, measured from the clean-room module the game runs (11.3) | host; loader (its range, 11.3); checks |
@@ -940,6 +943,19 @@ signature. The game manifest's module imports `weapons.FindWeaponByName`. The ho
 | --- | --- | --- |
 | `weapons.FindWeaponByName` | `[linear] -> block` | finds a weapon definition by its TDF name (a NUL-terminated string); returns its address in the block, or 0 |
 
+**A world view answered by a module.** The world views, `econworld` and `pathworld` (section 4.2), are groups of an
+interface header's world view struct, and the host answers them. A host that loads the engine module (section 19) answers
+them through it instead: it defines each import of `econworld` and `pathworld` but three as the engine module's slot of the
+same name, so the importing module's call runs in the engine module. The three are `econworld.Emit`, which publishes
+through the routes and inboxes of `docs/schedule.md`, and `pathworld.BeginSearch` and `pathworld.EndSearch`, which deliver
+the map's pending inbox and call a slot of the map module; the engine module makes neither, so the host keeps answering
+them. The importing modules do not change: the names, kinds and majors are the header's, and a module cannot tell which
+answers. The host's own checks of an import's arguments (section 7.2) and its refusal `the world view is not set`
+(section 13) come before the slot runs, as for a service the engine module answers (section 19, "How the others reach
+it"), so a run ends at the same call with the same text whichever answers; an import with no such check, as the unit walk
+(`FirstUnit`, `LastUnit` and `NextUnit`), may be bound to the slot itself. A host that does not load the engine module
+answers every world view import itself, as the in-repo game does.
+
 **An import's text result.** An import whose `linear` result is text (`mission.GetNameSlot`: the name in a slot of the match setup, a NUL-terminated string)
 returns an address in module memory, or 0 for no text, and the host refuses an address outside the memory (section 13). The text is valid until the calling slot
 returns: a module reads it in place during that slot, and copies what it keeps, since the next call of the slot, or another import's answer, may put something else
@@ -1325,7 +1341,8 @@ the synchronisation hash, by saved games, by rejoining a game and by snapshots.
 - A module may keep constants in its data, and values that are rebuilt every tick from the block
   (for instance, a pointer it computes each call). It must not keep anything the next tick reads.
 - The engine module (section 19) has no exception: what it keeps from one call to the next, its load bracket and the load
-  region's fill mark included, is in the block.
+  region's fill mark included, is in the block. Its world view slots keep nothing: each reads the block and
+  writes only what the caller's arguments point to.
 
 ## 13. Errors and traps
 
@@ -1999,22 +2016,32 @@ accepted a module without its load exports would judge a different contract at t
 
 The engine module implements no subsystem and plays no part of the tick of its own. It answers, for the other modules, the
 engine services whose state is in the block: the random words, the allocators (the load allocator included), the sim event
-queue and its radar arena, and the `network` group, which a lockstep engine answers with a stub. The host answers the
+queue and its radar arena, and the `network` group, which a lockstep engine answers with a stub; and the world views
+`econworld` and `pathworld`, but for three calls (section 9.2, "A world view answered by a module"). The host answers the
 other services itself (section 9.3, "Who answers a service").
 
 **The entry.** It is named `engine` and its `interface` is `engine` (`interfaces/engine.h`, `ENGINE_VERSION_MAJOR` 1). It is
 the first entry of the manifest, `data_base` 0x28000 and `table_base` 16: the window and range just below wind_meteors', so no
-other entry, the scratch area or `table_size` moved for it. Its `exports` are the 32 slots of `EngineEntries` in the header's
-order, which fill its table range:
+other entry, the scratch area or `table_size` moved for it. Its `exports` are the 58 slots of `EngineEntries` in the header's
+order. The first 32 fill its table range, and the 26 world view slots after them get no table entry (section 2.3):
 
 - `GameRand`, `RandomInt`, `SimAlloc`, `SimFree`, `SimRealloc`, `LoadAlloc`, `RecordSimEvent` and `SimCaptureAlloc`, each with
   the kinds of the service it answers (section 9.3);
 - the 22 calls of `NetworkSeam` (`interfaces/network.h`), in that header's order, each with the kinds of the `network` import
   it answers (`signatures.network` of the manifest);
-- `LoadBegin` and `LoadEnd`, `[int] -> void`, which only the host calls (below).
+- `LoadBegin` and `LoadEnd`, `[int] -> void`, which only the host calls (below);
+- the world view calls it answers, each with the kinds of the import it answers: `econworld`'s 14 in `economy.h`'s order
+  (every call of `EconomyWorldView` but `Emit`), then the 12 of `pathworld` that `econworld` does not have, in
+  `pathfinding.h`'s order (every call of `PathWorldView` but `Tick`, `FirstUnit`, `LastUnit`, `NextUnit`, `BeginSearch`
+  and `EndSearch`). `Tick`, `FirstUnit`, `LastUnit` and `NextUnit` are calls of both world views, with the same kinds and
+  the same behaviour in both headers, so each is one slot, which answers both groups' import of its name, as `SimAlloc`
+  answers `SimAllocTagged` too (section 9.3). A later major of either header that changes one of the four splits its slot
+  into one for each group, so the sharing is never silent.
 
 Its `data` is `g_game`, `g_simGlobals` and `g_blockBase` (section 8.2): it builds no data path. Its `majors` name `engine` and
-`engine_host`, the group of its imports, whose major is the header's. It has no `publishes`, no `engine` key (section 4.2: that
+`engine_host`, the group of its imports, whose major is the header's, and `econworld` and `pathworld`, the world views it
+answers, each with its header's major, so a host refuses an engine module built against another major of either
+(section 10.2). It has no `publishes`, no `engine` key (section 4.2: that
 key names the slots another entry leaves to the host's native engine) and, like every blocked entry, no judged budgets: it
 carries none until a module of it is measured (section 11.3).
 
@@ -2028,13 +2055,16 @@ carries none until a module of it is measured (section 11.3).
 | `TestMode` | `[] -> int` | returns 1 in a test-mode run and 0 in a live run; the answer is the same for the whole run, and the call changes nothing, so the module may make it whenever it needs the mode |
 
 **How the others reach it.** A host that loads the engine module loads it first, since every other module imports from it, and
-defines each import of section 9.3, "Who answers a service", that the module answers as a call of the slot named there. The
-importing modules do not change: the names and kinds are those of section 9.3, and `services` and `network` keep their majors.
+defines each import of section 9.3, "Who answers a service", that the module answers as a call of the slot named there, and
+each world view import it answers (section 9.2) as a call of its slot of the same name. The importing modules do not change:
+the names and kinds are those of sections 9.2 and 9.3, and `services`, `network`, `econworld` and `pathworld` keep their majors.
 The host's own checks of an import's arguments (section 7.2) come before its call of the slot, as for any import. The call is a
 slot call made while an import runs, under every rule of section 9.3: it nests, it burns from the engine module's own fuel
 counter, and it counts towards the cap of module calls on the stack.
 
 **What each slot does.** A service's slot does what section 9.3 states for the service, malformed arguments included. A
+world view slot does what the world view's header states for the call it answers (`interfaces/economy.h`,
+`interfaces/pathfinding.h`), from the block, and writes nothing but what its arguments point to. A
 network slot does what the network call does outside a net game (`interfaces/network.h`): it sends nothing and writes nothing,
 and `SendScriptCall` and `SendScriptCallByName` return 0. `RecordSimEvent` and `SimCaptureAlloc` take the mode from `TestMode`
 and do what section 9.3 states in either: a full queue or arena ends a test-mode run (`docs/sim-events.md`, "Overflow"),
@@ -2129,7 +2159,7 @@ the block has none, and the slot that needs it does what "What each slot does" a
   match (`docs/sim-events.md`, "Radar events").
 
 **The in-repo game.** The repository builds no engine module, and the game never loads one, even from an `engine.wasm` beside
-the exe (`cmake -DBT_CLEANROOM_MODULES` copies none, section 5.1): its own engine answers every service, so no trace or gate of
-the game changes with the entry. A module of it is judged by a core that embeds it (`docs/core-gate.md`), and
+the exe (`cmake -DBT_CLEANROOM_MODULES` copies none, section 5.1): its own engine answers every service and every world view
+import, so no trace or gate of the game changes with the entry. A module of it is judged by a core that embeds it (`docs/core-gate.md`), and
 `uv run tools/wasm_modules.py check-module FILE.wasm --name engine` judges its window, table range, imports, exports, kinds, canonical
 NaNs (section 3.3) and metering surface against the entry, as for any entry, and not its size.

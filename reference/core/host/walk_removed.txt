@@ -1,0 +1,14 @@
+bt-replay 2
+subsystem economy 5.0
+call 0 Init
+  a map (2501,2)
+  a region 4185720
+  a size 16
+call 1 RequestGranted
+  r Player#0.unitsBegin Unit#1
+  r Player#0.unitsEnd Unit#3
+  r Unit#1.flags 0x10000000
+  r Unit#2.flags 0x00000221
+  r Unit#3.flags 0x10000000
+  a unit Unit#1
+  a resources 0

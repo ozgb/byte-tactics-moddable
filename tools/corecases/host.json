@@ -938,5 +938,35 @@
     "host/players_free_chunk_reused.wasm"
    ]
   ]
+ },
+ {
+  "name": "walk_empty",
+  "calls": [
+   [
+    "replay",
+    "host/walk_empty.txt",
+    "host/economy_walk.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "walk_end",
+  "calls": [
+   [
+    "replay",
+    "host/walk_end.txt",
+    "host/economy_walk.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "walk_removed",
+  "calls": [
+   [
+    "replay",
+    "host/walk_removed.txt",
+    "host/economy_walk.wasm"
+   ]
+  ]
  }
 ]

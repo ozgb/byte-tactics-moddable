@@ -3814,6 +3814,9 @@ def list_stub(seam: str, slot: str, s: dict) -> list[str]:
     return L
 
 
+CORE_WORLDS = {"econworld": "g_coreEconworld", "pathworld": "g_corePathworld"}
+
+
 def import_stub(seam: str, slot: str, s: dict) -> list[str]:
     params = ", ".join("%s a%d" % (s["params"][i], i) for i in range(len(s["args"])))
     names = [a["name"] for a in s["args"]]
@@ -3877,6 +3880,9 @@ def import_stub(seam: str, slot: str, s: dict) -> list[str]:
         else:
             L.append("    Space(t);\n    t.Add(\"?\");")
     L.append("    const char* r = Enter(t);")
+    if seam in CORE_WORLDS:
+        L.append("    if (CoreAnswers() && %s.%s != nullptr)" % (CORE_WORLDS[seam], slot))
+        L.append("        return %s.%s(%s);" % (CORE_WORLDS[seam], slot, ", ".join("a%d" % i for i in range(len(s["args"])))))
     for i, a in enumerate(s["args"]):
         if a["mode"] == "callback":
             L.append('    PlayCallbacks_%s(a%d, OBJ_CALLBACK + RCB_%s, "%s.%s");' % (a["callback"], i, upper(a["callback"]), seam, slot))

@@ -84,6 +84,7 @@ Unit* __stdcall CreateUnit(unsigned char player, unsigned short typeId, Vec3 pos
 #include "../src/harness/replay_callbacks.h"
 #include "replay_wasm.h"
 #include "replay_gamedir.h"
+#include "replay_core_tdf.h"
 #include "../src/util/sha256.h"
 
 struct InterceptorUnitView;
@@ -644,6 +645,8 @@ void AddObject(ReplayText& t, unsigned kind, const void* p)
             if (p == g_fakeRecords[i])
                 ordinal = (unsigned)i + 1;
         }
+        if (ordinal == 0 && p != nullptr)
+            ordinal = CoreTdfRecordOrdinal(p);
     } else {
         ordinal = ReplayHandles().Of(kind, p);
     }
@@ -1069,6 +1072,14 @@ const char* EnterQuery(const ReplayText& actual)
         char key[96];
         sprintf(key, "query %.*s", (int)strcspn(actual.Data(), " "), actual.Data());
         Diff(key, "no answer to these arguments", actual.Data());
+        if (g_core) {
+            g_coreUnanswered = true;
+            const char* space = strchr(actual.Data(), ' ');
+            int nameLength = space == nullptr ? (int)strlen(actual.Data()) : (int)(space - actual.Data());
+            char name[96];
+            sprintf(name, "%.*s", nameLength < 95 ? nameLength : 95, actual.Data());
+            CoreJson(g_coreImports, "i", name, space == nullptr ? "" : space + 1);
+        }
         return "";
     }
     const char* recorded = g_lines[at] + 4;
@@ -2416,6 +2427,56 @@ void CheckOwnCursor(const char* name, const Handle* player, const char* recorded
         sprintf(replayedText, "%d", want.result);
         Diff(key, recordedResult, replayedText);
     }
+}
+
+static bool CoreAnswersService()
+{
+    return g_core && g_coreUnanswered;
+}
+
+char* CoreBuildDataPath(char* buf, const char* dir, const char* name, const char* ext)
+{
+    if (buf == nullptr || dir == nullptr || name == nullptr)
+        return nullptr;
+    strcpy(buf, dir);
+    strcat(buf, "\\");
+    strcat(buf, name);
+    if (ext != nullptr && ext[0] != '\0') {
+        for (int i = (int)strlen(buf); i >= 0; i--) {
+            if (buf[i] == '.') {
+                buf[i] = '\0';
+                break;
+            }
+        }
+        strcat(buf, ".");
+        strcat(buf, ext);
+    }
+    return buf;
+}
+
+GafFrame* CoreFrameAt(const void* table, unsigned index)
+{
+    const unsigned char* bytes = (const unsigned char*)table;
+    if (index >= *(const unsigned short*)bytes)
+        return nullptr;
+    unsigned frame = *(const unsigned*)(bytes + 0x28 + (size_t)index * 8);
+    if (LoadAddressIfOwn(table) == 0)
+        return (GafFrame*)frame;
+    return (GafFrame*)LoadNativeOrOwn(frame);
+}
+
+GafFrame* CoreGetGafFrame(FrameTable* table, int index)
+{
+    if (table == nullptr || index < 0)
+        return nullptr;
+    return CoreFrameAt(table, (unsigned)index);
+}
+
+GafFrame* CoreGetGafSequenceFrame(Handle* player)
+{
+    if (player == nullptr || player->src == nullptr)
+        return nullptr;
+    return CoreFrameAt(player->src, player->index);
 }
 
 #include "replay_services.h"
@@ -11482,6 +11543,9 @@ int CoreHost(const char* callsPath, const char* outPath)
         *module++ = '\0';
         recording++;
         char* block = strchr(module, '\t');
+        char* files = block == nullptr ? nullptr : strchr(block + 1, '\t');
+        if (files != nullptr)
+            *files++ = '\0';
         g_coreBlockBytes = 0;
         if (block != nullptr) {
             *block++ = '\0';
@@ -11494,9 +11558,25 @@ int CoreHost(const char* callsPath, const char* outPath)
             }
             g_coreBlockBytes = bytes == 33554432ul ? 0 : (unsigned)bytes;
         }
+        char recordingPath[0x200];
+        char modulePath[0x200];
+        if (files != nullptr && (_fullpath(recordingPath, recording, sizeof recordingPath) == nullptr || _fullpath(modulePath, module, sizeof modulePath) == nullptr)) {
+            printf("FAIL: cannot resolve %s or %s\n", recording, module);
+            return 2;
+        }
+        if (files != nullptr) {
+            recording = recordingPath;
+            module = modulePath;
+            if (!ReplayGameDirUse(files)) {
+                printf("FAIL: cannot use the files directory %s\n", files);
+                return 2;
+            }
+        }
         ReplayWasmSelect(module, CoreSubsystem(recording));
         Outcome out;
         ReplayFile(recording, out);
+        if (files != nullptr)
+            ReplayGameDirLeave();
         fprintf(g_coreOut, "replay\t[%s]\n", out.core.Data());
         fflush(g_coreOut);
     }

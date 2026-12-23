@@ -43,6 +43,9 @@ ENGINE_SERVICES = ["GameRand", "RandomInt", "SimAlloc", "SimFree", "SimRealloc",
 ENGINE_HOST_SLOTS = ["LoadBegin", "LoadEnd"]
 ENGINE_HOST_GROUP = "engine_host"
 ENGINE_WORLD_HOST_CALLS = {"econworld": ["Emit"], "pathworld": ["BeginSearch", "EndSearch"]}
+ENGINE_PARSERS = ["BuildDataPath", "TdfFile_Construct", "TdfFile_Destruct", "TdfFile_LoadFile", "TdfFile_SelectRecord", "TdfRecord_GetFieldInt",
+                  "TdfRecord_GetFieldDouble", "TdfRecord_GetFieldString", "GetGafFrame", "InitGafSequence", "StepGafSequence", "GetGafSequenceFrame"]
+ENGINE_FILES = ["LengthByName", "ReadAt"]
 ENGINE_WORDS = ["g_game", "g_simGlobals", "g_blockBase"]
 FIRST_DATA_BASE = 0x30000
 FIRST_TABLE_BASE = 48
@@ -513,17 +516,20 @@ def engine_world_calls(all_seams):
 
 
 def engine_entry(all_seams, service_sigs):
-    """The manifest entry of the engine module (docs/module-abi.md, section 19): the services, network and world view calls it answers,
-    with the kinds of the imports it answers, and the host's load bracket; no outbox, no budgets and no build in this repository."""
+    """The manifest entry of the engine module (docs/module-abi.md, section 19): the services, network and world view calls and the parsers it
+    answers, with the kinds of the imports it answers (a parser's record handle is the record's address), the host's load bracket and the files
+    calls the parsers read with; no outbox, no budgets and no build in this repository."""
     entries = {s[0]: Slot(ENGINE, *s, Schema()) for s in seam_slots("engine.h", "EngineEntries")}
     network = [s.name for s in all_seams["network"]]
     world = engine_world_calls(all_seams)
-    want = ENGINE_SERVICES + network + ENGINE_HOST_SLOTS + list(world)
+    want = ENGINE_SERVICES + network + ENGINE_HOST_SLOTS + list(world) + ENGINE_PARSERS
     if list(entries) != want:
         sys.exit(f"interfaces/engine.h: EngineEntries is {list(entries)}, not the services {ENGINE_SERVICES}, the network calls in network.h's order, "
-                 f"{ENGINE_HOST_SLOTS} and the world view calls {list(world)}")
+                 f"{ENGINE_HOST_SLOTS}, the world view calls {list(world)} and the parsers {ENGINE_PARSERS}")
+    parsers = {name: ([("linear" if kind == "handle" else kind) for kind in args], result)
+               for name, (args, result) in import_signatures("services", ENGINE_PARSERS, all_seams, service_sigs).items()}
     slots = {**import_signatures("services", ENGINE_SERVICES, all_seams, service_sigs), **import_signatures("network", network, all_seams, service_sigs),
-             **{name: call_signature(entries[name]) for name in ENGINE_HOST_SLOTS}, **world}
+             **{name: call_signature(entries[name]) for name in ENGINE_HOST_SLOTS}, **world, **parsers}
     for name, (args, result) in slots.items():
         declared = call_signature(entries[name])
         if len(declared[0]) != len(args) or any(("f" in a) != ("f" in b) for a, b in zip(declared[0] + [declared[1]], args + [result])) \
@@ -537,7 +543,8 @@ def engine_entry(all_seams, service_sigs):
     entry["exports"] = want
     entry["data"] = list(ENGINE_WORDS)
     entry["slots"] = slots
-    entry["imports"] = {ENGINE_HOST_GROUP: {name: call_signature(slot) for name, slot in calls.items()}}
+    entry["imports"] = {ENGINE_HOST_GROUP: {name: call_signature(slot) for name, slot in calls.items()},
+                        "files": import_signatures("files", ENGINE_FILES, all_seams, service_sigs)}
     return entry
 
 

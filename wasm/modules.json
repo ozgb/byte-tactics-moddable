@@ -201,7 +201,19 @@
       "SeenSize": [["linear", "linear"], "void"],
       "Seen": [["int", "int", "int"], "int"],
       "LineOfSight": [["int", "int", "int", "int", "int"], "int"],
-      "TerrainPass": [["int", "int", "int"], "int"]
+      "TerrainPass": [["int", "int", "int"], "int"],
+      "BuildDataPath": [["linear", "linear", "linear", "linear"], "linear"],
+      "TdfFile_Construct": [["linear"], "void"],
+      "TdfFile_Destruct": [["linear"], "void"],
+      "TdfFile_LoadFile": [["linear", "linear"], "int"],
+      "TdfFile_SelectRecord": [["linear", "linear"], "int"],
+      "TdfRecord_GetFieldInt": [["linear", "linear", "int"], "int"],
+      "TdfRecord_GetFieldDouble": [["linear", "linear", "f64"], "f64"],
+      "TdfRecord_GetFieldString": [["linear", "linear", "linear", "int", "linear"], "int"],
+      "GetGafFrame": [["linear", "int"], "linear"],
+      "InitGafSequence": [["linear", "linear", "int"], "void"],
+      "StepGafSequence": [["linear"], "int"],
+      "GetGafSequenceFrame": [["linear"], "linear"]
     },
     "engine_host": {
       "Fail": [["linear", "int"], "void"],
@@ -565,6 +577,7 @@
       "majors": {
         "engine": 1,
         "engine_host": 1,
+        "files": 3,
         "econworld": 5,
         "pathworld": 4
       },
@@ -580,7 +593,9 @@
                   "SendUnitStates", "LoadBegin", "LoadEnd", "Tick", "Difficulty", "SharingEnabled", "Wind", "Tide", "PlayerInfo",
                   "Allied", "FirstUnit", "LastUnit", "NextUnit", "UnitSlot", "UnitInfo", "TypeInfo", "CellMetal", "SearchStepLimit",
                   "PlayerCount", "IsPlaying", "UnitsPerPlayer", "UnitState", "MoveClass", "InBounds", "Pass", "SeenSize", "Seen",
-                  "LineOfSight", "TerrainPass"],
+                  "LineOfSight", "TerrainPass", "BuildDataPath", "TdfFile_Construct", "TdfFile_Destruct", "TdfFile_LoadFile",
+                  "TdfFile_SelectRecord", "TdfRecord_GetFieldInt", "TdfRecord_GetFieldDouble", "TdfRecord_GetFieldString",
+                  "GetGafFrame", "InitGafSequence", "StepGafSequence", "GetGafSequenceFrame"],
       "data": ["g_game", "g_simGlobals", "g_blockBase"],
       "slots": {
         "GameRand": [["int"], "int"],
@@ -640,13 +655,29 @@
         "SeenSize": [["linear", "linear"], "void"],
         "Seen": [["int", "int", "int"], "int"],
         "LineOfSight": [["int", "int", "int", "int", "int"], "int"],
-        "TerrainPass": [["int", "int", "int"], "int"]
+        "TerrainPass": [["int", "int", "int"], "int"],
+        "BuildDataPath": [["linear", "linear", "linear", "linear"], "linear"],
+        "TdfFile_Construct": [["linear"], "void"],
+        "TdfFile_Destruct": [["linear"], "void"],
+        "TdfFile_LoadFile": [["linear", "linear"], "int"],
+        "TdfFile_SelectRecord": [["linear", "linear"], "int"],
+        "TdfRecord_GetFieldInt": [["linear", "linear", "int"], "int"],
+        "TdfRecord_GetFieldDouble": [["linear", "linear", "f64"], "f64"],
+        "TdfRecord_GetFieldString": [["linear", "linear", "linear", "int", "linear"], "int"],
+        "GetGafFrame": [["linear", "int"], "linear"],
+        "InitGafSequence": [["linear", "linear", "int"], "void"],
+        "StepGafSequence": [["linear"], "int"],
+        "GetGafSequenceFrame": [["linear"], "linear"]
       },
       "imports": {
         "engine_host": {
           "Fail": [["linear", "int"], "void"],
           "Log": [["linear", "int"], "void"],
           "TestMode": [[], "int"]
+        },
+        "files": {
+          "LengthByName": [["linear"], "int"],
+          "ReadAt": [["linear", "linear", "int", "int"], "linear"]
         }
       }
     },

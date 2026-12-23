@@ -28,7 +28,7 @@ struct TdfFileLayout {
     TdfRecord* root;
     // The current record, which TdfFile_SelectRecord selects and the TdfRecord services read.
     TdfRecord* current;
-    // Nonzero when the file was read from an archive.
+    // Not part of the contract: a module never reads it, and the engine module writes 0.
     int flags;
 };
 // Builds an empty TDF file in place.

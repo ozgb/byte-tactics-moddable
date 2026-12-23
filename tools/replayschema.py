@@ -4672,6 +4672,32 @@ def indent(lines: list[str], n: int) -> list[str]:
     return [pad + part for line in lines for part in line.split("\n")]
 
 
+CORE_SERVICES = {
+    "BuildDataPath": ["return CoreBuildDataPath(buf, dir, name, ext);"],
+    "TdfFile_Construct": ["flags = 0;", "return;"],
+    "TdfFile_Destruct": ["CoreTdfDestruct(this);", "return;"],
+    "TdfFile_LoadFile": ["return CoreTdfLoadFile(this, path);"],
+    "TdfFile_SelectRecord": ["return CoreTdfSelectRecord(this, name);"],
+    "TdfRecord_GetFieldInt": ["return CoreTdfGetFieldInt(this, name, def);"],
+    "TdfRecord_GetFieldDouble": ["return CoreTdfGetFieldDouble(this, name, def);"],
+    "TdfRecord_GetFieldString": ["return CoreTdfGetFieldString(this, dst, key, size, def);"],
+    "GetGafFrame": ["return CoreGetGafFrame(table, index);"],
+    "GetGafSequenceFrame": ["return CoreGetGafSequenceFrame(player);"],
+}
+
+
+def core_answer_lines(name: str) -> list[str]:
+    """The lines a service's definition runs when the core answers it itself, once the recording's import lines have run out
+    (docs/core-gate.md, "The parser vectors"): the moved services of the engine module but the two sequence calls, which the replayer
+    already runs on a module's own table."""
+    lines = CORE_SERVICES.get(name)
+    if lines is None:
+        return []
+    if len(lines) == 1:
+        return ["    if (CoreAnswersService())", "        " + lines[0]]
+    return ["    if (CoreAnswersService()) {"] + ["        " + line for line in lines] + ["    }"]
+
+
 def render_service_answers(services: list[dict], linked: set[str] | None = None) -> str:
     linked = linked or set()
     L = [GENERATED, "", "// included by replay_native_test.cpp after its helpers", ""]
@@ -4692,6 +4718,7 @@ def render_service_answers(services: list[dict], linked: set[str] | None = None)
         L += ["    ReplayText t;", "    StartImport(t, %s);" % s["id"]]
         L += indent(service_input_lines(s, "definition"), 4)
         L.append("    const char* %s = %s(t);" % ("result" if s.get("result") else "r", "EnterNested" if s.get("nested") else "Enter"))
+        L += core_answer_lines(s["name"])
         L += indent(service_result_lines(s, "definition"), 4)
         L += ["}", ""]
     L += ["bool ReplayAnswerImport(ReplayImport& c)", "{", "    switch (c.id) {"]

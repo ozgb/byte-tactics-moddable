@@ -71,6 +71,8 @@ char* __stdcall BuildDataPath(char* buf, const char* dir, const char* name, cons
     Space(t);
     t.AddString(ext);
     const char* result = Enter(t);
+    if (CoreAnswersService())
+        return CoreBuildDataPath(buf, dir, name, ext);
     ParseQuoted(result, buf, 256);
     return buf;
 }
@@ -87,6 +89,10 @@ TdfFile::TdfFile()
     Space(t);
     AddObject(t, OBJ_FILE, this);
     const char* r = Enter(t);
+    if (CoreAnswersService()) {
+        flags = 0;
+        return;
+    }
     (void)r;
 }
 
@@ -100,6 +106,10 @@ TdfFile::~TdfFile()
     Space(t);
     AddObject(t, OBJ_FILE, this);
     const char* r = Enter(t);
+    if (CoreAnswersService()) {
+        CoreTdfDestruct(this);
+        return;
+    }
     (void)r;
 }
 
@@ -115,6 +125,8 @@ int TdfFile::LoadFile(const char* path)
     Space(t);
     t.AddString(path);
     const char* result = Enter(t);
+    if (CoreAnswersService())
+        return CoreTdfLoadFile(this, path);
     const char* rootText = OutValue(".root");
     root = rootText == nullptr ? nullptr : ParseRecord(rootText);
     const char* currentText = OutValue(".current");
@@ -134,6 +146,8 @@ int TdfFile::SelectRecord(const char* name)
     Space(t);
     t.AddString(name);
     const char* result = Enter(t);
+    if (CoreAnswersService())
+        return CoreTdfSelectRecord(this, name);
     const char* currentText = OutValue(".current");
     if (currentText != nullptr)
         current = ParseRecord(currentText);
@@ -154,6 +168,8 @@ int TdfRecord::GetFieldInt(const char* name, int def)
     Space(t);
     t.AddInt((int)def);
     const char* result = Enter(t);
+    if (CoreAnswersService())
+        return CoreTdfGetFieldInt(this, name, def);
     return atoi(result);
 }
 
@@ -171,6 +187,8 @@ double TdfRecord::GetFieldDouble(const char* name, double def)
     Space(t);
     AddDoubleBits(t, def);
     const char* result = Enter(t);
+    if (CoreAnswersService())
+        return CoreTdfGetFieldDouble(this, name, def);
     return ParseF64(result);
 }
 
@@ -190,6 +208,8 @@ int TdfRecord::GetFieldString(char* dst, char* key, int size, char* def)
     Space(t);
     t.AddString(def);
     const char* result = Enter(t);
+    if (CoreAnswersService())
+        return CoreTdfGetFieldString(this, dst, key, size, def);
     const char* dstText = OutValue("dst");
     if (dstText != nullptr)
         ParseQuoted(dstText, dst, (unsigned)size);
@@ -769,6 +789,8 @@ GafFrame* __stdcall GetGafFrame(FrameTable* table, int index)
     Space(t);
     t.AddInt((int)index);
     const char* result = Enter(t);
+    if (CoreAnswersService())
+        return CoreGetGafFrame(table, index);
     GafFrame* o = (GafFrame*)ReplayResolveObject(result, nullptr, g_objects, AllocObject);
     ApplyReach(o, ROK_GAFFRAME, ".width");
     ApplyReach(o, ROK_GAFFRAME, ".height");
@@ -790,6 +812,8 @@ GafFrame* __stdcall GetGafSequenceFrame(Handle* player)
     Space(t);
     ReplayAddObjectName(t, g_objects, ROK_HANDLE, player, false);
     const char* result = Enter(t);
+    if (CoreAnswersService())
+        return CoreGetGafSequenceFrame(player);
     GafFrame* o = (GafFrame*)ReplayResolveObject(result, nullptr, g_objects, AllocObject);
     ApplyReach(o, ROK_GAFFRAME, ".width");
     ApplyReach(o, ROK_GAFFRAME, ".height");

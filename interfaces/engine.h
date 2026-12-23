@@ -4,6 +4,7 @@
 #include "economy.h"
 #include "pathfinding.h"
 #include "rand_stream.h"
+#include "services.h"
 #include "sim_events.h"
 
 struct Unit;
@@ -16,7 +17,7 @@ struct Projectile;
 // Major version of the engine interface and of its engine_host calls, changed when a slot or a call is removed or its signature changes.
 #define ENGINE_VERSION_MAJOR 1
 // Minor version of the engine interface and of its engine_host calls, changed when a slot or a call is added.
-#define ENGINE_VERSION_MINOR 1
+#define ENGINE_VERSION_MINOR 2
 
 // The bracket of the load that LoadBegin opens and LoadEnd closes (docs/module-abi.md, section 18.4).
 enum EngineLoadKind {
@@ -28,7 +29,7 @@ enum EngineLoadKind {
     ENGINE_LOAD_RELOAD = 2
 };
 
-// The slots of the engine module (docs/module-abi.md, section 19): the services and network calls it answers for the other modules, each as services.h or network.h states it, the load bracket the host calls, and the world view calls it answers, each as economy.h or pathfinding.h states it.
+// The slots of the engine module (docs/module-abi.md, section 19): the services and network calls it answers for the other modules, each as services.h or network.h states it, the load bracket the host calls, the world view calls it answers, each as economy.h or pathfinding.h states it, and the text and frame parsers, each as services.h states it.
 struct EngineEntries {
     // Answers services.GameRand: advances the named random stream, whose word is in the block, and returns the next value, 0 to 0x7fff. Hooks: none.
     int (__cdecl* GameRand)(RandStream stream);
@@ -146,9 +147,33 @@ struct EngineEntries {
     int (__stdcall* LineOfSight)(PathClass moveClass, int x0, int y0, int x1, int y1);
     // Answers pathworld.TerrainPass: a cell's pass state for a movement class from terrain and features alone. Hooks: none.
     int (__stdcall* TerrainPass)(PathClass moveClass, int x, int y);
+    // Answers services.BuildDataPath: builds the path of name and ext below dir into buf, with no language directory, and returns buf. Hooks: none.
+    char* (__stdcall* BuildDataPath)(char* buf, const char* dir, const char* name, const char* ext);
+    // Answers services.TdfFile_Construct: builds an empty file in place. Hooks: none.
+    void (__stdcall* TdfFile_Construct)(TdfFileLayout* file);
+    // Answers services.TdfFile_Destruct: frees the file's records and buffers, block allocations of the module, and empties the file. Hooks: none.
+    void (__stdcall* TdfFile_Destruct)(TdfFileLayout* file);
+    // Answers services.TdfFile_LoadFile: reads the file through the files group and parses it into block allocations; the file's record words hold block addresses here, which the host turns into handles. Hooks: none.
+    int (__stdcall* TdfFile_LoadFile)(TdfFileLayout* file, const char* path);
+    // Answers services.TdfFile_SelectRecord: selects the named child of the current record, or of the root when none is current. Hooks: none.
+    int (__stdcall* TdfFile_SelectRecord)(TdfFileLayout* file, const char* name);
+    // Answers services.TdfRecord_GetFieldInt for the record at its block address, which the host takes from the handle. Hooks: none.
+    int (__stdcall* TdfRecord_GetFieldInt)(const void* record, const char* name, int def);
+    // Answers services.TdfRecord_GetFieldDouble for the record at its block address, which the host takes from the handle. Hooks: none.
+    double (__stdcall* TdfRecord_GetFieldDouble)(const void* record, const char* name, double def);
+    // Answers services.TdfRecord_GetFieldString for the record at its block address, which the host takes from the handle. Hooks: none.
+    int (__stdcall* TdfRecord_GetFieldString)(const void* record, char* dst, const char* key, int size, const char* def);
+    // Answers services.GetGafFrame: the frame of an index of a frame table of the load region. Hooks: none.
+    GafFrame* (__stdcall* GetGafFrame)(FrameTable* table, int index);
+    // Answers services.InitGafSequence: starts a sequence cursor on an animation of the load region at a frame. Hooks: none.
+    void (__stdcall* InitGafSequence)(Handle* player, GafEntry* entry, int index);
+    // Answers services.StepGafSequence: advances a sequence cursor by a tick. Hooks: none.
+    int (__stdcall* StepGafSequence)(Handle* player);
+    // Answers services.GetGafSequenceFrame: the frame a sequence cursor shows. Hooks: none.
+    GafFrame* (__stdcall* GetGafSequenceFrame)(Handle* player);
 };
 
-// The calls of the engine_host import group, the only imports of the engine module besides its memory and table.
+// The calls of the engine_host import group; besides them the engine module imports only LengthByName and ReadAt of the files group (files.h), its memory and its table.
 struct EngineHostCalls {
     // Ends the run with the message, length bytes of the module's memory with no NUL, once the call has unwound; it does not return (docs/module-abi.md, section 19).
     void (__stdcall* Fail)(const char* message, unsigned int length);

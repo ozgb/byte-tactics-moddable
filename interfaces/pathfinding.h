@@ -247,7 +247,7 @@ struct PathfindingSeam {
     int (__stdcall* Poll)(PathfindingEventHeader* out, unsigned int size, PathPoint* points, int capacity);
     // Writes the state that decides what the implementation does next and that the engine does not already hash elsewhere; it reads only, and keeps nothing. Hooks: none.
     void (__stdcall* WriteState)(const StateWriter* writer);
-    // Optional, null when the implementation has none: applies the second number of the search console command, in 16.16 fixed point. Hooks: none.
+    // Applies the second number of the search console command, in 16.16 fixed point; a module exports it, and a native implementation without it leaves it null. Hooks: none.
     void (__stdcall* SetSearchScale)(int scale);
     // Optional, null when the implementation has none: fills what the debug overlay draws on a cell. Bits 0 and 1 of flags are 0 not visited, 1 open, 2 closed or 3 blocked, bit 2 marks a goal cell, and dir is a grid direction (0 north, then counter-clockwise). Hooks: none.
     void (__stdcall* DebugCell)(int x, int y, int* flags, int* dir);

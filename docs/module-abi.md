@@ -455,7 +455,7 @@ valid JSON to the loader, so the whole manifest is refused as not valid JSON. A 
 | `name` | a non-empty string, unique in the manifest | loader, required |
 | `data_base`, `table_base` | the module's window and table range (section 2) | loader, required |
 | `exports` | the slot names, in the interface's slot order, without the engine slots | loader; checks |
-| `engine` | `{slot: reason}`, the slots of the interface that stay in the engine (section 6): the host calls the native default for them, and the module does not export them. The key has nothing to do with the entry named `engine`, the engine module of section 19, which has no such key | host; checks |
+| `engine` | `{slot: reason}`, the slots of the interface that stay in the engine (section 6): the host calls the native default for them, and the module does not export them. A slot that a match reaches leaves it (the setup slots, section 18.9, with how each is judged); what stays is a save, load, free, dump, network, presentation or menu query that no match reaches, or a slot with no caller, each with its reason. The key has nothing to do with the entry named `engine`, the engine module of section 19, which has no such key | host; checks |
 | `blocked` | the subsystem's default does not build to WASM yet: the reason (a non-empty string), or `true` in the data kit, whose manifest leaves the reason out (it names source files); the loader refuses any other value, `false` included, as a manifest fault, and an entry that is not blocked has no `blocked`. Such an entry has no `.wasm` of the repository's own build, and the host runs the native default for every slot, unless a clean-room `NAME.wasm` of the entry is beside the exe (section 5.1), which the host then loads as it loads any module and runs on the entry's budgets; the gate judges no fuel or size for a module of a blocked entry, whether the entry carries budgets or not: a blocked entry's `fuel_budget` and `size_budget` are provisional (11.3) and are kept in the manifest so that they are there when the entry is unblocked (the `presentation` and `engine` entries are blocked in the same way, for the reasons sections 17 and 19 give, carry none and are never loaded this way) | build and checks; host; gate |
 | `data` | the loader data words (section 8.2), in order: the four every module has, then `g_region` for a module whose slots take its region | loader; checks |
 | `interface` | the interface whose slots the module implements | loader (majors) |
@@ -479,7 +479,7 @@ must be lists of names.
 `tools/wasm_glue.py` writes the engine module's entry from `interfaces/engine.h` and the kinds of the imports it answers (section 19),
 and every other entry but wind_meteors' budgets and sources from the subsystem's interface header (the
 slots in its order and their kinds), the replay schema (`data/replay_schema.json`: the argument modes, the services, the
-header's imports and the engine slots, `record: false` with a load, save, network, presentation or query reason) and the
+header's imports and the engine slots, `record: false` with a load, save, network, presentation or query reason; a setup slot is `record: false` with another reason, and is exported) and the
 subsystem's recordings (the services they import; an import of another subsystem's load- or save-class engine slot is
 left out, since only engine slots make it), and `uv run tools/wasm_glue.py --check` fails when the manifest is
 not what it writes. `uv run tools/wasm_modules.py check-module FILE.wasm --name <subsystem>` checks a file against any
@@ -593,7 +593,8 @@ in bytes of the event's payload (6.1). The in-repo host copies at most the large
 **Engine slots.** A slot named in the entry's `engine` stays in the engine: loading and saving a game, the network, the
 presentation, and the queries only the dump, a saved game or the campaign makes. The module does not export it, and
 the host calls the engine's native slot instead, with the module's state in the block as the native slot reads it. A
-re-implementation leaves these out of its module; they are the engine's until a later issue moves them.
+re-implementation leaves these out of its module; they are the engine's until a later issue moves them. The setup slots
+that change a match are no longer among them: they are their modules' exports (section 18.9).
 
 ### 6.1 Event payloads
 
@@ -1178,11 +1179,13 @@ saved-game bank is used only by those slots.
 covers it yet. The schema names the reason of each slot that is not part of the load's steps: `saved game`, `engine free`, `reload` or `engine load` (`docs/replay-format.md`). A subsystem's load-class slots are the slots of its own interface that its manifest entry keeps in
 `engine` (section 6) while its module does not export them; a module that exports them is called at their steps of the
 load, in the order of `docs/schedule.md`, "The load", and section 18 is the contract of that call. Until a subsystem's
-module exports them, the host runs the native default. Ai's are `ResetAIPlayers`, `LoadProfiles`,
-`ParseDownloadableAiWeightScripts` and `ReparseAiWeightScriptsIfLimitNotSticky`: they read the AI script files and run
-the command parser over them. Ai's `Apply` takes `RELOAD_PROFILES` without them: the module resets the unit tables of
-every active computer player and returns 1. The console publishes it outside the tick, where it is delivered at once,
-and then calls `LoadProfiles` (section 18.6). Ai's `DumpPlayerAI` stays in the engine, as a dump query: it writes its
+module exports them, the host runs the native default. The setup slots are exports, not load-class slots (section
+18.9). Ai's are `LoadProfiles`, `ParseDownloadableAiWeightScripts` and `ReparseAiWeightScriptsIfLimitNotSticky`: they
+read the AI script files with `files.LengthByName` and `files.ReadAt` and run the command parser over them, in the
+module. Ai's `Apply` takes `RELOAD_PROFILES` without them: the module resets the unit tables of every active computer
+player and returns 1. The console publishes it outside the tick, where it is delivered at once, and then calls
+`LoadProfiles` (section 18.6). Ai's `ResetAIPlayers` stays in the engine: nothing calls it, since `Apply` and
+`LoadProfiles` do its work. Ai's `DumpPlayerAI` stays in the engine, as a dump query: it writes its
 report to a file, and no service writes one. The slots that read or write a saved game's banks (`LoadUnits`, `LoadUnit`,
 `LoadState` of weapons, `LoadPlayers`, `LoadConditions`, `LoadMappingData` and the others of their class) are outside
 the load contract of section 18 and stay engine slots.
@@ -1863,9 +1866,10 @@ of Milestone 2: where it says a later milestone revisits a point, nothing here d
 | Lifetime | When | What runs |
 | --- | --- | --- |
 | process | once, before the first match | `orders.RegisterAllOrderTypes`, inside its own load bracket (section 18.4). It draws nothing and publishes nothing |
+| setup | before tick 1, outside any tick: before the first step and after the last | the setup slots of section 18.9: the mission's load, the player slots and the conditions before the steps, and the starting resources, the computer players' feature cells and the start units after them. Section 18.3 binds them as it binds a step, with one difference: the ones before the steps run from the menus and the match's setup, outside the load's bracket (section 18.4), whose reset at the match load would drop what they allocated, so a setup slot keeps what it keeps in the block (`SimAlloc`) and makes no `LoadAlloc` |
 | match load | before tick 1, outside any tick | the 27 steps, then the start units, then the players phase on the load stream (`docs/schedule.md`). What a step publishes with `Emit` is delivered at once |
 | reload | during play, between ticks | `UNITS_RELOAD_TYPE` in units' `Apply`, and `ai.LoadProfiles` after `AI_RELOAD_PROFILES` (section 18.6) |
-| match end | after the last tick | nothing of a module. The engine drops the state block and leaves the load region as it is until the next match's load begins, which resets it (section 18.4); a host that loads the engine module keeps the three load words of the block's header through the drop (section 19, "The block's head"); the `Free` slots of the engine are not module slots, since no trace row sees what they do |
+| match end | after the last tick | the two frees of section 18.9, `map.FreeBuckets` and `players.FreeConditions`, which no trace row sees. The engine drops the state block and leaves the load region as it is until the next match's load begins, which resets it (section 18.4); a host that loads the engine module keeps the three load words of the block's header through the drop (section 19, "The block's head"); the other `Free` slots stay the engine's, since no trace row sees what they do |
 
 ### 18.3 What a load slot may use
 
@@ -1882,7 +1886,7 @@ of Milestone 2: where it says a later milestone revisits a point, nothing here d
   `docs/schedule.md`, and `Emit`. A slot that another subsystem's entry keeps in `engine` is still an import of a load
   module's entry when its load recording shows the module's load slot calling it: los_radar's `LoadTntMap` calls
   `features.InitFeatureAnimPool`, `features.PlaceMissionFeatures`, `map.AllocateBuckets` and `features.StampFeatureMetal`
-  at the places its recording shows (the three of features are slots of features' own entry, `map.AllocateBuckets` is in map's `engine`), and players' `InitPlayers` calls `ai.LoadProfiles`. The host answers each by running
+  at the places its recording shows (the three of features are slots of features' own entry, `map.AllocateBuckets` a setup slot of map's, section 18.9), and players' `InitPlayers` calls `ai.LoadProfiles`. The host answers each by running
   that subsystem's slot at that place (the slot of its module when the subsystem has one), so the order is a property of
   the module's calls.
 - **Publishes:** a load slot publishes with `Emit` from its module's own outbox, and a kind it publishes is in the entry's
@@ -1896,6 +1900,12 @@ of Milestone 2: where it says a later milestone revisits a point, nothing here d
   numbers of the placed cells, and a module that follows this rule does not write them. A delivered cell's feature number,
   owner, flag bit 0, footprint and stamped metal come from the recording, so a replay does not judge a module's error in
   exactly those fields of a placed footprint (the scenario and match judging do); every other field of the cell is judged.
+  **An entry with no outbox of its own** (mission, until step 7 of btm `docs/engine-in-wasm.md` gives the routes and
+  inboxes to the engine module) publishes through the engine's routes, and only so: only in a setup slot (section 18.9),
+  and only the kinds its `publishes` lists, WIND_METEORS_ENABLE (64), WIND_METEORS_DISABLE (65) and WIND_METEORS_PARAMS
+  (66), which mission's load publishes from the mission file. The host delivers its `Emit` exactly as the game's
+  `SchedPublish 0` of the same bytes (the `engine` rows of `data/routes.csv`), and an `Emit` of any other kind is refused
+  as it is for every entry. The in-repo host checks the entry and the kind, not which slot is running.
 - **Fuel:** a load slot burns from the load window of section 11.3, one window for all the calls before tick 1, under the
   entry's `fuel_budget`.
 - **The services a load cannot call:** a service that is silent in a load and that the replayer does not run there
@@ -1903,6 +1913,13 @@ of Milestone 2: where it says a later milestone revisits a point, nothing here d
   like) is a fault when a load slot calls it. A module reads a TDF file itself, with `files.LengthByName` and
   `files.ReadAt` or the search calls, and parses it. A load module's entry lists such a service only when a recording of
   one of its slots outside the load shows it called (features' and weapons' GAF services, los_radar's `GetGafFrame`).
+- **The one file read through the TDF services:** the mission file that mission's load passes to
+  `players.RegisterConditions`, which reads the conditions of the mission from it as 3.1c does. That call is the only
+  exception to the rule above. `RegisterConditions` reads only the record its caller selected in the file its caller
+  passes, with `TdfRecord_GetFieldInt` and `TdfRecord_GetFieldString`, and calls no other TDF service; the call shares the
+  handle table of the mission call that passes the file (section 8.1), so that record's handle is valid in it. Mission's
+  load makes that file, and only that file, with the `TdfFile_*` services, and parses every other file it reads itself;
+  no other setup or load slot reads a file through the TDF services.
 - **The data language directory:** 3.1c reads some data files from `gamedata-<language>` first and then from `gamedata`
   (`BuildDataPath`). No import gives a module the player's language and no recording uses a language directory, so the
   language directory is outside the contract: a module reads the files of `gamedata` and the other fixed directories only.
@@ -2032,6 +2049,73 @@ A module whose own load is not written yet is not changed to fit: it stays pinne
 it is judged `equal` today, and moves its pin to the first tag that carries its load when its own load part lands.
 The rule is a pin, not a code path of `check-module`: a module is judged against one kit, a check that
 accepted a module without its load exports would judge a different contract at the same tag.
+
+### 18.9 The setup slots
+
+The setup slots are the slots of a module's own interface that change a match and run outside the 27 steps: before the
+first step, after the last, or inside the module's own `Apply` for an event of the console. They are exports of their
+modules (#1966). Before that, the entries kept them in `engine`. A host calls the module's export for each, and runs
+the native default only for an entry whose module it does not load. No recording holds a call of one: the schema marks
+each `record: false` with a `setup`, `match end`, `inside units' Apply` or console reason. So each is judged by the
+traces of the scenarios that reach it (`docs/core-gate.md`, "What judges a load"). Tick 1 hashes what the setup leaves
+in the block, and a console scenario hashes, from its tick on, what the slot changes. The scenarios counted below are
+the stored ones that enter the slot, and a scenario of the gate's tier is named where one reaches the slot.
+
+| Slot | When | Judged by |
+| --- | --- | --- |
+| `mission.SetMissionType` | setup: makes an empty mission of a game type | tick 1 of every scenario (the mission record) |
+| `mission.LoadCampaign` | setup: loads a campaign and its first mission | tick 1 of the campaign scenarios (`mission-build-unit` and the other `mission-*` of the tier) |
+| `mission.LoadMissionByName` | setup: loads a map's mission | tick 1 of every scenario that is not a campaign's |
+| `mission.SelectMission` | setup: loads a mission of the campaign | `frontend-endmission`, the next mission's briefing (the menus start it), and the mission load it shares with `LoadCampaign` |
+| `mission.SelectSchema` | setup: reads the schema of a mission file | tick 1 of every scenario (the schema's settings in the mission record) |
+| `mission.RefreshMapList` | setup: builds the list of maps the setup picks from | tick 1 of every scenario, through the map the setup takes from the list |
+| `mission.SetMissionUnitPosition` | setup, after the steps: places a start unit of the mission | the campaign scenarios (the start units) |
+| `players.SetupPlayerSlot` | setup: fills a player slot | tick 1 of every scenario (the player records) |
+| `players.InitPlayerResources` | setup, after the steps: the starting metal and energy | tick 1 of every scenario |
+| `players.RebuildAIFeatureCells` | setup, after the steps: the computer players' feature cells | tick 1 of every scenario |
+| `players.NewConditions`, `players.RegisterConditions` | setup: the mission's load builds the conditions object and reads the conditions of the mission file (section 18.3) | tick 1, and the victory and defeat of the campaign scenarios, `conditions-dark-side` and `allied-victory` |
+| `players.DeleteConditions` | setup: the mission's load frees the last mission's conditions | nothing a trace row sees: a trap or a refusal ends the run, and a second match in one run (`frontend-endgame`) shows a bad free at its load |
+| `players.FreeConditions` | match end: frees the condition objects when the mission is freed | as `DeleteConditions` |
+| `ai.LoadProfiles` | setup, inside `players.InitPlayers` (step 25), and a reload after `AI_RELOAD_PROFILES` (section 18.6) | tick 1 of every scenario (the computer players' weights and limits), and `console-sight` from tick 110 |
+| `ai.ParseDownloadableAiWeightScripts`, `ai.ReparseAiWeightScriptsIfLimitNotSticky` | inside `ai.LoadProfiles` | as `ai.LoadProfiles` |
+| `units.UnitTypeSetAddTypeOrCategory` | setup: a name lookup that `ai.LoadProfiles` and the console make | as `ai.LoadProfiles` |
+| `units.FindMissionUnit` | setup: units calls it while it places the units of a mission | the campaign scenarios |
+| `units.ReloadUnitType`, `units.KillUnitsOfType` | inside units' `Apply` of `UNITS_RELOAD_TYPE` (section 18.6) | `console-units` from tick 140 |
+| `units.KillAllUnits` | inside units' `Apply` of `UNITS_KILL_ALL` | `console-units` from tick 170 |
+| `map.AllocateBuckets` | setup, inside `los_radar.LoadTntMap` (step 6) | tick 1 of every scenario (the buckets), and the import line of los_radar's load recording |
+| `map.FreeBuckets` | match end: frees the buckets when the map is unloaded | as `players.DeleteConditions` (`endgame-army`, `frontend-endgame` and `ui-dialogs` of the tier reach it) |
+| `pathfinding.SetSearchScale` | a console command: the scale of PATHFINDING_SET_SEARCH | `console-units` from tick 100 |
+
+The header calls `pathfinding.SetSearchScale` optional, for a native implementation that has none. A module exports it,
+since `console-units` reaches it and the scale changes the searches that follow.
+
+**The imports they add.** An entry lists what its setup slots call, as it lists what its other slots call:
+
+- ai: `files.LengthByName` and `files.ReadAt`, which read the AI script and the weight scripts into a `SimAlloc` buffer
+  freed before the slot returns, and `units.UnitTypeSetAddTypeOrCategory`.
+- players: `ai.RebuildFeatureCells`, `SimFree`, and `TdfRecord_GetFieldInt` and `TdfRecord_GetFieldString` for
+  `RegisterConditions` alone (section 18.3).
+- units: `mission.CountMissionUnits` and `mission.GetMissionUnit`.
+- map: nothing new.
+- mission: the files calls (`LengthByName`, `ReadAt`, and `FindFirst`, `FindNext` and `FindClose` for the map list), the
+  four `TdfFile_*` calls for the file it passes to `players.RegisterConditions`, the three conditions slots of players,
+  `wind_meteors.LoadMeteorDefaults`, `SimAlloc`, `SimFree`, `FatalError`, and `Emit` of the three wind kinds of section
+  18.3. It makes no `LoadAlloc` (section 18.2).
+
+**What stays in `engine`.** Four slots stay, though they are of the same kind:
+
+- `ai.ResetAIPlayers` and `players.LoadDefaultAIScript` have no caller. `Apply` of `AI_RELOAD_PROFILES` and then
+  `ai.LoadProfiles` do the first one's work, and the second one runs `ai.LoadProfiles` and nothing else.
+- `mission.AdvanceMission` moves a campaign on after a won mission, and no scenario reaches it. `frontend-endmission`
+  wins a campaign mission and opens the next briefing through `SelectMission`.
+- `units.RefreshUnitInfo` is reached by every match: the menu frame builds the unit type table that
+  `units.LoadUnitTypes` starts from. It moves with the core's setup, a later step of btm `docs/engine-in-wasm.md`.
+
+**The table.** Units' entry has 33 exports, one more than `table_slots`, so its last export has no table entry
+(section 2.3). The host calls it by its export name, as it calls every slot.
+
+**Which kit a module is judged at.** An entry that lists setup exports refuses a module that does not export them, so
+the rule of section 18.8 applies. A module pinned at the last tag before #1966 stays there until its setup part lands.
 
 ## 19. The engine module
 

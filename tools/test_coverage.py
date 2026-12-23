@@ -970,10 +970,10 @@ class SlotsTest(unittest.TestCase):
         runs = {"long": self.runs["long"], "short": cov.read_entry_counts(SHOW % (1, 1))}
         self.assertEqual(self.table(runs)["greedy"], ["short"])
 
-    def test_a_wrapper_is_not_matched_by_a_function_of_another_file(self):
-        counts = {("elsewhere.cpp", "ResetNative"): 4}
-        self.assertIsNone(cov.function_count(counts, "ResetNative", True))
-        self.assertEqual(cov.function_count(counts, "ResetNative", False), 4)
+    def test_a_wrapper_defined_outside_native_cpp_is_counted(self):
+        counts = {("victory.cpp", "ResetNative"): 4}
+        self.assertEqual(cov.function_count(counts, "ResetNative"), 4)
+        self.assertIsNone(cov.function_count(counts, "Other"))
 
 
 class ChooseTier(unittest.TestCase):

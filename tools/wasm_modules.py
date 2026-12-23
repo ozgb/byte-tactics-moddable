@@ -891,10 +891,16 @@ def effect_kinds(text):
     return values
 
 
+NO_OUTBOX_KINDS = {"mission": ("WIND_METEORS_ENABLE", "WIND_METEORS_DISABLE", "WIND_METEORS_PARAMS")}
+
+
 def routed_details(outbox):
-    """{kind value: (kind name, payload struct, payload size)} of every kind a route takes from the outbox of a subsystem."""
+    """{kind value: (kind name, payload struct, payload size)} of every kind a route takes from the outbox of a subsystem; for an entry with no outbox of its own (NO_OUTBOX_KINDS, docs/module-abi.md 18.3), the engine's routes of the kinds it may publish in a setup slot."""
     import routes
     import traceschema
+
+    if outbox in NO_OUTBOX_KINDS:
+        return {value: details for value, details in routed_details("engine").items() if details[0] in NO_OUTBOX_KINDS[outbox]}
 
     by_name = {}
     for module in traceschema.EVENT_MODULES:

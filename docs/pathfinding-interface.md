@@ -145,7 +145,7 @@ sees, so a replacement that skips it doesn't conform even with the same waypoint
 Inside the default, and not reached by any consumer:
 - the budget (`stepsPerTick`, `baseScale`): `stepsPerTick` is the match setup's search step limit, or 0x535
   when there is none, read through `SearchStepLimit` at every `RunSearches` (the `search` console command sets
-  the limit by publishing SET_SEARCH); `baseScale` is set by the second number of that command, which SET_SEARCH carries, through the optional `SetSearchScale` slot;
+  the limit by publishing SET_SEARCH); `baseScale` is set by the second number of that command, which SET_SEARCH carries, through the `SetSearchScale` slot (optional for a native implementation, an export of a module: `console-units` reaches it, docs/module-abi.md 18.9);
 - the debug overlay's per-cell flags, through the optional `DebugCell` slot;
 - the quirks of section 6.
 

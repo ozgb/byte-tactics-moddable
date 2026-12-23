@@ -14,6 +14,8 @@
 #include "interfaces/economy.h"
 #include "interfaces/targeting.h"
 #include "interfaces/map.h"
+#include "interfaces/files.h"
+#include "interfaces/units.h"
 
 #pragma pack(push, 1)
 #include "src/game/game.h"
@@ -49,6 +51,9 @@ IMPORT("los_radar", "GetSeenUnitsInRadius") int los_radar_GetSeenUnitsInRadius(i
 IMPORT("weapons", "FindTargetableProjectile") Projectile* weapons_FindTargetableProjectile(Unit* unit, unsigned int weapon);
 IMPORT("weapons", "WeaponCanReachPos") int weapons_WeaponCanReachPos(Unit* unit, Vec3* from, Vec3* to, int flags);
 IMPORT("economy", "GetEnergyUse") double economy_GetEnergyUse(int type);
+IMPORT("files", "LengthByName") int files_LengthByName(const char* name);
+IMPORT("files", "ReadAt") void* files_ReadAt(const char* name, void* buffer, int pos, unsigned int size);
+IMPORT("units", "UnitTypeSetAddTypeOrCategory") void units_UnitTypeSetAddTypeOrCategory(UnitTypeSet* self, const char* text, int* out);
 IMPORT("targeting", "GetWeaponTargetUnit") Unit* targeting_GetWeaponTargetUnit(Unit* unit, int weapon);
 IMPORT("targeting", "FindWeaponTarget") Unit* targeting_FindWeaponTarget(Unit* unit, int weapon, int useRange);
 IMPORT("map", "CanBuildAt") int map_CanBuildAt(UnitDef* unit, const Point16* cell, int type, Player* player);
@@ -161,6 +166,9 @@ extern "C" void wasm_temp_free(void* p, size_t bytes)
     }
 }
 
+void __stdcall ParseDownloadableAiWeightScripts(int player);
+void __stdcall ReparseAiWeightScriptsIfLimitNotSticky(int player);
+void __stdcall LoadAIProfiles();
 void __stdcall CreatePlayerAI(int player);
 void __stdcall DestroyPlayerAI(int player);
 void __stdcall UpdatePlayerAI(int player);
@@ -183,12 +191,34 @@ static WeaponsSeam s_weapons = {.FindTargetableProjectile = weapons_FindTargetab
                                 .WeaponCanReachPos = weapons_WeaponCanReachPos};
 static EconomySeam s_economy = {.GetEnergyUse = (double(__stdcall*)(EconType))economy_GetEnergyUse};
 
+static void* __stdcall FilesLoad(const char* name, int* size)
+{
+    if (size)
+        *size = -1;
+    int len = files_LengthByName(name);
+    if (len <= 0)
+        return 0;
+    void* buffer = service_SimAlloc((unsigned int)len);
+    if (files_ReadAt(name, buffer, 0, (unsigned int)len) == 0) {
+        service_SimFree(buffer);
+        return 0;
+    }
+    if (size)
+        *size = len;
+    return buffer;
+}
+
+static FilesSeam s_files = {.Load = FilesLoad};
+static UnitsSeam s_units = {.UnitTypeSetAddTypeOrCategory = units_UnitTypeSetAddTypeOrCategory};
+
 Seams g_seams = {
     .economy = &s_economy,
     .weapons = &s_weapons,
     .los_radar = &s_losRadar,
     .orders = &s_orders,
     .mission = &s_mission,
+    .files = &s_files,
+    .units = &s_units,
 };
 
 static const unsigned int kSquadManagerUnpackedBytes = 64;
@@ -222,9 +252,12 @@ EXPORT("CreatePlayerAI") void export_CreatePlayerAI(int player) { CreatePlayerAI
 EXPORT("DestroyPlayerAI") void export_DestroyPlayerAI(int player) { DestroyPlayerAI(player); }
 EXPORT("UpdatePlayerAI") void export_UpdatePlayerAI(int player) { UpdatePlayerAI(player); }
 EXPORT("RebuildFeatureCells") void export_RebuildFeatureCells(int player) { RebuildFeatureCells(player); }
+EXPORT("ParseDownloadableAiWeightScripts") void export_ParseDownloadableAiWeightScripts(int player) { ParseDownloadableAiWeightScripts(player); }
+EXPORT("ReparseAiWeightScriptsIfLimitNotSticky") void export_ReparseAiWeightScriptsIfLimitNotSticky(int player) { ReparseAiWeightScriptsIfLimitNotSticky(player); }
 EXPORT("CreateSquads") void export_CreateSquads(Player* owner) { CreateSquads(owner); }
 EXPORT("FreeSquads") void export_FreeSquads(Player* owner) { FreeSquads(owner); }
 EXPORT("UpdateSquads") void export_UpdateSquads(int player) { AiUpdateSquads(player); }
 EXPORT("CreateSquadManager") void export_CreateSquadManager(Player* player) { AiCreateSquadManager(player); }
 EXPORT("FreeSquadManager") void export_FreeSquadManager(Player* player) { AiFreeSquadManager(player); }
+EXPORT("LoadProfiles") void export_LoadProfiles(void) { LoadAIProfiles(); }
 }

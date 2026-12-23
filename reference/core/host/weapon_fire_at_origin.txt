@@ -1,0 +1,3 @@
+bt-replay 2
+subsystem weapons 4.0
+call 1 UpdateProjectiles

@@ -462,7 +462,7 @@ if(ZLIB_SOURCES)
   add_custom_target(files_adapter DEPENDS "${CMAKE_BINARY_DIR}/files_adapter.exe")
 endif()
 
-add_library(core_state_adapter_objects OBJECT src/state/game_rand.cpp src/state/sim_events.cpp src/util/math.cpp src/host/win32/threads.cpp tests/core_state_adapter.cpp)
+add_library(core_state_adapter_objects OBJECT src/state/game_rand.cpp src/state/sim_events.cpp src/state/sim_radar.cpp src/state/load_data.cpp src/util/math.cpp src/host/win32/threads.cpp tests/core_state_adapter.cpp)
 target_include_directories(core_state_adapter_objects PRIVATE "${CMAKE_SOURCE_DIR}/include")
 target_include_directories(core_state_adapter_objects SYSTEM PRIVATE "${MSVC5_INCLUDE}")
 target_compile_options(core_state_adapter_objects PRIVATE ${GAME_COMPILE_OPTIONS})

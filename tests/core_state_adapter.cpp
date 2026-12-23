@@ -6,6 +6,8 @@
 #include "../src/state/sim_globals.h"
 #include "../src/state/sim_events.h"
 #include "../src/state/game_rand.h"
+#include "../src/state/sim_radar.h"
+#include "../src/state/load_data.h"
 #include "../interfaces/host.h"
 #include "../src/state/block.h"
 #include "../src/state/alloc_hooks.h"
@@ -69,11 +71,30 @@ int HarnessTestMode()
 
 void __stdcall HarnessSimEventSlot(unsigned) {}
 
-void __stdcall FatalError(const char*)
+static void __stdcall Fatal(const char* msg)
 {
-    fprintf(s_out, "%s\t\"full\"\n", s_call);
+    fprintf(s_out, "%s\t", s_call);
+    if (strcmp(msg, "The sim event queue is full.") == 0) {
+        fprintf(s_out, "\"full\"\n");
+    } else {
+        fprintf(s_out, "{\"error\": \"fatal\", \"message\": \"");
+        for (const char* c = msg; *c; c++) {
+            if (*c == '"' || *c == '\\')
+                fprintf(s_out, "\\%c", *c);
+            else if ((unsigned char)*c < 0x20)
+                fprintf(s_out, "\\u%04x", (unsigned)*c);
+            else
+                fputc(*c, s_out);
+        }
+        fprintf(s_out, "\"}\n");
+    }
     fclose(s_out);
     exit(0);
+}
+
+void __stdcall FatalError(const char* msg)
+{
+    Fatal(msg);
 }
 
 static unsigned long Num(const char* s)
@@ -100,7 +121,12 @@ static bool RunRand(const char* op, char** a, int n)
         GameSrand(s, (unsigned int)Num(a[1]));
         fprintf(s_out, "%s\t%u\n", op, GameHoldrand(s));
     } else if (strcmp(op, "rand") == 0 && n >= 1) {
-        RandStream s = StreamOf(a[0]);
+        if (strcmp(a[0], "main") != 0 && strcmp(a[0], "load") != 0 && Num(a[0]) > 1) {
+            int v = GameRand((RandStream)Num(a[0]));
+            fprintf(s_out, "%s\t[%d,null]\n", op, v);
+            return true;
+        }
+        RandStream s = strcmp(a[0], "main") == 0 || strcmp(a[0], "load") == 0 ? StreamOf(a[0]) : (RandStream)Num(a[0]);
         if (++s_randCalls == 3 && Fault("rand_skip"))
             GameRand(s);
         int v = GameRand(s);
@@ -136,9 +162,33 @@ static void PutCounters(const SimEventQueue& q, bool reserved)
     fprintf(s_out, "]");
 }
 
+static bool s_queueAbsent;
+static bool s_arenaAbsent;
+static bool s_queueMade;
+static bool s_arenaMade;
+
+static SimEventQueue* Queue()
+{
+    if (!s_queueAbsent && !s_queueMade) {
+        SimEventsCreate();
+        SimEventsClear();
+        s_queueMade = true;
+    }
+    return s_queueMade ? &SimEvents() : 0;
+}
+
 static bool RunEvents(const char* op, char** a, int n)
 {
-    SimEventQueue& q = SimEvents();
+    static SimEventQueue dummy;
+    SimEventQueue* queue = 0;
+    bool needs = strcmp(op, "record") == 0 || strcmp(op, "repeat") == 0 || strcmp(op, "counters") == 0 || strcmp(op, "ring") == 0 || strcmp(op, "pending") == 0 || strcmp(op, "drain") == 0;
+    if (needs)
+        queue = Queue();
+    SimEventQueue& q = queue ? *queue : dummy;
+    if (needs && !queue && !(strcmp(op, "record") == 0 || strcmp(op, "repeat") == 0)) {
+        fprintf(s_out, "%s\tnull\n", op);
+        return true;
+    }
     if (strcmp(op, "mode") == 0 && n >= 1) {
         s_testMode = strcmp(a[0], "test") == 0;
         fprintf(s_out, "%s\tnull\n", op);
@@ -160,9 +210,53 @@ static bool RunEvents(const char* op, char** a, int n)
             if (count > 6 && q.tail == before + 2 && Fault("events_continuation"))
                 q.records[(before + 1) % SIM_EVENT_CAPACITY].flags &= (unsigned short)~SIM_EVENT_CONTINUED;
         }
+        if (!queue) {
+            fprintf(s_out, "%s\tnull\n", op);
+            return true;
+        }
         fprintf(s_out, "%s\t", op);
         PutCounters(q, false);
         fprintf(s_out, "\n");
+    } else if (strcmp(op, "absent") == 0 && n >= 1) {
+        if (strcmp(a[0], "queue") == 0)
+            s_queueAbsent = true;
+        else
+            s_arenaAbsent = true;
+        fprintf(s_out, "%s\tnull\n", op);
+    } else if (strcmp(op, "capture") == 0 && n >= 1) {
+        s_call = "capture";
+        if (!s_arenaAbsent && !s_arenaMade) {
+            SimCaptureCreate();
+            s_arenaMade = true;
+        }
+        unsigned int offset = 0;
+        void* got = SimCaptureAlloc((unsigned int)Num(a[0]), &offset);
+        if (!s_arenaMade) {
+            fprintf(s_out, "%s\tnull\n", op);
+        } else {
+            SimRadarArena& arena = SimCapture();
+            if (got)
+                fprintf(s_out, "%s\t[%u,%u,%u]\n", op, offset, arena.used, arena.dropped);
+            else
+                fprintf(s_out, "%s\t[null,%u,%u]\n", op, arena.used, arena.dropped);
+        }
+    } else if (strcmp(op, "load_begin") == 0 && n >= 1) {
+        s_call = "load_begin";
+        if (Num(a[0]) == 1)
+            LoadDataBeginMatch();
+        else
+            LoadDataBegin();
+        fprintf(s_out, "%s\tnull\n", op);
+    } else if (strcmp(op, "load_end") == 0 && n >= 1) {
+        s_call = "load_end";
+        LoadDataEnd();
+        if (Num(a[0]) == 0)
+            LoadDataMark();
+        fprintf(s_out, "%s\tnull\n", op);
+    } else if (strcmp(op, "load_alloc") == 0 && n >= 1) {
+        s_call = "load_alloc";
+        unsigned int at = LoadDataAlloc((unsigned int)Num(a[0]));
+        fprintf(s_out, "%s\t%u\n", op, at - 269484032u);
     } else if (strcmp(op, "counters") == 0) {
         fprintf(s_out, "%s\t", op);
         PutCounters(q, true);
@@ -206,8 +300,7 @@ int main(int argc, char** argv)
     g_simGlobals = (SimGlobals*)simStorage;
     static char gameStorage[sizeof(Game)];
     g_game = (Game*)gameStorage;
-    SimEventsCreate();
-    SimEventsClear();
+    LoadDataAttach((unsigned char*)calloc(67108864, 1), 269484032, 67108864, Fatal);
     char line[0x1000];
     while (fgets(line, sizeof(line), calls)) {
         char* args[16];

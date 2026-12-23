@@ -5,5 +5,6 @@ interfaces/services.h,4,#1042
 interfaces/sim_events.h,1,#1042
 interfaces/state_writer.h,1,#1042
 reference/core/hash.json,3,#1662
+reference/core/events.json,,https://github.com/ozgb/byte-tactics-moddable/issues/1955#issuecomment-7973789089
 reference/core/host.json,,#1719
 reference/core/loader.json,,#1874

@@ -1,0 +1,4 @@
+bt-replay 2
+subsystem players 5.5
+call 1 UpdatePlayerHead
+  a size 0

@@ -213,7 +213,6 @@
   ["record", "1", "0", "55505"],
   ["record", "1", "0", "77446"],
   ["counters"],
-  ["mode", "test"],
   ["drain"],
   ["record", "1", "0", "85031"],
   ["counters"]
@@ -235,5 +234,157 @@
   ["repeat", "2000", "1", "0", "69173", "47258"],
   ["repeat", "3000", "2", "1", "23355", "68184", "1393", "67334", "14999", "60388", "79693", "63154"],
   ["counters"]
+ ]},
+ {"name": "absent-queue-test", "calls": [
+  ["absent", "queue"],
+  ["record", "1", "0", "5"]
+ ]},
+ {"name": "absent-queue-play", "calls": [
+  ["mode", "play"],
+  ["absent", "queue"],
+  ["record", "1", "0", "5"],
+  ["record", "3", "1", "1", "2", "3", "4", "5", "6", "7"],
+  ["capture", "8"]
+ ]},
+ {"name": "absent-arena-test", "calls": [
+  ["absent", "arena"],
+  ["record", "1", "0", "5"],
+  ["counters"],
+  ["capture", "8"]
+ ]},
+ {"name": "absent-arena-play", "calls": [
+  ["mode", "play"],
+  ["absent", "arena"],
+  ["capture", "8"],
+  ["record", "1", "0", "5"],
+  ["counters"]
+ ]},
+ {"name": "capture-sizes", "calls": [
+  ["capture", "1"],
+  ["capture", "8"],
+  ["capture", "9"],
+  ["capture", "0"],
+  ["capture", "7"],
+  ["capture", "104"],
+  ["capture", "16"]
+ ]},
+ {"name": "capture-fill-exact-test", "calls": [
+  ["capture", "2097152"],
+  ["capture", "0"],
+  ["capture", "1"]
+ ]},
+ {"name": "capture-full-test", "calls": [
+  ["capture", "1048576"],
+  ["capture", "1048569"],
+  ["capture", "8"]
+ ]},
+ {"name": "capture-full-play", "calls": [
+  ["mode", "play"],
+  ["capture", "2097144"],
+  ["capture", "16"],
+  ["capture", "8"],
+  ["capture", "1"],
+  ["capture", "0"]
+ ]},
+ {"name": "capture-and-queue-play", "calls": [
+  ["mode", "play"],
+  ["repeat", "4096", "1", "0", "9"],
+  ["capture", "2097152"],
+  ["record", "1", "0", "9"],
+  ["capture", "8"],
+  ["counters"]
+ ]},
+ {"name": "load-outside", "calls": [
+  ["load_alloc", "8"]
+ ]},
+ {"name": "load-end-at-depth-0", "calls": [
+  ["load_end", "0"],
+  ["load_end", "2"],
+  ["load_begin", "2"],
+  ["load_alloc", "8"],
+  ["load_end", "2"],
+  ["load_alloc", "8"]
+ ]},
+ {"name": "load-nesting", "calls": [
+  ["load_begin", "1"],
+  ["load_begin", "2"],
+  ["load_alloc", "24"],
+  ["load_end", "2"],
+  ["load_alloc", "8"],
+  ["load_begin", "0"],
+  ["load_alloc", "1"],
+  ["load_end", "0"],
+  ["load_end", "1"],
+  ["load_alloc", "8"]
+ ]},
+ {"name": "load-process-mark", "calls": [
+  ["load_begin", "0"],
+  ["load_alloc", "200"],
+  ["load_end", "0"],
+  ["load_begin", "1"],
+  ["load_alloc", "24"],
+  ["load_alloc", "0"],
+  ["load_end", "1"],
+  ["load_begin", "2"],
+  ["load_alloc", "40"],
+  ["load_end", "2"],
+  ["load_begin", "1"],
+  ["load_alloc", "24"],
+  ["load_end", "1"]
+ ]},
+ {"name": "load-no-process-mark", "calls": [
+  ["load_begin", "1"],
+  ["load_alloc", "24"],
+  ["load_end", "1"],
+  ["load_begin", "1"],
+  ["load_alloc", "24"],
+  ["load_end", "1"]
+ ]},
+ {"name": "load-process-nested", "calls": [
+  ["load_begin", "0"],
+  ["load_begin", "2"],
+  ["load_alloc", "16"],
+  ["load_end", "2"],
+  ["load_alloc", "8"],
+  ["load_end", "0"],
+  ["load_begin", "1"],
+  ["load_alloc", "8"],
+  ["load_end", "1"],
+  ["load_begin", "1"],
+  ["load_alloc", "8"],
+  ["load_end", "1"]
+ ]},
+ {"name": "load-process-inside-match", "calls": [
+  ["load_begin", "1"],
+  ["load_begin", "0"],
+  ["load_alloc", "8"],
+  ["load_end", "0"],
+  ["load_end", "1"],
+  ["load_begin", "1"],
+  ["load_alloc", "8"],
+  ["load_end", "1"]
+ ]},
+ {"name": "load-match-inside-match", "calls": [
+  ["load_begin", "0"],
+  ["load_alloc", "8"],
+  ["load_end", "0"],
+  ["load_begin", "1"],
+  ["load_alloc", "16"],
+  ["load_begin", "1"],
+  ["load_alloc", "8"],
+  ["load_end", "1"],
+  ["load_end", "1"],
+  ["load_begin", "1"],
+  ["load_alloc", "8"],
+  ["load_end", "1"]
+ ]},
+ {"name": "load-full", "calls": [
+  ["load_begin", "1"],
+  ["load_alloc", "67108864"],
+  ["load_alloc", "0"]
+ ]},
+ {"name": "load-full-unsigned", "calls": [
+  ["load_begin", "1"],
+  ["load_alloc", "4294967295"]
  ]}
 ]

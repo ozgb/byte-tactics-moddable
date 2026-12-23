@@ -4047,6 +4047,8 @@ void BindGameFiles()
     g_seams.files = &g_import_files;
 }
 
+unsigned g_coreBlockBytes;
+
 void ResetBlock()
 {
     ForgetLoadObjects();
@@ -4054,6 +4056,8 @@ void ResetBlock()
         ReplayWasmReload();
     else
         SimBlockReset();
+    if (g_core && g_coreBlockBytes != 0)
+        SimBlockGrow(g_coreBlockBytes);
     g_simGlobals = (SimGlobals*)SimAlloc(sizeof(SimGlobals));
     g_game = (Game*)SimAlloc(sizeof(Game));
     BindSeams();
@@ -11365,6 +11369,14 @@ void CoreError(const char* errorClass, const char* text)
     exit(0);
 }
 
+void CoreOutOfMemory()
+{
+    char text[200];
+    unsigned size = *(unsigned*)((unsigned char*)SimBlockBase() + 0x18);
+    sprintf(text, "sim block: out of memory, the match setup's block size is too small (size %u, ceiling %u)", size, (unsigned)kSimBlockCeilingBytes);
+    CoreError("fatal", text);
+}
+
 const char* CoreSubsystem(const char* recording)
 {
     static char subsystem[64];
@@ -11397,6 +11409,7 @@ int CoreHost(const char* callsPath, const char* outPath)
     g_coreNoSeal = fault != nullptr && strcmp(fault, "host_seal") == 0;
     ReplayWasmNoBudgets();
     ReplayWasmSetTrapHook(CoreError);
+    g_outOfMemoryHandler = CoreOutOfMemory;
     char line[1024];
     while (fgets(line, sizeof line, calls) != nullptr) {
         size_t length = strlen(line);
@@ -11412,6 +11425,19 @@ int CoreHost(const char* callsPath, const char* outPath)
         }
         *module++ = '\0';
         recording++;
+        char* block = strchr(module, '\t');
+        g_coreBlockBytes = 0;
+        if (block != nullptr) {
+            *block++ = '\0';
+            char* end = nullptr;
+            unsigned long bytes = strtoul(block, &end, 10);
+            bool valid = end != block && *end == '\0' && (bytes == 0 || (bytes >= 33554432ul && bytes <= 268435456ul && bytes % 65536 == 0));
+            if (!valid) {
+                printf("FAIL: not a block size: %s\n", block);
+                return 2;
+            }
+            g_coreBlockBytes = bytes == 33554432ul ? 0 : (unsigned)bytes;
+        }
         ReplayWasmSelect(module, CoreSubsystem(recording));
         Outcome out;
         ReplayFile(recording, out);

@@ -1,0 +1,51 @@
+bt-replay 2
+subsystem economy 5.0
+call 0 Init
+  a map (2501,2)
+  a region 4185720
+  a size 16
+call 1 RequestGranted
+  r Game.unitDefCount 8
+  r UnitDef#7.energymake f32:0x3f800000
+  r UnitDef#7.energyuse f32:0x40200000
+  r UnitDef#7.metalmake f32:0x3e000000
+  r UnitDef#7.extractsMetal f32:0x3d800000
+  r UnitDef#7.windgenerator f32:0x40400000
+  r UnitDef#7.tidalgenerator f32:0xbf000000
+  r UnitDef#7.cloakcost f32:0x41200000
+  r UnitDef#7.cloakcostmoving f32:0x41a00000
+  r UnitDef#7.energystorage f32:0x42c80000
+  r UnitDef#7.metalstorage f32:0x42480000
+  r UnitDef#7.makesMetal 200
+  a unit Unit#1
+  a resources 50700
+call 1 RequestGranted
+  a unit Unit#1
+  a resources 50701
+call 1 RequestGranted
+  a unit Unit#1
+  a resources 50702
+call 1 RequestGranted
+  a unit Unit#1
+  a resources 50703
+call 1 RequestGranted
+  a unit Unit#1
+  a resources 50704
+call 1 RequestGranted
+  a unit Unit#1
+  a resources 50705
+call 1 RequestGranted
+  a unit Unit#1
+  a resources 50706
+call 1 RequestGranted
+  a unit Unit#1
+  a resources 50707
+call 1 RequestGranted
+  a unit Unit#1
+  a resources 50708
+call 1 RequestGranted
+  a unit Unit#1
+  a resources 50709
+call 1 RequestGranted
+  a unit Unit#1
+  a resources 50710

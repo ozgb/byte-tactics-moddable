@@ -347,8 +347,10 @@ void CoreJson(ReplayText& list, const char* kind, const char* name, const char* 
     line.Add(kind);
     line.AddChar(' ');
     line.Add(name);
-    line.AddChar(' ');
-    line.Add(value);
+    if (*value != '\0') {
+        line.AddChar(' ');
+        line.Add(value);
+    }
     for (const unsigned char* p = (const unsigned char*)line.Data(); *p != 0; p++) {
         if (*p == '"' || *p == '\\') {
             list.AddChar('\\');
@@ -1332,7 +1334,7 @@ void DeliverLoadImport(const char* name)
         DeliverStampFeatureMetal();
 }
 
-const char* Enter(const ReplayText& actual)
+const char* Enter(const ReplayText& actual, const ReplayText* coreText = nullptr)
 {
     g_coreUnanswered = false;
     if (g_loading)
@@ -1357,7 +1359,8 @@ const char* Enter(const ReplayText& actual)
             g_coreUnanswered = true;
             char name[96];
             sprintf(name, "%.*s", nameLength < 95 ? nameLength : 95, actual.Data());
-            CoreJson(g_coreImports, "i", name, space == nullptr ? "" : space + 1);
+            const char* shown = coreText != nullptr ? strchr(coreText->Data(), ' ') : space;
+            CoreJson(g_coreImports, "i", name, shown == nullptr ? "" : shown + 1);
         }
         return "";
     }
@@ -3812,15 +3815,166 @@ static int __stdcall CoreUnitInfo(EconUnit unit, EconUnitInfo* out)
     return (u->flags & 0x10000000) != 0;
 }
 
+static unsigned int __stdcall CoreTick()
+{
+    return (unsigned int)g_game->ticks;
+}
+
+static int __stdcall CoreDifficulty()
+{
+    return g_game->difficulty;
+}
+
+static int __stdcall CoreSharingEnabled()
+{
+    return (g_game->netGameFlags & 1) != 0;
+}
+
+static float __stdcall CoreWind()
+{
+    return g_game->windStrength;
+}
+
+static float __stdcall CoreTide()
+{
+    return g_game->tidal;
+}
+
+static void __stdcall CorePlayerInfo(int player, EconPlayerInfo* out)
+{
+    Player* p = &g_game->players[player];
+    PlayerInfo* info = p->info.get();
+    out->active = p->active;
+    out->controller = p->type;
+    out->index = p->index;
+    out->human = info != nullptr && info->kind == 1;
+    out->shareMetal = info != nullptr && info->shareMetal;
+    out->shareEnergy = info != nullptr && info->shareEnergy;
+    out->shareMapping = info != nullptr && info->shareMapping;
+    out->inGame = p->unitCount != 0 || p->unitsCreated == 0;
+    out->storage = (p->flags & 1) != 0;
+}
+
+static int __stdcall CoreAllied(int from, int to)
+{
+    return g_game->players[from].allied[to] != 0;
+}
+
+static int __stdcall CoreUnitSlot(EconUnit unit)
+{
+    return (int)(CoreUnitOf(unit) - g_game->units.get());
+}
+
+static void __stdcall CoreTypeInfo(EconType type, EconTypeInfo* out)
+{
+    UnitDef* def = &g_game->defs.get()[type];
+    out->energyMake = def->energymake;
+    out->energyUse = def->energyuse;
+    out->metalMake = def->metalmake;
+    out->extractsMetal = def->extractsMetal;
+    out->windGenerator = def->windgenerator;
+    out->tidalGenerator = def->tidalgenerator;
+    out->cloakCost = def->cloakcost;
+    out->cloakCostMoving = def->cloakcostmoving;
+    out->energyStorage = def->energystorage;
+    out->metalStorage = def->metalstorage;
+    out->makesMetal = def->makesMetal;
+}
+
+static int __stdcall CoreCellMetal(int x, int y)
+{
+    if (x >= 0 && x < g_game->width && y >= 0 && y < g_game->height)
+        return g_game->cells[y * g_game->width + x].metal;
+    return -1;
+}
+
+static unsigned int __stdcall CoreSearchStepLimit()
+{
+    return SimSearchSteps();
+}
+
+static int __stdcall CorePlayerCount()
+{
+    return g_game->numPlayers;
+}
+
+static int __stdcall CoreIsPlaying(int i)
+{
+    if (i >= 0 && i < 10) {
+        Player* p = &g_game->players[i];
+        if (p->active != 0 && (p->type == 1 || p->type == 2 || p->type == 3) && p->index != 10)
+            return 1;
+    }
+    return 0;
+}
+
+static int __stdcall CoreUnitsPerPlayer()
+{
+    return g_game->unitsPerPlayer;
+}
+
+#pragma pack(push, 1)
+struct CoreMotionView {
+    unsigned int planner;
+    Ref<MovementClass> owner;
+};
+#pragma pack(pop)
+
+static int CoreClassIndex(PathClass moveClass)
+{
+    Ref<MovementClass> ref;
+    ref.offset = moveClass;
+    return (int)(ref.get() - MovementEntries());
+}
+
+static int __stdcall CoreUnitState(PathUnit unit, PathUnitState* out)
+{
+    Unit* u = CoreUnitOf(unit);
+    CoreMotionView* motion = (CoreMotionView*)u->motion.get();
+    if (((short)u->unitDefIndex) == 0 || motion == nullptr || motion->owner.get() == nullptr)
+        return 0;
+    MovementClass* moveClass = motion->owner.get();
+    Player* owner = u->player.get();
+    out->player = owner != nullptr ? (int)(owner - g_game->players) : 0;
+    out->cell.x = u->cell.x;
+    out->cell.y = u->cell.y;
+    out->heading = (unsigned short)u->heading;
+    out->moveClass = motion->owner.offset;
+    out->footprintX = moveClass->footprintX;
+    out->footprintY = moveClass->footprintZ;
+    return 1;
+}
+
+static int __stdcall CoreInBounds(PathClass moveClass, int x, int y)
+{
+    return PassMapEntries()[CoreClassIndex(moveClass)].InBounds((unsigned int)x, (unsigned int)y);
+}
+
+static int __stdcall CorePass(PathClass moveClass, int x, int y)
+{
+    return PassMapEntries()[CoreClassIndex(moveClass)].Get(x, y);
+}
+
+static void __stdcall CoreSeenSize(int* width, int* height)
+{
+    *width = g_game->width >> 1;
+    *height = g_game->height >> 1;
+}
+
+static int __stdcall CoreSeen(int player, int x, int y)
+{
+    return ((1 << player) & g_game->visibilityMask[y * (g_game->width >> 1) + x]) != 0;
+}
+
 bool CoreAnswers()
 {
     return g_core && g_coreUnanswered;
 }
 
-EconomyWorldView g_coreEconworld = { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, CoreFirstUnit, CoreLastUnit, CoreNextUnit, nullptr,
-    CoreUnitInfo, nullptr, nullptr, nullptr };
-PathWorldView g_corePathworld = { nullptr, nullptr, nullptr, nullptr, nullptr, CoreFirstUnit, CoreLastUnit, CoreNextUnit, nullptr, nullptr, nullptr,
-    nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr };
+EconomyWorldView g_coreEconworld = { CoreTick, CoreDifficulty, CoreSharingEnabled, CoreWind, CoreTide, CorePlayerInfo, CoreAllied, CoreFirstUnit,
+    CoreLastUnit, CoreNextUnit, CoreUnitSlot, CoreUnitInfo, CoreTypeInfo, CoreCellMetal, nullptr };
+PathWorldView g_corePathworld = { CoreTick, CoreSearchStepLimit, CorePlayerCount, CoreIsPlaying, CoreUnitsPerPlayer, CoreFirstUnit, CoreLastUnit,
+    CoreNextUnit, CoreUnitState, nullptr, CoreInBounds, CorePass, CoreSeenSize, CoreSeen, nullptr, nullptr, nullptr, nullptr };
 
 #include "replay_slots.h"
 #include "replay_shapes.h"
@@ -4165,6 +4319,7 @@ void BindGameFiles()
 }
 
 unsigned g_coreBlockBytes;
+unsigned g_coreSearchSteps;
 
 void ResetBlock()
 {
@@ -4175,6 +4330,8 @@ void ResetBlock()
         SimBlockReset();
     if (g_core && g_coreBlockBytes != 0)
         SimBlockGrow(g_coreBlockBytes);
+    if (g_core)
+        SimSetSearchSteps(g_coreSearchSteps);
     g_simGlobals = (SimGlobals*)SimAlloc(sizeof(SimGlobals));
     g_game = (Game*)SimAlloc(sizeof(Game));
     BindSeams();
@@ -5064,7 +5221,7 @@ void ReplayCall(const char* file, Outcome& out)
                 RestoreObjectLine(line + 4, space + 1, file, sets, line);
             } else if (!object && pass == 0) {
                 const ReplayField* f = FindBlockField(line + 4);
-                if (f == nullptr || !(written ? InSet(sets->writes, sets->writeCount, f) : InSet(sets->reads, sets->readCount, f)))
+                if (f == nullptr || !(written ? InSet(sets->writes, sets->writeCount, f) : g_core || InSet(sets->reads, sets->readCount, f)))
                     Fatal(file, g_callIndex, written ? "field is not in the write set of the slot" : "field is not in the read set of the slot", line + 4);
                 if (f->kind == RK_VECTOR) {
                     if (!ApplyBlockVector(*f, line + 4, space + 1, true))
@@ -11546,6 +11703,21 @@ int CoreHost(const char* callsPath, const char* outPath)
         char* files = block == nullptr ? nullptr : strchr(block + 1, '\t');
         if (files != nullptr)
             *files++ = '\0';
+        char* steps = files == nullptr ? nullptr : strchr(files, '\t');
+        if (steps != nullptr)
+            *steps++ = '\0';
+        if (files != nullptr && strcmp(files, "-") == 0)
+            files = nullptr;
+        g_coreSearchSteps = 0;
+        if (steps != nullptr) {
+            char* end = nullptr;
+            unsigned long value = strtoul(steps, &end, 10);
+            if (end == steps || *end != '\0') {
+                printf("FAIL: not a search steps word: %s\n", steps);
+                return 2;
+            }
+            g_coreSearchSteps = (unsigned)value;
+        }
         g_coreBlockBytes = 0;
         if (block != nullptr) {
             *block++ = '\0';

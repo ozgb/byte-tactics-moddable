@@ -1,0 +1,167 @@
+bt-replay 2
+subsystem economy 5.0
+call 0 Init
+  a map (2501,2)
+  a region 4185720
+  a size 16
+call 1 RequestGranted
+  r Unit#1.flags 0x30001804
+  r Unit#1.playerIndex 2
+  r Unit#1.unitDefIndex 7
+  r Unit#1.activateFlags 3
+  r Unit#1.workTime 1234
+  r Unit#1.buildLeft f32:0x3e800000
+  r Unit#1.extraction f32:0x3fc00000
+  r Unit#1.cell (-3,40)
+  r Unit#1.footprint (2,3)
+  r Unit#1.script CobScript#1
+  r Unit#2.flags 0x00000228
+  r Unit#2.playerIndex 1
+  r Unit#2.unitDefIndex 4
+  r Unit#2.activateFlags 2
+  r Unit#2.buildLeft f32:0x3f800000
+  r Unit#2.cell (5,6)
+  r Unit#2.footprint (1,1)
+  a unit Unit#1
+  a resources 40000
+call 1 RequestGranted
+  a unit Unit#1
+  a resources 40001
+call 1 RequestGranted
+  a unit Unit#1
+  a resources 40002
+call 1 RequestGranted
+  a unit Unit#1
+  a resources 40003
+call 1 RequestGranted
+  a unit Unit#1
+  a resources 40004
+call 1 RequestGranted
+  a unit Unit#1
+  a resources 40005
+call 1 RequestGranted
+  a unit Unit#1
+  a resources 40006
+call 1 RequestGranted
+  a unit Unit#1
+  a resources 40007
+call 1 RequestGranted
+  a unit Unit#1
+  a resources 40008
+call 1 RequestGranted
+  a unit Unit#1
+  a resources 40009
+call 1 RequestGranted
+  a unit Unit#1
+  a resources 40010
+call 1 RequestGranted
+  a unit Unit#1
+  a resources 40011
+call 1 RequestGranted
+  a unit Unit#1
+  a resources 40012
+call 1 RequestGranted
+  a unit Unit#1
+  a resources 40013
+call 1 RequestGranted
+  a unit Unit#1
+  a resources 40014
+call 1 RequestGranted
+  a unit Unit#1
+  a resources 40015
+call 1 RequestGranted
+  a unit Unit#2
+  a resources 40000
+call 1 RequestGranted
+  a unit Unit#2
+  a resources 40001
+call 1 RequestGranted
+  a unit Unit#2
+  a resources 40002
+call 1 RequestGranted
+  a unit Unit#2
+  a resources 40003
+call 1 RequestGranted
+  a unit Unit#2
+  a resources 40004
+call 1 RequestGranted
+  a unit Unit#2
+  a resources 40005
+call 1 RequestGranted
+  a unit Unit#2
+  a resources 40006
+call 1 RequestGranted
+  a unit Unit#2
+  a resources 40007
+call 1 RequestGranted
+  a unit Unit#2
+  a resources 40008
+call 1 RequestGranted
+  a unit Unit#2
+  a resources 40009
+call 1 RequestGranted
+  a unit Unit#2
+  a resources 40010
+call 1 RequestGranted
+  a unit Unit#2
+  a resources 40011
+call 1 RequestGranted
+  a unit Unit#2
+  a resources 40012
+call 1 RequestGranted
+  a unit Unit#2
+  a resources 40013
+call 1 RequestGranted
+  a unit Unit#2
+  a resources 40014
+call 1 RequestGranted
+  a unit Unit#2
+  a resources 40015
+call 1 RequestGranted
+  a unit Unit#3
+  a resources 40000
+call 1 RequestGranted
+  a unit Unit#3
+  a resources 40001
+call 1 RequestGranted
+  a unit Unit#3
+  a resources 40002
+call 1 RequestGranted
+  a unit Unit#3
+  a resources 40003
+call 1 RequestGranted
+  a unit Unit#3
+  a resources 40004
+call 1 RequestGranted
+  a unit Unit#3
+  a resources 40005
+call 1 RequestGranted
+  a unit Unit#3
+  a resources 40006
+call 1 RequestGranted
+  a unit Unit#3
+  a resources 40007
+call 1 RequestGranted
+  a unit Unit#3
+  a resources 40008
+call 1 RequestGranted
+  a unit Unit#3
+  a resources 40009
+call 1 RequestGranted
+  a unit Unit#3
+  a resources 40010
+call 1 RequestGranted
+  a unit Unit#3
+  a resources 40011
+call 1 RequestGranted
+  a unit Unit#3
+  a resources 40012
+call 1 RequestGranted
+  a unit Unit#3
+  a resources 40013
+call 1 RequestGranted
+  a unit Unit#3
+  a resources 40014
+call 1 RequestGranted
+  a unit Unit#3
+  a resources 40015

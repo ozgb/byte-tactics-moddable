@@ -2214,6 +2214,13 @@ them by calling the module's `LoadAlloc` slot itself, inside a bracket (a reload
 is open), and it opens the process-start bracket before it writes the class word table, so the table is the first
 allocation, at the region's base. The seal stays the host's (section 18.5), which sees every `LoadAlloc` it answers.
 
+**What no vector judges.** The core gate's `host` vectors judge every world view answer that a module of the reference reads
+(`docs/core-gate.md`, "host", the table of what judges each answer). Three slots and one field are read by no module of the
+reference, in any scenario or vector, so no vector judges them, and a module of this entry answers them as the header states:
+`MoveClass`, `LineOfSight` and `TerrainPass`, which only the HPA* pathfinder demo (the scenario key `pathfinder`
+set to `hpa`, `docs/scenario-format.md`, #930) calls, never 3.1c's pathfinder, and `PathUnitState.player`, which `UnitState` fills and
+3.1c's pathfinder never reads.
+
 **What it keeps.** Section 12 holds for it without an exception: everything it keeps from one call to the next is in the block,
 which a capture carries. That is the random words, the allocator's free list, the sim event queue and its radar arena, and the
 depth of the load brackets, the fill mark and the mark, the **load words**. The block's head and the queue and the arena,
@@ -2242,10 +2249,9 @@ in-repo engine each holds 1 until it is seeded). The in-repo engine leaves the f
 load words and where the queue and the arena are outside the block. The load words outlive a match, as the load region's
 bytes do: when the match ends and the engine drops the block (section 18.2), a host that loads the engine module keeps the
 three words as they are, and the next match's block starts with them. The host writes the other words it owns into each new
-block, and the module's own words start at 0 there, as the rest of a new block does. No other module reads the head. No
-vector judges a search steps word other than 0: every pathfinding recording answers `pathworld.SearchStepLimit` with 0, since
-no scenario sets `search_steps`, and no core gate vector makes the call, so what the module returns for a word above 0 is
-unjudged, though the contract is the word itself.
+block, and the module's own words start at 0 there, as the rest of a new block does. No other module reads the head. Every
+pathfinding recording answers `pathworld.SearchStepLimit` with 0, since no scenario sets `search_steps`; the core gate's
+`path_search_steps` (`docs/core-gate.md`, "host") judges a word above 0, which a replay's fifth argument sets.
 
 **The block size.** The host writes the word at 0x18 once in each block, before its first call of a slot of the module in
 that block: the match's block size in bytes, a multiple of 65536 from `block_size` to `block_max` of the manifest (the

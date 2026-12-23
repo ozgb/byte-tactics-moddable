@@ -1,0 +1,48 @@
+bt-replay 2
+subsystem economy 5.0
+call 0 Init
+  a map (2501,2)
+  a region 4185720
+  a size 16
+call 5 RequestGranted
+  r Game.difficulty 2
+  r Game.flags_2a44 1
+  r Game.windStrength f32:0x414c0000
+  r Game.tidal f32:0x40d00000
+  a unit Unit#1
+  a resources 10000
+call 5 RequestGranted
+  a unit Unit#1
+  a resources 10001
+call 5 RequestGranted
+  a unit Unit#1
+  a resources 10002
+call 5 RequestGranted
+  a unit Unit#1
+  a resources 10003
+call 5 RequestGranted
+  a unit Unit#1
+  a resources 10004
+call 6 RequestGranted
+  r Game.difficulty 3
+  r Game.flags_2a44 254
+  r Player#2.active 1
+  r Player#2.type 3
+  r Player#2.index 2
+  a unit Unit#1
+  a resources 10000
+call 6 RequestGranted
+  a unit Unit#1
+  a resources 10001
+call 6 RequestGranted
+  a unit Unit#1
+  a resources 10002
+call 6 RequestGranted
+  a unit Unit#0
+  a resources 70000
+call 6 RequestGranted
+  a unit Unit#1
+  a resources 70000
+call 6 RequestGranted
+  a unit Unit#250
+  a resources 70000

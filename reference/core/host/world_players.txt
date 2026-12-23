@@ -1,0 +1,158 @@
+bt-replay 2
+subsystem economy 5.0
+call 0 Init
+  a map (2501,2)
+  a region 4185720
+  a size 16
+call 1 RequestGranted
+  r Player#0.active 1
+  r Player#0.type 1
+  r Player#0.index 0
+  r Player#0.info PlayerInfo#1
+  r PlayerInfo#1.kind 1
+  r PlayerInfo#1.flags_97_wide 38
+  r Player#0.unitCount 0
+  r Player#0.unitsCreated 0
+  r Player#0.flags 1
+  r Player#0.allied x:0100050000000000000001
+  r Player#1.active 1
+  r Player#1.type 2
+  r Player#1.index 1
+  r Player#1.info PlayerInfo#2
+  r PlayerInfo#2.kind 2
+  r PlayerInfo#2.flags_97_wide 11
+  r Player#1.unitCount 0
+  r Player#1.unitsCreated 4
+  r Player#1.flags 2
+  r Player#1.allied x:0100000000000000000000
+  r Player#2.active 7
+  r Player#2.type 3
+  r Player#2.index 10
+  r Player#2.unitCount 3
+  r Player#2.unitsCreated 5
+  r Player#2.flags 65535
+  a unit Unit#1
+  a resources 20000
+call 1 RequestGranted
+  a unit Unit#1
+  a resources 20001
+call 1 RequestGranted
+  a unit Unit#1
+  a resources 20002
+call 1 RequestGranted
+  a unit Unit#1
+  a resources 20003
+call 1 RequestGranted
+  a unit Unit#1
+  a resources 20004
+call 1 RequestGranted
+  a unit Unit#1
+  a resources 20005
+call 1 RequestGranted
+  a unit Unit#1
+  a resources 20006
+call 1 RequestGranted
+  a unit Unit#1
+  a resources 20007
+call 1 RequestGranted
+  a unit Unit#1
+  a resources 20008
+call 1 RequestGranted
+  a unit Unit#1
+  a resources 20100
+call 1 RequestGranted
+  a unit Unit#1
+  a resources 20101
+call 1 RequestGranted
+  a unit Unit#1
+  a resources 20102
+call 1 RequestGranted
+  a unit Unit#1
+  a resources 20103
+call 1 RequestGranted
+  a unit Unit#1
+  a resources 20104
+call 1 RequestGranted
+  a unit Unit#1
+  a resources 20105
+call 1 RequestGranted
+  a unit Unit#1
+  a resources 20106
+call 1 RequestGranted
+  a unit Unit#1
+  a resources 20107
+call 1 RequestGranted
+  a unit Unit#1
+  a resources 20108
+call 1 RequestGranted
+  a unit Unit#1
+  a resources 20200
+call 1 RequestGranted
+  a unit Unit#1
+  a resources 20201
+call 1 RequestGranted
+  a unit Unit#1
+  a resources 20202
+call 1 RequestGranted
+  a unit Unit#1
+  a resources 20203
+call 1 RequestGranted
+  a unit Unit#1
+  a resources 20204
+call 1 RequestGranted
+  a unit Unit#1
+  a resources 20205
+call 1 RequestGranted
+  a unit Unit#1
+  a resources 20206
+call 1 RequestGranted
+  a unit Unit#1
+  a resources 20207
+call 1 RequestGranted
+  a unit Unit#1
+  a resources 20208
+call 1 RequestGranted
+  a unit Unit#1
+  a resources 20300
+call 1 RequestGranted
+  a unit Unit#1
+  a resources 20301
+call 1 RequestGranted
+  a unit Unit#1
+  a resources 20302
+call 1 RequestGranted
+  a unit Unit#1
+  a resources 20303
+call 1 RequestGranted
+  a unit Unit#1
+  a resources 20304
+call 1 RequestGranted
+  a unit Unit#1
+  a resources 20305
+call 1 RequestGranted
+  a unit Unit#1
+  a resources 20306
+call 1 RequestGranted
+  a unit Unit#1
+  a resources 20307
+call 1 RequestGranted
+  a unit Unit#1
+  a resources 20308
+call 1 RequestGranted
+  a unit Unit#1
+  a resources 30000
+call 1 RequestGranted
+  a unit Unit#1
+  a resources 30001
+call 1 RequestGranted
+  a unit Unit#1
+  a resources 30002
+call 1 RequestGranted
+  a unit Unit#1
+  a resources 30010
+call 1 RequestGranted
+  a unit Unit#1
+  a resources 30100
+call 1 RequestGranted
+  a unit Unit#1
+  a resources 30101

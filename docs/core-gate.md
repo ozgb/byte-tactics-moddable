@@ -414,7 +414,7 @@ The gate makes no `call` or `fuel` call that names a module not loaded, and no `
 | Call | Arguments | Value |
 | --- | --- | --- |
 | `presentation` | module | runs a presentation module (section 17 of `docs/module-abi.md`) through one `Load` and one `Frame` with an empty frame input, and then, when `Frame` returns, one `Shutdown`: `null` when all three return, or the error that ends the run, which stops it before `Shutdown` (the presentation vectors, below) |
-| `replay` | recording, module, a block size or none, and a files directory or none | a list with one entry for each `call` line of the recording, in order: the list of the `i` lines of the imports the module calls once the recording's import lines for that call have run out (an import that differs from the next recorded line is a mismatch instead, which the list does not show), then the `w` lines, then the closing `o` lines (`docs/replay-format.md`, "Lines"), that the core's replay of that call gives, each a string without its indentation, as `"w SimGlobals.g_meteorScheduleGap 1800"` |
+| `replay` | recording, module, a block size or none, a files directory or none, and a search steps word or none | a list with one entry for each `call` line of the recording, in order: the list of the `i` lines of the imports the module calls once the recording's import lines for that call have run out (an import that differs from the next recorded line is a mismatch instead, which the list does not show), then the `w` lines, then the closing `o` lines (`docs/replay-format.md`, "Lines"), that the core's replay of that call gives, each a string without its indentation, as `"w SimGlobals.g_meteorScheduleGap 1800"` |
 
 The recording, in `reference/core/host/`, is a file of `tests/replay/wind_meteors/` with what the core must produce taken
 out: every `w` line and every closing `o` line (`docs/replay-format.md`, "Lines") is withheld, and the rest (the `call`
@@ -448,10 +448,16 @@ word (`docs/module-abi.md`, section 19, "The block size") and allocates only bel
 **The files directory.** The fourth argument of `replay`, when there is one, names a directory of the inputs whose files the
 replay's files service serves as loose files, as the game serves the files of its directory (`docs/module-abi.md`, section
 9.1): a path a service is given is a path below it, and the directory holds no archive. A call with a fourth argument has a
-third, 0 for the default block size. Without one, a replay reads no file. The repository stores a TDF file of such a
+third, 0 for the default block size, and `-` for it names no directory (a call with a fifth argument has a fourth). Without
+one, a replay reads no file. The repository stores a TDF file of such a
 directory as `<name>.tdf.txt`, since it refuses files of the game's data formats, and the gate gives it to the core as
 `<name>.tdf`: the inputs directory holds `host/tdf/gamedata/walk.tdf` where `reference/core/` holds
 `host/tdf/gamedata/walk.tdf.txt`, with the same bytes.
+
+**The search steps word.** The fifth argument of `replay`, when there is one, is the search steps word of the block's head, as
+the scenario key `search_steps` gives it (`docs/scenario-format.md`; `docs/module-abi.md`, section 19, "The block's head"): a
+number from 0 to 4294967295 in decimal digits, with no sign (a core refuses any other word). Left out, it is 0. The core writes it into the head of every block of the replay, where
+`pathworld.SearchStepLimit` reads it (`path_search_steps`, below).
 
 **Loads and the seal** (`docs/module-abi.md`, sections 18.4 and 18.5). A call line whose tick is `-` or 0 is a call of the
 match load, which runs before tick 1: `LoadAlloc` is legal in it, and the core seals what the load allocated when it returns.
@@ -572,18 +578,24 @@ with no names (`i services.SimAlloc 1040`, `i services.SimFree alloc#?`), since 
 (`docs/replay-format.md`).
 
 **The world view vectors** (`docs/module-abi.md`, sections 9.2 and 19). Once a call's recorded import lines have run out,
-the core answers a world view import itself, as it answers a service: `FirstUnit`, `LastUnit` and `NextUnit` of either
-world view and `econworld.UnitInfo`, from the block as the world view's header states (`interfaces/economy.h`,
-`interfaces/pathfinding.h`), and the value lists the `i` line of each such import with its arguments. A recording's `r`
-lines may set any field of the replay schema, not only the fields of the slot's object sets: a world view reads fields
-that no economy slot's sets hold, here `Player.unitsBegin`, `Player.unitsEnd` and `Unit.flags`. Each vector replays
-`call 0 Init`, which gives the module its world view, and `call 1 RequestGranted` of `subsystem economy 5.0` against
-`economy_walk.wasm`, shaped as the economy entry. Its `RequestGranted(unit, player)` walks the player's unit slots from
-`FirstUnit` to `LastUnit` with `NextUnit`, calling `UnitInfo` on each, then calls `UnitInfo` on `NextUnit` of the last
-slot, and returns the slots it visited, plus 100 for each unit in play, plus 10000 when the slot after the last holds a
-unit in play. Player 0's slots are `Unit#1` to `Unit#3`, so the `i` lines of each value show the walk's answers by the
-slots they name (a unit is named by its slot, wherever the block holds the units), ending with `Unit#4`, the slot after
-the last:
+the core answers a world view import itself, as it answers a service: every call of `econworld` but `Emit`, and every call
+of `pathworld` but five, `BeginSearch` and `EndSearch` (with `Emit`, the three the host keeps, section 9.2) and `MoveClass`,
+`LineOfSight` and `TerrainPass` (which no vector judges, section 19, "What no vector judges": the in-repo core gives 0 for
+them and is no oracle for them), from the block as the world view's header states (`interfaces/economy.h`, `interfaces/pathfinding.h`), and the value lists the `i` line of each such import
+with its arguments; a call with no argument is its name alone (`i econworld.Tick`). A unit is named by its slot in either
+world view (`Unit#3`), and a movement class of `pathworld` by its number (`MovementClass#2`, record 2 of
+`g_movementClasses`), wherever the block holds them: in a recording `pathworld`'s units and classes are block offsets
+(`docs/replay-format.md`), which the allocator's placement decides, so the value names them as `econworld`'s units are
+named. A recording's `r` lines may set any field of the replay schema, not only the fields of the slot's read and object
+sets: a world view reads fields that no economy or pathfinding slot's sets hold, as `Player.unitsBegin`, `Unit.flags`,
+`Game.difficulty` and `PassMap#2.cells`.
+
+The walk vectors replay `call 0 Init`, which gives the module its world view, and `call 1 RequestGranted` of `subsystem
+economy 5.0` against `economy_walk.wasm`, shaped as the economy entry. Its `RequestGranted(unit, player)` walks the player's
+unit slots from `FirstUnit` to `LastUnit` with `NextUnit`, calling `UnitInfo` on each, then calls `UnitInfo` on `NextUnit`
+of the last slot, and returns the slots it visited, plus 100 for each unit in play, plus 10000 when the slot after the last
+holds a unit in play. Player 0's slots are `Unit#1` to `Unit#3`, so the `i` lines of each value show the walk's answers by
+the slots they name, ending with `Unit#4`, the slot after the last:
 
 | Vector | Units in play (`flags` with bit 0x10000000) | Value |
 | --- | --- | --- |
@@ -591,10 +603,75 @@ the last:
 | `walk_end` | `Unit#1` to `Unit#4` | `o result 10303`: the walk stops at `LastUnit`, and `NextUnit` of the last slot is the slot after it, the next player's first, which the walk neither skips nor wraps |
 | `walk_removed` | `Unit#1` and `Unit#3`; `Unit#2` holds a unit no longer in play (`flags` 0x221) | `o result 203`: the walk goes on past the removed unit, and `UnitInfo` reports it not in play |
 
-The vectors walk through `econworld` only: `pathworld`'s units are block offsets in a value (`docs/replay-format.md`),
-which the allocator's placement decides, while `econworld`'s are named by their slot. The walk is one slot of the engine
-module for both world views (`docs/module-abi.md`, section 19). What a core answers for any other world view call once a
-recording's lines have run out is not judged: no vector makes one.
+The query vectors (#1971) judge every other world view answer that a module of the reference reads. Each replays `call 0
+Init` and then one call for each query, against one of two fixtures. `economy_world.wasm`, shaped as the economy entry, makes
+in `RequestGranted(unit, query)` the one `econworld` call the query names and returns one word of its answer; the recording
+gives the query as the call's second argument, `a resources N`.
+`pathfinding_world.wasm`, shaped as the pathfinding entry, does the same in `Poll(out, size, points, query)`, of `subsystem
+pathfinding 4.1`, whose recording gives the query as the fourth argument, `a capacity N`; each call passes `size` 0, so it writes no `out` bytes and its value is its `i` lines and `o result`. Before
+each call a fixture fills its answer buffer with the word 0x5a5a5a5a, so a word the call does not write reads 1515870810 (a
+16-bit field 23130). It finds slot *k* of the unit table at `Game.units` + 280 *k* and movement class *n* at record *n* of
+`g_movementClasses` (`layout.json`), which the `i` lines name `Unit#k` and `MovementClass#n`. A float answer is returned as
+its bits, as a signed word.
+
+| `economy_world` query | Call | Result |
+| --- | --- | --- |
+| 10000 + *p* | `Tick`, `Difficulty`, `SharingEnabled`, `Wind`, `Tide` for *p* 0 to 4 | its result |
+| 20000 + 100 *n* + *w* | `PlayerInfo(n)` | word *w* of `EconPlayerInfo`: 0 `active`, 1 `controller`, 2 `index`, 3 `human`, 4 `shareMetal`, 5 `shareEnergy`, 6 `shareMapping`, 7 `inGame`, 8 `storage` |
+| 30000 + 100 *a* + *b* | `Allied(a, b)` | its result |
+| 40000 + *w* | `UnitInfo(unit)` | word *w* of `EconUnitInfo` in the header's order, 0 `player` to 14 `hasScript`, and for *w* 15 the call's result |
+| 50000 + 100 *t* + *w* | `TypeInfo(t)` | word *w* of `EconTypeInfo` in the header's order, 0 `energyMake` to 10 `makesMetal` |
+| 60000 + 100 (*x* + 1) + (*y* + 1) | `CellMetal(x, y)` | its result |
+| 70000 | `UnitSlot(unit)` | its result |
+
+| `pathfinding_world` query | Call | Result |
+| --- | --- | --- |
+| 1000 + *p* | `Tick`, `SearchStepLimit`, `PlayerCount`, `UnitsPerPlayer` for *p* 0 to 3; `SeenSize` for 4 and 5 | its result; the width for 4, the height for 5 |
+| 2000 + *p* | `IsPlaying(p - 100)` | its result |
+| 3000 + 100 *n* + *y* | `Seen(n, x, y)` for *x* 0 to 7 | the sum of each result times 10 to the *x*: one decimal digit for each cell, *x* 0 the last |
+| 4000 + 10 *k* + *w* | `UnitState(Unit#k)` | for *w* 0 the call's result, 1 `cell.x` and 2 `cell.y` (signed 16 bits), 3 `heading` (unsigned 16 bits), 4 the number of the `moveClass` record, 5 `footprintX`, 6 `footprintY` |
+| 5000 + 100 *n* + *y* | `InBounds(MovementClass#n, x, y)` for *x* -1 to 8 | the sum of each result times 10 to the *x* + 1 |
+| 6000 + 100 *n* + *y* | `Pass(MovementClass#n, x, y)` for *x* 0 to 7 | the sum of each result times 10 to the *x* |
+| 7000 + *n* | the walk of player *n*: `FirstUnit`, `LastUnit`, then `UnitState` and `NextUnit` of each slot to `LastUnit`, then `UnitState` of `NextUnit` of the last | the slots visited, plus 100 for each `UnitState` of 1, plus 10000 when the slot after the last gives 1 |
+
+| Vector | The world (`r` lines) | Value |
+| --- | --- | --- |
+| `world_scalars` | at tick 5: `Game.difficulty` 2, `Game.flags_2a44` 1 (bit 0, the network game's sharing), `windStrength` 12.75, `tidal` 6.5; at tick 6: `difficulty` 3, `flags_2a44` 254, player 2 active with type 3 | `Tick` 5, then 6 (the call's tick); `Difficulty` 2, then 3, as the field holds it; `SharingEnabled` 1, then 0: bit 0 alone decides, and a replay has no scenario, so no slot is remote (`docs/scenario-format.md`) whatever a player's type; `Wind` 1095499776 and `Tide` 1087373312, the bits of 12.75 and 6.5; `UnitSlot` of `Unit#0`, `Unit#1` and `Unit#250`: 0, 1 and 250 |
+| `world_players` | player 0: active 1, type 1, index 0, a `PlayerInfo` of kind 1 with `flags_97_wide` 38 (bits 1, 2 and 5), no unit ever made, `flags` 1, `allied` bytes 0, 2 (as 5) and 10 set; player 1: active 1, type 2, index 1, kind 2 with `flags_97_wide` 11 (bits 0, 1 and 3), 4 units made and none left, `flags` 2, `allied` byte 0; player 2: active 7, type 3, index 10, no `PlayerInfo`, 3 units of 5 made, `flags` 65535; player 3: nothing | `PlayerInfo` of player 0: `controller` 1, `index` 0 and every other word 1; of player 1: `active` 1, `controller` 2, `index` 1, `shareMetal` 1 and the others 0 (kind 2 is not human, of bits 0, 1 and 3 only bit 1 shares, a player whose units are all gone is out of the game, and bit 1 of `flags` is no storage); of player 2: `active` 7 (as the field holds it), `controller` 3, `index` 10, `inGame` and `storage` 1, and the four words between them 0, since it has no `PlayerInfo`; of player 3: `inGame` 1 and the others 0. `Allied` (0, 0) 1, (0, 1) 0, (0, 2) 1, (0, 10) 1, (1, 0) 1, (1, 1) 0: a byte that is not 0 gives 1, the eleventh byte is player 10's, and each player's bytes are its own view |
+| `world_unit_info` | `Unit#1` in play: `flags` 0x30001804, `playerIndex` 2, type 7, `activateFlags` 3, `workTime` 1234, `buildLeft` 0.25, `extraction` 1.5, `cell` (-3, 40), `footprint` (2, 3), a script; `Unit#2` no longer in play: `flags` 0x228, `playerIndex` 1, type 4, `activateFlags` 2, `buildLeft` 1, `cell` (5, 6), `footprint` (1, 1); `Unit#3`: nothing | `Unit#1`: `player` 2, `type` 7, the five flags `structure` (bit 29), `active` (bit 0 of `activateFlags`), `cloakOn` (bit 11), `cloakBlocked` (bit 12) and `moving` (bit 2) each 1, `workTime` 1234, `buildLeft` and `extraction` the bits of 0.25 and 1.5, the cell (-3, 40) sign-extended, the footprint (2, 3), `hasScript` 1, and result 1; `Unit#2`: `player` 1, `type` 4, `moving` 1 (bit 3 is `moving` too) and the other flags 0, `buildLeft` the bits of 1, the cell (5, 6), the footprint (1, 1), `workTime`, `extraction` and `hasScript` 0, and result 0: the words are filled though the unit is not in play; `Unit#3`: every word 0 and result 0 |
+| `world_type_info` | `UnitDef#7` of 8: `energymake` 1, `energyuse` 2.5, `metalmake` 0.125, `extractsMetal` 0.0625, `windgenerator` 3, `tidalgenerator` -0.5, `cloakcost` 10, `cloakcostmoving` 20, `energystorage` 100, `metalstorage` 50, `makesMetal` 200 | `TypeInfo(7)`: 1065353216, 1075838976, 1040187392, 1031798784, 1077936128, -1090519040, 1092616192, 1101004800, 1120403456, 1112014848, the bits of the ten floats as the definition holds them, and 200 |
+| `world_cell_metal` | a map of 4 by 3 cells, metal 9 at (0, 0), 200 at (3, 0), 7 at (0, 2), 255 at (3, 2) | 9, 200, 7, 255, then 0 at (1, 1), and -1 at (-1, 0), (0, -1), (4, 0) and (0, 3): the metal as an unsigned byte, and -1 past each edge |
+| `path_scalars` | at tick 9: `numPlayers` 3, `unitsPerPlayer` 250, a map of 17 by 9 cells | `Tick` 9, `SearchStepLimit` 0, `PlayerCount` 3, `UnitsPerPlayer` 250, `SeenSize` 8 by 4 (each halved, rounding down) |
+| `path_search_steps` | the recording of `path_scalars`, with the search steps word 1200 (the fifth argument of `replay`) | as `path_scalars`, but `SearchStepLimit` 1200: the word itself |
+| `path_is_playing` | players 0 to 6 with active, type and index (1, 1, 0), (1, 2, 1), (1, 3, 2), (0, 1, 3), (1, 0, 4), (1, 1, 10) and (5, 1, 6); 7 to 9 nothing | `IsPlaying` of -1 to 10: 0, 1, 1, 1, 0, 0, 0, 1, 0, 0, 0, 0: active not 0, type 1, 2 or 3 and index not 10, and 0 outside 0 to 9 |
+| `path_seen` | a map of 17 by 9 cells and its 8 by 4 visibility entries | `SeenSize` 8 and 4; `Seen` of player 0 on rows 0 to 3: 1010101, 11111111, 0 and 100000; of player 1 on row 0: 10000110; of player 2 on row 0: 0; of player 5 on row 2: 11000; of player 9 on row 3: 10000001: bit *n* of entry 8 *y* + *x* |
+| `path_unit_state` | `Unit#1`: type 3, a motion of class 2 (footprint 3 by 2), owner player 1, `cell` (-2, 300), `heading` -16384; `Unit#2`: type 0 with a motion and class; `Unit#3`: type 5 with no motion; `Unit#4`: type 5, a motion with no class; `Unit#5`: type 9, a motion of class 5 (footprint 1 by 4), no owner, `cell` (7, 0), `heading` 32767, not in play | `Unit#1`: 1, -2, 300, 49152, 2, 3, 2 (the heading unsigned, the footprint the class's); `Unit#2`, `Unit#3` and `Unit#4`: 0, and `cell.x` 23130: nothing written; `Unit#5`: 1, 7, 0, 32767, 5, 1, 4: the bit of a unit in play is not read |
+| `path_pass` | `PassMap#2` of 8 by 20 cells with pass values on rows 0, 15, 16 and 19; `PassMap#5` of 4 by 3 | `InBounds` of class 2 on rows 0 and 19: 111111110 (*x* -1 and 8 outside), on row 20: 0; of class 5 on rows 0 and 2: 11110, on row 3: 0 (each class its own map, compared unsigned); `Pass` of class 2 on rows 0, 15, 16 and 19: 1332013, 31113330, 33001111 and 3030303: the 2-bit value at bit 2 (*y* mod 16) of word 8 floor(*y* / 16) + *x*, a stored 2 included |
+| `path_walk` | player 0's slots `Unit#1` to `Unit#3`, player 1's `Unit#4` to `Unit#6`; `Unit#1`, `Unit#3`, `Unit#4` and `Unit#6` with a class, `Unit#2` empty, `Unit#5` with a type and no motion | the walk of player 0: 10203 (three slots, two with a state, and `Unit#4`, after the last, has one); of player 1: 203 (`Unit#7`, after the last, has none): the walk of `pathworld` is that of `econworld` |
+
+What judges each answer of the engine module's world view slots (`interfaces/engine.h`; a recording judges an answer only where its
+own lines give it, as the call line's tick gives `Tick`):
+
+| Slot | Fields | Judged by |
+| --- | --- | --- |
+| `Tick` | the result | the recordings (the call's tick), `world_scalars`, `path_scalars` |
+| `Difficulty`, `Wind`, `Tide` | the result | `world_scalars` |
+| `SharingEnabled` | the result | `world_scalars` (bit 0 of the network flags); in a test-mode run with a remote slot, the `play` traces of the scenarios with one |
+| `PlayerInfo` | all nine | `world_players` |
+| `Allied` | the result | `world_players` |
+| `FirstUnit`, `LastUnit`, `NextUnit` | the result | `walk_empty`, `walk_end`, `walk_removed`, `path_walk` |
+| `UnitSlot` | the result | the recordings (the unit's name), `world_scalars` |
+| `UnitInfo` | the result and all fifteen | `world_unit_info`; the result also the `walk_*` vectors |
+| `TypeInfo` | all eleven | `world_type_info` |
+| `CellMetal` | the result | `world_cell_metal` |
+| `SearchStepLimit` | the result | `path_scalars` (0), `path_search_steps` (1200) |
+| `PlayerCount`, `UnitsPerPlayer` | the result | `path_scalars` |
+| `IsPlaying` | the result | `path_is_playing` |
+| `UnitState` | the result, `cell`, `heading`, `moveClass`, `footprintX`, `footprintY` | `path_unit_state`; the result also `path_walk` |
+| `UnitState` | `player` | nothing: no module of the reference reads it (`docs/module-abi.md`, section 19, "What no vector judges") |
+| `InBounds`, `Pass` | the result | `path_pass` |
+| `SeenSize`, `Seen` | the result | `path_seen`; `SeenSize` also `path_scalars` |
+| `MoveClass`, `LineOfSight`, `TerrainPass` | the result | nothing: no module of the reference calls them (`docs/module-abi.md`, section 19, "What no vector judges") |
 
 **The parser vectors** (`docs/module-abi.md`, sections 9.3 and 19, "The parsers in the engine module"). Once a call's
 recorded import lines have run out, the core answers `BuildDataPath`, the seven TDF services and the four GAF services
@@ -631,8 +708,8 @@ The GAF calls on a copy the host made are judged by the recordings and the null 
 table by its count alone (`docs/replay-format.md`), so once a recording's lines have run out the core reads no frame of
 one, and no vector asks it for one. What a core answers for an address inside the used part of the load region that lies
 in no allocation or copy is not judged (section 13 leaves it outside the contract), nor a select or a field read of a
-file that has no root. No vector judges a search steps word other than 0 (`docs/module-abi.md`, section 19, "The block's
-head"): no recording answers `pathworld.SearchStepLimit` with one, and no vector makes the call.
+file that has no root. `path_search_steps` judges a search steps word other than 0 (`docs/module-abi.md`, section 19, "The block's head"),
+which no recording answers `pathworld.SearchStepLimit` with.
 
 **The presentation vectors** (section 17 of `docs/module-abi.md`, "`Send`'s size rule"). Each is one `presentation` call
 of a fixture beside the vectors, `presentation_<vector>.wasm`, made from its `.wat` with the canonical-NaN pass and the fuel pass. A fixture is shaped

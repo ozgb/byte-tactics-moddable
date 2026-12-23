@@ -1,0 +1,28 @@
+bt-replay 2
+subsystem pathfinding 4.1
+call 0 Init
+  a map (16,8,2501,15)
+  a region 4185720
+  a size 16
+call 9 Poll
+  r Game.numPlayers 3
+  r Game.unitsPerPlayer 250
+  r Game.width 17
+  r Game.height 9
+  a size 0
+  a capacity 1000
+call 9 Poll
+  a size 0
+  a capacity 1001
+call 9 Poll
+  a size 0
+  a capacity 1002
+call 9 Poll
+  a size 0
+  a capacity 1003
+call 9 Poll
+  a size 0
+  a capacity 1004
+call 9 Poll
+  a size 0
+  a capacity 1005

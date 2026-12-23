@@ -1289,7 +1289,13 @@ PathUnit __stdcall Imp_pathworld_NextUnit(PathUnit a0)
     StartImport(t, "pathworld.NextUnit");
     Space(t);
     ReplayValue(t, a0);
-    const char* r = Enter(t);
+    ReplayText ct;
+    if (g_core) {
+        StartImport(ct, "pathworld.NextUnit");
+        Space(ct);
+        ReplayAddObjectName(ct, g_objects, ROK_UNIT, ReplayRefPtr(a0), true);
+    }
+    const char* r = Enter(t, g_core ? &ct : nullptr);
     if (CoreAnswers() && g_corePathworld.NextUnit != nullptr)
         return g_corePathworld.NextUnit(a0);
     return ParseResult<PathUnit>(r);
@@ -1301,7 +1307,13 @@ int __stdcall Imp_pathworld_UnitState(PathUnit a0, PathUnitState* a1)
     StartImport(t, "pathworld.UnitState");
     Space(t);
     ReplayValue(t, a0);
-    const char* r = Enter(t);
+    ReplayText ct;
+    if (g_core) {
+        StartImport(ct, "pathworld.UnitState");
+        Space(ct);
+        ReplayAddObjectName(ct, g_objects, ROK_UNIT, ReplayRefPtr(a0), true);
+    }
+    const char* r = Enter(t, g_core ? &ct : nullptr);
     if (CoreAnswers() && g_corePathworld.UnitState != nullptr)
         return g_corePathworld.UnitState(a0, a1);
     ApplyInOut(a1, "out", ROK_PATHUNITSTATE);
@@ -1330,7 +1342,17 @@ int __stdcall Imp_pathworld_InBounds(PathClass a0, int a1, int a2)
     ReplayValue(t, a1);
     Space(t);
     ReplayValue(t, a2);
-    const char* r = Enter(t);
+    ReplayText ct;
+    if (g_core) {
+        StartImport(ct, "pathworld.InBounds");
+        Space(ct);
+        ReplayAddObjectName(ct, g_objects, ROK_MOVEMENTCLASS, ReplayRefPtr(a0), true);
+        Space(ct);
+        ReplayValue(ct, a1);
+        Space(ct);
+        ReplayValue(ct, a2);
+    }
+    const char* r = Enter(t, g_core ? &ct : nullptr);
     if (CoreAnswers() && g_corePathworld.InBounds != nullptr)
         return g_corePathworld.InBounds(a0, a1, a2);
     return ParseResult<int>(r);
@@ -1346,7 +1368,17 @@ int __stdcall Imp_pathworld_Pass(PathClass a0, int a1, int a2)
     ReplayValue(t, a1);
     Space(t);
     ReplayValue(t, a2);
-    const char* r = Enter(t);
+    ReplayText ct;
+    if (g_core) {
+        StartImport(ct, "pathworld.Pass");
+        Space(ct);
+        ReplayAddObjectName(ct, g_objects, ROK_MOVEMENTCLASS, ReplayRefPtr(a0), true);
+        Space(ct);
+        ReplayValue(ct, a1);
+        Space(ct);
+        ReplayValue(ct, a2);
+    }
+    const char* r = Enter(t, g_core ? &ct : nullptr);
     if (CoreAnswers() && g_corePathworld.Pass != nullptr)
         return g_corePathworld.Pass(a0, a1, a2);
     return ParseResult<int>(r);
@@ -1394,7 +1426,21 @@ int __stdcall Imp_pathworld_LineOfSight(PathClass a0, int a1, int a2, int a3, in
     ReplayValue(t, a3);
     Space(t);
     ReplayValue(t, a4);
-    const char* r = Enter(t);
+    ReplayText ct;
+    if (g_core) {
+        StartImport(ct, "pathworld.LineOfSight");
+        Space(ct);
+        ReplayAddObjectName(ct, g_objects, ROK_MOVEMENTCLASS, ReplayRefPtr(a0), true);
+        Space(ct);
+        ReplayValue(ct, a1);
+        Space(ct);
+        ReplayValue(ct, a2);
+        Space(ct);
+        ReplayValue(ct, a3);
+        Space(ct);
+        ReplayValue(ct, a4);
+    }
+    const char* r = Enter(t, g_core ? &ct : nullptr);
     if (CoreAnswers() && g_corePathworld.LineOfSight != nullptr)
         return g_corePathworld.LineOfSight(a0, a1, a2, a3, a4);
     return ParseResult<int>(r);
@@ -1410,7 +1456,17 @@ int __stdcall Imp_pathworld_TerrainPass(PathClass a0, int a1, int a2)
     ReplayValue(t, a1);
     Space(t);
     ReplayValue(t, a2);
-    const char* r = Enter(t);
+    ReplayText ct;
+    if (g_core) {
+        StartImport(ct, "pathworld.TerrainPass");
+        Space(ct);
+        ReplayAddObjectName(ct, g_objects, ROK_MOVEMENTCLASS, ReplayRefPtr(a0), true);
+        Space(ct);
+        ReplayValue(ct, a1);
+        Space(ct);
+        ReplayValue(ct, a2);
+    }
+    const char* r = Enter(t, g_core ? &ct : nullptr);
     if (CoreAnswers() && g_corePathworld.TerrainPass != nullptr)
         return g_corePathworld.TerrainPass(a0, a1, a2);
     return ParseResult<int>(r);
@@ -1422,7 +1478,13 @@ void __stdcall Imp_pathworld_BeginSearch(PathUnit a0)
     StartImport(t, "pathworld.BeginSearch");
     Space(t);
     ReplayValue(t, a0);
-    const char* r = Enter(t);
+    ReplayText ct;
+    if (g_core) {
+        StartImport(ct, "pathworld.BeginSearch");
+        Space(ct);
+        ReplayAddObjectName(ct, g_objects, ROK_UNIT, ReplayRefPtr(a0), true);
+    }
+    const char* r = Enter(t, g_core ? &ct : nullptr);
     if (CoreAnswers() && g_corePathworld.BeginSearch != nullptr)
         return g_corePathworld.BeginSearch(a0);
     (void)r;
@@ -1434,7 +1496,13 @@ void __stdcall Imp_pathworld_EndSearch(PathUnit a0)
     StartImport(t, "pathworld.EndSearch");
     Space(t);
     ReplayValue(t, a0);
-    const char* r = Enter(t);
+    ReplayText ct;
+    if (g_core) {
+        StartImport(ct, "pathworld.EndSearch");
+        Space(ct);
+        ReplayAddObjectName(ct, g_objects, ROK_UNIT, ReplayRefPtr(a0), true);
+    }
+    const char* r = Enter(t, g_core ? &ct : nullptr);
     if (CoreAnswers() && g_corePathworld.EndSearch != nullptr)
         return g_corePathworld.EndSearch(a0);
     (void)r;

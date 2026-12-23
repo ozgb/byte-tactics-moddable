@@ -1,0 +1,63 @@
+bt-replay 2
+subsystem pathfinding 4.1
+call 0 Init
+  a map (16,8,2501,15)
+  a region 4185720
+  a size 16
+call 1 Poll
+  r Player#0.active 1
+  r Player#0.type 1
+  r Player#0.index 0
+  r Player#1.active 1
+  r Player#1.type 2
+  r Player#1.index 1
+  r Player#2.active 1
+  r Player#2.type 3
+  r Player#2.index 2
+  r Player#3.active 0
+  r Player#3.type 1
+  r Player#3.index 3
+  r Player#4.active 1
+  r Player#4.type 0
+  r Player#4.index 4
+  r Player#5.active 1
+  r Player#5.type 1
+  r Player#5.index 10
+  r Player#6.active 5
+  r Player#6.type 1
+  r Player#6.index 6
+  a size 0
+  a capacity 2099
+call 1 Poll
+  a size 0
+  a capacity 2100
+call 1 Poll
+  a size 0
+  a capacity 2101
+call 1 Poll
+  a size 0
+  a capacity 2102
+call 1 Poll
+  a size 0
+  a capacity 2103
+call 1 Poll
+  a size 0
+  a capacity 2104
+call 1 Poll
+  a size 0
+  a capacity 2105
+call 1 Poll
+  a size 0
+  a capacity 2106
+call 1 Poll
+  a size 0
+  a capacity 2107
+call 1 Poll
+  a size 0
+  a capacity 2108
+call 1 Poll
+  a size 0
+  a capacity 2109
+call 1 Poll
+  a size 0
+  a capacity 2110

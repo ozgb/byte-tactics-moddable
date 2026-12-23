@@ -1120,5 +1120,128 @@
     "host/wind_meteors_gaf_not_load_address.wasm"
    ]
   ]
+ },
+ {
+  "name": "world_scalars",
+  "calls": [
+   [
+    "replay",
+    "host/world_scalars.txt",
+    "host/economy_world.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "world_players",
+  "calls": [
+   [
+    "replay",
+    "host/world_players.txt",
+    "host/economy_world.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "world_unit_info",
+  "calls": [
+   [
+    "replay",
+    "host/world_unit_info.txt",
+    "host/economy_world.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "world_type_info",
+  "calls": [
+   [
+    "replay",
+    "host/world_type_info.txt",
+    "host/economy_world.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "world_cell_metal",
+  "calls": [
+   [
+    "replay",
+    "host/world_cell_metal.txt",
+    "host/economy_world.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "path_scalars",
+  "calls": [
+   [
+    "replay",
+    "host/path_scalars.txt",
+    "host/pathfinding_world.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "path_search_steps",
+  "calls": [
+   [
+    "replay",
+    "host/path_scalars.txt",
+    "host/pathfinding_world.wasm",
+    "0",
+    "-",
+    "1200"
+   ]
+  ]
+ },
+ {
+  "name": "path_is_playing",
+  "calls": [
+   [
+    "replay",
+    "host/path_is_playing.txt",
+    "host/pathfinding_world.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "path_seen",
+  "calls": [
+   [
+    "replay",
+    "host/path_seen.txt",
+    "host/pathfinding_world.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "path_unit_state",
+  "calls": [
+   [
+    "replay",
+    "host/path_unit_state.txt",
+    "host/pathfinding_world.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "path_pass",
+  "calls": [
+   [
+    "replay",
+    "host/path_pass.txt",
+    "host/pathfinding_world.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "path_walk",
+  "calls": [
+   [
+    "replay",
+    "host/path_walk.txt",
+    "host/pathfinding_world.wasm"
+   ]
+  ]
  }
 ]

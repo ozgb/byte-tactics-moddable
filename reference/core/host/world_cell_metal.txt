@@ -1,0 +1,39 @@
+bt-replay 2
+subsystem economy 5.0
+call 0 Init
+  a map (2501,2)
+  a region 4185720
+  a size 16
+call 1 RequestGranted
+  r Game.width 4
+  r Game.height 3
+  r Cell#0.metal 9
+  r Cell#3.metal 200
+  r Cell#8.metal 7
+  r Cell#11.metal 255
+  a unit Unit#1
+  a resources 60101
+call 1 RequestGranted
+  a unit Unit#1
+  a resources 60401
+call 1 RequestGranted
+  a unit Unit#1
+  a resources 60103
+call 1 RequestGranted
+  a unit Unit#1
+  a resources 60403
+call 1 RequestGranted
+  a unit Unit#1
+  a resources 60202
+call 1 RequestGranted
+  a unit Unit#1
+  a resources 60001
+call 1 RequestGranted
+  a unit Unit#1
+  a resources 60100
+call 1 RequestGranted
+  a unit Unit#1
+  a resources 60501
+call 1 RequestGranted
+  a unit Unit#1
+  a resources 60104

@@ -3815,6 +3815,7 @@ def list_stub(seam: str, slot: str, s: dict) -> list[str]:
 
 
 CORE_WORLDS = {"econworld": "g_coreEconworld", "pathworld": "g_corePathworld"}
+CORE_NAMED = {"PathUnit": "UNIT", "PathClass": "MOVEMENTCLASS"}
 
 
 def import_stub(seam: str, slot: str, s: dict) -> list[str]:
@@ -3879,7 +3880,19 @@ def import_stub(seam: str, slot: str, s: dict) -> list[str]:
             L.append("    Space(t);\n    AddValueStruct(t, ROK_%s, %s%s);" % (upper(a["kind"]), "" if is_value_ptr(a) else "&", v))
         else:
             L.append("    Space(t);\n    t.Add(\"?\");")
-    L.append("    const char* r = Enter(t);")
+    named = [i for i in range(len(s["args"])) if seam in CORE_WORLDS and s["params"][i] in CORE_NAMED]
+    if named:
+        L += ["    ReplayText ct;", "    if (g_core) {", '        StartImport(ct, "%s.%s");' % (seam, slot)]
+        for i, a in enumerate(s["args"]):
+            if i in named:
+                L.append("        Space(ct);\n        ReplayAddObjectName(ct, g_objects, ROK_%s, ReplayRefPtr(a%d), true);" % (CORE_NAMED[s["params"][i]], i))
+            elif a["mode"] in ("scalar", "stream") and not is_scalar_out(a):
+                L.append("        Space(ct);\n        ReplayValue(ct, %s);" % arg_var(a, i))
+            elif not (is_scalar_out(a) or is_named_out(a) or is_struct_out_import(a) or is_value_out(a)):
+                raise SystemExit("replayschema: %s.%s: argument %s has no core name form" % (seam, slot, a["name"]))
+        L += ["    }", "    const char* r = Enter(t, g_core ? &ct : nullptr);"]
+    else:
+        L.append("    const char* r = Enter(t);")
     if seam in CORE_WORLDS:
         L.append("    if (CoreAnswers() && %s.%s != nullptr)" % (CORE_WORLDS[seam], slot))
         L.append("        return %s.%s(%s);" % (CORE_WORLDS[seam], slot, ", ".join("a%d" % i for i in range(len(s["args"])))))

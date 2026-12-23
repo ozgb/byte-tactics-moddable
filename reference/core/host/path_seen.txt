@@ -1,0 +1,39 @@
+bt-replay 2
+subsystem pathfinding 4.1
+call 0 Init
+  a map (16,8,2501,15)
+  a region 4185720
+  a size 16
+call 1 Poll
+  r Game.width 17
+  r Game.height 9
+  r Game.visibilityMask [32] 0:01000200030000000100000001000200010001000100010001000100010001000000000000002000200000000000000000020000000000000000010000000002
+  a size 0
+  a capacity 1004
+call 1 Poll
+  a size 0
+  a capacity 1005
+call 1 Poll
+  a size 0
+  a capacity 3000
+call 1 Poll
+  a size 0
+  a capacity 3001
+call 1 Poll
+  a size 0
+  a capacity 3002
+call 1 Poll
+  a size 0
+  a capacity 3003
+call 1 Poll
+  a size 0
+  a capacity 3100
+call 1 Poll
+  a size 0
+  a capacity 3200
+call 1 Poll
+  a size 0
+  a capacity 3502
+call 1 Poll
+  a size 0
+  a capacity 3903

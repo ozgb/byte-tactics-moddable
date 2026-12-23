@@ -1,0 +1,86 @@
+bt-replay 2
+subsystem pathfinding 4.1
+call 0 Init
+  a map (16,8,2501,15)
+  a region 4185720
+  a size 16
+call 1 Poll
+  r Unit#1.unitDefIndex 3
+  r Unit#1.motion UnitMotion#1
+  r UnitMotion#1.movementClass MovementClass#2
+  r Unit#1.player Player#1
+  r Unit#1.cell (-2,300)
+  r Unit#1.heading -16384
+  r MovementClass#2.footprintX 3
+  r MovementClass#2.footprintZ 2
+  r Unit#2.motion UnitMotion#2
+  r UnitMotion#2.movementClass MovementClass#2
+  r Unit#3.unitDefIndex 5
+  r Unit#4.unitDefIndex 5
+  r Unit#4.motion UnitMotion#3
+  r Unit#5.unitDefIndex 9
+  r Unit#5.motion UnitMotion#4
+  r UnitMotion#4.movementClass MovementClass#5
+  r Unit#5.cell (7,0)
+  r Unit#5.heading 32767
+  r MovementClass#5.footprintX 1
+  r MovementClass#5.footprintZ 4
+  a size 0
+  a capacity 4010
+call 1 Poll
+  a size 0
+  a capacity 4011
+call 1 Poll
+  a size 0
+  a capacity 4012
+call 1 Poll
+  a size 0
+  a capacity 4013
+call 1 Poll
+  a size 0
+  a capacity 4014
+call 1 Poll
+  a size 0
+  a capacity 4015
+call 1 Poll
+  a size 0
+  a capacity 4016
+call 1 Poll
+  a size 0
+  a capacity 4020
+call 1 Poll
+  a size 0
+  a capacity 4021
+call 1 Poll
+  a size 0
+  a capacity 4030
+call 1 Poll
+  a size 0
+  a capacity 4031
+call 1 Poll
+  a size 0
+  a capacity 4040
+call 1 Poll
+  a size 0
+  a capacity 4041
+call 1 Poll
+  a size 0
+  a capacity 4050
+call 1 Poll
+  a size 0
+  a capacity 4051
+call 1 Poll
+  a size 0
+  a capacity 4052
+call 1 Poll
+  a size 0
+  a capacity 4053
+call 1 Poll
+  a size 0
+  a capacity 4054
+call 1 Poll
+  a size 0
+  a capacity 4055
+call 1 Poll
+  a size 0
+  a capacity 4056

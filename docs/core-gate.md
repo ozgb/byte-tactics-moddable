@@ -456,7 +456,7 @@ directory as `<name>.tdf.txt`, since it refuses files of the game's data formats
 
 **The search steps word.** The fifth argument of `replay`, when there is one, is the search steps word of the block's head, as
 the scenario key `search_steps` gives it (`docs/scenario-format.md`; `docs/module-abi.md`, section 19, "The block's head"): a
-number from 0 to 4294967295. Left out, it is 0. The core writes it into the head of every block of the replay, where
+number from 0 to 4294967295 in decimal digits, with no sign (a core refuses any other word). Left out, it is 0. The core writes it into the head of every block of the replay, where
 `pathworld.SearchStepLimit` reads it (`path_search_steps`, below).
 
 **Loads and the seal** (`docs/module-abi.md`, sections 18.4 and 18.5). A call line whose tick is `-` or 0 is a call of the
@@ -578,9 +578,10 @@ with no names (`i services.SimAlloc 1040`, `i services.SimFree alloc#?`), since 
 (`docs/replay-format.md`).
 
 **The world view vectors** (`docs/module-abi.md`, sections 9.2 and 19). Once a call's recorded import lines have run out,
-the core answers a world view import itself, as it answers a service: every call of `econworld` but `Emit` and every call
-of `pathworld` but `BeginSearch` and `EndSearch` (the three the host keeps, section 9.2), from the block as the world view's
-header states (`interfaces/economy.h`, `interfaces/pathfinding.h`), and the value lists the `i` line of each such import
+the core answers a world view import itself, as it answers a service: every call of `econworld` but `Emit`, and every call
+of `pathworld` but five, `BeginSearch` and `EndSearch` (with `Emit`, the three the host keeps, section 9.2) and `MoveClass`,
+`LineOfSight` and `TerrainPass` (which no vector judges, section 19, "What no vector judges": the in-repo core gives 0 for
+them and is no oracle for them), from the block as the world view's header states (`interfaces/economy.h`, `interfaces/pathfinding.h`), and the value lists the `i` line of each such import
 with its arguments; a call with no argument is its name alone (`i econworld.Tick`). A unit is named by its slot in either
 world view (`Unit#3`), and a movement class of `pathworld` by its number (`MovementClass#2`, record 2 of
 `g_movementClasses`), wherever the block holds them: in a recording `pathworld`'s units and classes are block offsets
@@ -604,9 +605,10 @@ the slots they name, ending with `Unit#4`, the slot after the last:
 
 The query vectors (#1971) judge every other world view answer that a module of the reference reads. Each replays `call 0
 Init` and then one call for each query, against one of two fixtures. `economy_world.wasm`, shaped as the economy entry, makes
-in `RequestGranted(unit, query)` the one `econworld` call the query names and returns one word of its answer.
+in `RequestGranted(unit, query)` the one `econworld` call the query names and returns one word of its answer; the recording
+gives the query as the call's second argument, `a resources N`.
 `pathfinding_world.wasm`, shaped as the pathfinding entry, does the same in `Poll(out, size, points, query)`, of `subsystem
-pathfinding 4.1`; each call passes `size` 0, so it writes no `out` bytes and its value is its `i` lines and `o result`. Before
+pathfinding 4.1`, whose recording gives the query as the fourth argument, `a capacity N`; each call passes `size` 0, so it writes no `out` bytes and its value is its `i` lines and `o result`. Before
 each call a fixture fills its answer buffer with the word 0x5a5a5a5a, so a word the call does not write reads 1515870810 (a
 16-bit field 23130). It finds slot *k* of the unit table at `Game.units` + 280 *k* and movement class *n* at record *n* of
 `g_movementClasses` (`layout.json`), which the `i` lines name `Unit#k` and `MovementClass#n`. A float answer is returned as

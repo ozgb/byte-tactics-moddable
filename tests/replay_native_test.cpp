@@ -1,4 +1,5 @@
 #define BT_REPLAY_FIXTURES 1
+#include <errno.h>
 #include <stdio.h>
 #include <stdarg.h>
 #include <stdlib.h>
@@ -11711,8 +11712,9 @@ int CoreHost(const char* callsPath, const char* outPath)
         g_coreSearchSteps = 0;
         if (steps != nullptr) {
             char* end = nullptr;
+            errno = 0;
             unsigned long value = strtoul(steps, &end, 10);
-            if (end == steps || *end != '\0') {
+            if (steps[0] < '0' || steps[0] > '9' || end == steps || *end != '\0' || errno == ERANGE || value > 0xffffffffUL) {
                 printf("FAIL: not a search steps word: %s\n", steps);
                 return 2;
             }

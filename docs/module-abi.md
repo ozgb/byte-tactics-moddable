@@ -2215,11 +2215,12 @@ is open), and it opens the process-start bracket before it writes the class word
 allocation, at the region's base. The seal stays the host's (section 18.5), which sees every `LoadAlloc` it answers.
 
 **What no vector judges.** The core gate's `host` vectors judge every world view answer that a module of the reference reads
-(`docs/core-gate.md`, "host", the table of what judges each answer). Three slots and one field are read by no module of the
-reference, in any scenario or vector, so no vector judges them, and a module of this entry answers them as the header states:
-`MoveClass`, `LineOfSight` and `TerrainPass`, which only the HPA* pathfinder demo (the scenario key `pathfinder`
-set to `hpa`, `docs/scenario-format.md`, #930) calls, never 3.1c's pathfinder, and `PathUnitState.player`, which `UnitState` fills and
-3.1c's pathfinder never reads.
+(`docs/core-gate.md`, "host", the table of what judges each answer). No vector judges three slots and one field, and a
+module of this entry answers them as the header states. `MoveClass`, `LineOfSight` and `TerrainPass` have one reader, the
+HPA* pathfinder demo (the scenario key `pathfinder` set to `hpa`, `docs/scenario-format.md`, #930), which the
+`tests/pathfinding/hpa-*` scenarios run and no vector judges; 3.1c's pathfinder never calls them. The engine itself calls
+`MoveClass` for each class number from 0 to 31 at every match load, to count the classes for `PathMapInfo.moveClassCount`,
+and only the HPA* demo reads that count. `UnitState` fills `PathUnitState.player`, and 3.1c's pathfinder never reads it.
 
 **What it keeps.** Section 12 holds for it without an exception: everything it keeps from one call to the next is in the block,
 which a capture carries. That is the random words, the allocator's free list, the sim event queue and its radar arena, and the

@@ -62,7 +62,7 @@ HOSTED_REGIONS = {
 REGION_NOT_STATIC = {
     "pathfinding": "the native region lives in g_game->pathfinder, a word of the block, not in a file static set by the native Init",
 }
-QUIET_IMPORTED = {"weapons": ("BuildDataPath",)}
+QUIET_IMPORTED = {"weapons": ("BuildDataPath",), "players": ("TdfRecord_GetFieldInt", "TdfRecord_GetFieldString")}
 WORLD_VIEWS = {"econworld": ("economy", "EconomyWorldView"), "pathworld": ("pathfinding", "PathWorldView")}
 
 BLOCKED = {
@@ -96,8 +96,6 @@ ENGINE_SLOTS = {
     ("map", "LoadPlayerFeaturesPlotmap"): "save class: reads a player's feature plot map of a saved game into a buffer of the engine",
     ("map", "SavePlayerFeaturesPlotmap"): "save class: writes a player's feature plot map of a saved game from a buffer of the engine",
     ("map", "FreePassMaps"): "engine free: frees the pass maps when the map is unloaded",
-    ("map", "AllocateBuckets"): "engine load: allocates the spatial buckets when the map is loaded",
-    ("map", "FreeBuckets"): "engine free: frees the spatial buckets when the map is unloaded",
     ("ai", "DumpPlayerAI"): "a dump query: writes its report to a file, which no import gives a module",
 }
 
@@ -678,6 +676,9 @@ def slot_thunk(w, subsystem, index, slot, glue):
         mode = spec.get("mode")
         if i in capped:
             w(f"    slotArgs[{i}].i32 = (int){capped[i]};")
+            continue
+        if not pointer(ctype) and ctype.replace("const ", "").strip() in ("char", "signed char"):
+            w(f"    slotArgs[{i}].i32 = ((int)(unsigned char){name} ^ 0x80) - 0x80;")
             continue
         if not pointer(ctype):
             field = scalar_field(ctype)

@@ -25,7 +25,8 @@ the mapping and counts that this tool reads.
 
 Slots. `--slots SUBSYSTEM` (repeatable, or `all`) reads the per-scenario profiles a coverage run left in build/coverage-run/
 (`--runs DIR` names another) and plays nothing. Each slot of interfaces/<subsystem>.h is bound in src/seams/native.cpp by
-`s_<subsystem>.<Slot> = <Function>;`. A `<Slot>Native` function is a `wrapper`, whose entry count is the number of seam calls; any
+`s_<subsystem>.<Slot> = <Function>;`. A `<Slot>Native` function is a `wrapper`, whose entry count is the number of seam calls, and is counted by name in whichever file
+defines it (not only native.cpp: victory.cpp defines some); any
 other binding is `direct`, and its count also includes the calls from inside the subsystem, so it is an upper bound. Per slot the
 table lists the scenarios that enter it, with entry counts and ticks, fewest ticks first, or `never` (with the reason of the
 function's row in data/coverage.csv, if it has one). Per subsystem it lists a smallest set of scenarios that enters every slot
@@ -153,7 +154,6 @@ OUT = ROOT / "data/coverage.csv"
 FUNCTIONS = ROOT / "data/coverage_functions.csv"
 RUN_DIR = ROOT / "build/coverage-run"
 NATIVE = ROOT / "src/seams/native.cpp"
-NATIVE_FILE = "native.cpp"
 WRAPPER_SUFFIX = "Native"
 DEFAULT_EXE = ROOT / "build/coverage/TotalA.exe"
 LIVE_COUNTERS = "live_counters.txt"
@@ -856,9 +856,9 @@ def read_entry_counts(text: str) -> dict[tuple[str, str], int]:
     return counts
 
 
-def function_count(counts: dict[tuple[str, str], int], function: str, wrapper: bool) -> int | None:
-    """The entries of a bound function, or None when the profile has no such function. A wrapper is a static of native.cpp; a direct binding matches the name in any file."""
-    found = [n for (file, name), n in counts.items() if name == function and (file == NATIVE_FILE if wrapper else True)]
+def function_count(counts: dict[tuple[str, str], int], function: str) -> int | None:
+    """The entries of a bound function, or None when the profile has no such function. It matches the name in any file, wrappers included."""
+    found = [n for (_, name), n in counts.items() if name == function]
     return sum(found) if found else None
 
 
@@ -882,7 +882,7 @@ def slot_table(subsystem: str, slots: list[str], bindings: dict[tuple[str, str],
         wrapper = bool(function) and function.endswith(WRAPPER_SUFFIX)
         entering = []
         for scenario, counts in runs.items():
-            n = function_count(counts, function, wrapper) if function else None
+            n = function_count(counts, function) if function else None
             if n:
                 entering.append({"scenario": scenario, "count": n, "ticks": ticks.get(scenario, 0)})
         entering.sort(key=lambda e: (e["ticks"], e["scenario"]))

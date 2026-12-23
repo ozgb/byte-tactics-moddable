@@ -1,8 +1,8 @@
 # Checking a new engine against the reference traces
 
-The git tag `reference-traces-v126` is the fixed target for anyone writing a new
+The git tag `reference-traces-v127` is the fixed target for anyone writing a new
 engine. Check your engine's game state against it, or take the deterministic
-code as a base. This page names the current tag: **`reference-traces-v126`**.
+code as a base. This page names the current tag: **`reference-traces-v127`**.
 
 ## What the tag holds
 
@@ -22,7 +22,7 @@ code as a base. This page names the current tag: **`reference-traces-v126`**.
 Check the tag out to get all four:
 
 ```sh
-git checkout reference-traces-v126
+git checkout reference-traces-v127
 ```
 
 A tag is never moved. Read this page at the tag you target.
@@ -209,7 +209,7 @@ What the code shows about the players fields (the player loader and saver):
 A tag is never moved. A later change to the trace format, the scenario list or
 the digests that should become a target gets a new tag (`reference-traces-v54`
 and so on), and this page is updated to name it. The current tag is
-`reference-traces-v126`. The oracle kit (`tools/oraclekit.py export`) takes the `interfaces-v*` tag on the commit it is
+`reference-traces-v127`. The oracle kit (`tools/oraclekit.py export`) takes the `interfaces-v*` tag on the commit it is
 exported from and pairs it with the highest `reference-traces-v*` tag merged into that commit, so the two need not be on
 the same commit: the kits at `interfaces-v55` and `interfaces-v56` pair with `reference-traces-v51`, and the kit at
 `interfaces-v57`, on the commit of `reference-traces-v52`, pairs with it, the kits at `interfaces-v58` to
@@ -265,7 +265,8 @@ the kit at `interfaces-v259` (on the commit of `reference-traces-v122`) pairs wi
 the kits from the next `interfaces` tag after v259 (on the commit of `reference-traces-v123`) to `interfaces-v261` pair with `reference-traces-v123`,
 the kits from the next `interfaces` tag after v261 (on the commit of `reference-traces-v124`) to `interfaces-v262` pair with `reference-traces-v124`,
 the kit at `interfaces-v263` (on the commit of `reference-traces-v125`) pairs with `reference-traces-v125`,
-and the kits from `interfaces-v264` (on the commit of `reference-traces-v126`) pair with `reference-traces-v126`, until the next `reference-traces` tag.
+the kits from `interfaces-v264` (on the commit of `reference-traces-v126`) to `interfaces-v265` pair with `reference-traces-v126`,
+and the kits from `interfaces-v266` (on the commit of `reference-traces-v127`) pair with `reference-traces-v127`, until the next `reference-traces` tag.
 
 - `reference-traces-v1`: the map, line of sight and pathfinder, and the
   per-unit heap objects.
@@ -648,7 +649,8 @@ and the kits from `interfaces-v264` (on the commit of `reference-traces-v126`) p
 - `reference-traces-v123` (#1948): the 178 scenarios, the 175 of v122 and three new ones for the clean room's leftovers: `ui-console-wildcard-edge` (`+armfa*` typed through the chat line with the pointer near the right edge of The Pass, so that its second and third units start again at the left of the map), `console-sealevel-cursor` (console lines of one tick that change the sea level and the cell's feature that the next line's cursor reads) and `frontend-side0-after-core` (the new campaign screen's Side0 picture pressed while Core is selected), each with its digests, sounds, UI log, events, display digest and presentation recording, the two with `input` lines with their interface command logs, and `frontend-side0-after-core` with its setup log. They are recorded from the reference commit `626e0a63a`, as v122's are, and the 175 of v122 are unchanged. `console-sealevel-cursor` is judged in the core's verdict, and the other two join the core gate's play group for a core with the presentation module. The access data of the three are stored (`data/access*/`), with the tables over 178 scenarios and the seven defer groups played on the three (trace equal, `defer_held` 0, `defer_third_stores` 0). The core gate's vectors of v122 are unchanged. Its kit is the next `interfaces` tag after v259.
 - `reference-traces-v124` (#1955, #1957): the 178 scenarios of v123 and their stored data unchanged, and the core gate's vectors of v123 with 53 added and one changed, for the engine module's kit gaps (`docs/core-gate.md`, "rand", "events" and "host"). In `rand`, three added: `stream-invalid` (a stream other than 0 and 1 returns 0 and steps no word, which the reference now does: before, stream 2 stepped the block head's size word), `long-load` and `load-reseed-keeps-main`. In `events`, nineteen added (an absent queue or arena in either mode, the arena's sizes, rounding and fill, the load brackets' nesting, kind 2 and `LoadEnd` at depth 0) and `mode-switch` changed: it no longer sets the mode a second time, since a run's mode is set once at its start and never changes. In `host`, thirty-one added: the `SimFree` and `SimRealloc` refusals outside the block and the `SimRealloc` rows, `RecordSimEvent` of kinds 0 and 24 and the order of its checks, the block size word and the out-of-memory text with a block size given to `replay` (a new third argument), the pointer arguments of `SimAllocTagged` and the network calls, `Emit` of kind 80 from a module that does not publish it, and the allocator vectors on players fixtures. Its kit is the next `interfaces` tag after v261.
 - `reference-traces-v125` (#1959): the 178 scenarios of v124 and their stored data unchanged, and the core gate's vectors of v124 with four added and none changed, for the world views answered by the engine module (`docs/core-gate.md`, "loader and fuel" and "host"). In `loader`, `table_slots_past_range`: a module's slots past `table_slots` get no table entry, in its range or in another's (`docs/module-abi.md`, section 2.3), which the reference's loader now does (before, it put them in the table entries after its range when those were still empty). In `host`, `walk_empty`, `walk_end` and `walk_removed`: the unit walk of `econworld` on an economy fixture, which the core answers once a recording's import lines run out, from `r` lines that may set fields outside the slot's object sets. Its kit is the next `interfaces` tag after v262.
-- `reference-traces-v126` (#1961, #1963): the 178 scenarios of v125 and their stored data unchanged, and the core gate's vectors of v125 with 13 added and none changed, for the text and frame parsers answered by the engine module (`docs/core-gate.md`, "host"; `docs/module-abi.md`, "The parsers in the engine module"). The `host` group has 111 vectors. Added: nine TDF vectors (`tdf_walk`, `tdf_values`, `tdf_string`, `tdf_select`, `tdf_not_read`, `tdf_flags`, `tdf_parse_error`, `tdf_destruct` and `tdf_reload`), `tdf_handles_full`, `build_data_path`, and two GAF vectors (`gaf_own` and `gaf_not_load_address`). The `replay` call takes a fourth argument, a files directory the replay's files service serves as loose files, and the repository stores the TDF files of that directory as `<name>.tdf.txt`. Its kits are the `interfaces` tags from v264.
+- `reference-traces-v126` (#1961, #1963): the 178 scenarios of v125 and their stored data unchanged, and the core gate's vectors of v125 with 13 added and none changed, for the text and frame parsers answered by the engine module (`docs/core-gate.md`, "host"; `docs/module-abi.md`, "The parsers in the engine module"). The `host` group has 111 vectors. Added: nine TDF vectors (`tdf_walk`, `tdf_values`, `tdf_string`, `tdf_select`, `tdf_not_read`, `tdf_flags`, `tdf_parse_error`, `tdf_destruct` and `tdf_reload`), `tdf_handles_full`, `build_data_path`, and two GAF vectors (`gaf_own` and `gaf_not_load_address`). The `replay` call takes a fourth argument, a files directory the replay's files service serves as loose files, and the repository stores the TDF files of that directory as `<name>.tdf.txt`. Its kits are `interfaces-v264` and `interfaces-v265`.
+- `reference-traces-v127` (#1966, #1969): the 178 scenarios of v126 and their stored data unchanged, and the core gate's vectors of v126 unchanged, none added, with eight `host` fixtures changed for the setup slots that move into their modules (`docs/module-abi.md`, "The setup slots"). The `host` group has 111 vectors. Changed: the players modules beside eight `host` vectors (`players_alloc_dirty_again`, `players_alloc_tagged_size`, `players_class_word_condition`, `players_class_word_condition_base`, `players_free_chunk_reused`, `players_free_not_returned`, `players_realloc_grow` and `players_realloc_shrink_grow`, as `.wat` and `.wasm`) export the seven slots that players now exports (`InitPlayerResources`, `RebuildAIFeatureCells`, `SetupPlayerSlot`, `NewConditions`, `RegisterConditions`, `FreeConditions` and `DeleteConditions`) as empty functions, since the loader refuses a module without every export of its entry; no vector's calls or answers change. Its kits are the `interfaces` tags from v266.
 
 The reference's save of `save-midgame` is stored in `reference/saves/save-midgame.sav` (#623), beside the
 traces and the sound logs, and `tools/reference.py --check` compares each scenario's `harness.sav` with it

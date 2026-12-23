@@ -543,7 +543,8 @@ IMPORT(EmitImport)
     long expected;
     if (glue == nullptr || !wl_module_publishes(glue->loader, glue->def->name, effect[0], &expected))
         return GlueImportError("Emit", "the kind is not in the module's publishes table");
-    if (!Routed(glue->def->outbox, effect[0]))
+    int outbox = glue->def->outbox < 0 ? SCHED_ENGINE : glue->def->outbox;
+    if (!Routed(outbox, effect[0]))
         return GlueImportError("Emit", "the kind is not routed from the module's outbox");
     if ((long)size != expected)
         return GlueImportError("Emit", "the size is not the payload's size of its kind");
@@ -557,9 +558,9 @@ IMPORT(EmitImport)
             return error;
     }
     if (glue->def->schedPublish)
-        SchedPublish(glue->def->outbox, effect, size);
+        SchedPublish(outbox, effect, size);
     else
-        EmitFrom(glue->def->outbox, effect, size);
+        EmitFrom(outbox, effect, size);
     return nullptr;
 }
 

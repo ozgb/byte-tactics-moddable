@@ -1983,7 +1983,7 @@ ai:
 pathfinding:
 
 - `Poll`'s `points` is a `scratch` buffer, never recorded or compared: the waypoints are copied from the events the region holds, whose writes `Step` records, and movement records the waypoints it receives. The players pass imports `Poll`, where `points` is the `array` form (`o points x:...`, as many waypoints as the event's count says).
-- `WriteState` is unrecorded ("a dump query, called from the harness only"), and so are `SetSearchScale` and `DebugCell`, which are optional and called by a console command and by the debug overlay.
+- `WriteState` is unrecorded ("a dump query, called from the harness only"), and so are `DebugCell`, which is optional and called by the debug overlay, and `SetSearchScale`, a console command's slot that the traces of `console-units` judge (docs/module-abi.md 18.9).
 - `CellsChanged` with the cause `PATH_CHANGE_TERRAIN` (1): the recorded windows reach only cause 2, the refresh of the stamps of units; no scenario changes terrain or features in a recorded window, and the default implementation ignores both.
 - An event of kind PROGRESS, a search that is cut short (PARTIAL, FAILED or NEAREST) and an `Init` for another map size: every recorded search is a direct one that is found, ending in the tick it starts.
 - The alternative implementation of the seam (a hierarchical search): the default module is the one the game runs, and the recordings are of it.

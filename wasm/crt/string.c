@@ -68,3 +68,18 @@ int strcmp(const char* a, const char* b)
     }
     return (unsigned char)*a - (unsigned char)*b;
 }
+
+static int fold(int c)
+{
+    return (c >= 'A' && c <= 'Z') ? c + ('a' - 'A') : c;
+}
+
+int _strcmpi(const char* a, const char* b)
+{
+    int x, y;
+    do {
+        x = fold((unsigned char)*a++);
+        y = fold((unsigned char)*b++);
+    } while (x && x == y);
+    return x - y;
+}

@@ -149,6 +149,7 @@ LAYOUT_VERSION = 1
 GROUP_OWNERS = {"econworld": "economy", "pathworld": "pathfinding", "display": "presentation", "sound": "presentation",
                 "interface": "presentation", "commands": "presentation", "music": "presentation", "engine_host": "engine"}
 PRESENTATION_READS = ["view"]
+ENGINE_ANSWERS = ["econworld", "pathworld"]
 NEVER_LOADED = ("presentation", "engine")
 COMMENT = re.compile(r"//[^\n]*|/\*.*?\*/", re.S)
 
@@ -332,8 +333,9 @@ def header_majors():
 
 
 def module_interfaces(entry):
-    """The interfaces a game module uses: the one its slots belong to, the import groups, and for the presentation module the view it reads."""
-    reads = PRESENTATION_READS if entry["interface"] == "presentation" else []
+    """The interfaces a game module uses: the one its slots belong to, the import groups, for the presentation module the view it reads,
+    and for the engine module the world views it answers (docs/module-abi.md, section 19)."""
+    reads = {"presentation": PRESENTATION_READS, "engine": ENGINE_ANSWERS}.get(entry["interface"], [])
     optional = [group for group in entry.get("optional_imports", {}) if group not in entry["imports"]]
     return [entry["interface"], *entry["imports"], *optional, *reads]
 

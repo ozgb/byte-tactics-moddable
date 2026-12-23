@@ -42,6 +42,7 @@ ENGINE_TABLE_BASE = 16
 ENGINE_SERVICES = ["GameRand", "RandomInt", "SimAlloc", "SimFree", "SimRealloc", "LoadAlloc", "RecordSimEvent", "SimCaptureAlloc"]
 ENGINE_HOST_SLOTS = ["LoadBegin", "LoadEnd"]
 ENGINE_HOST_GROUP = "engine_host"
+ENGINE_WORLD_HOST_CALLS = {"econworld": ["Emit"], "pathworld": ["BeginSearch", "EndSearch"]}
 ENGINE_WORDS = ["g_game", "g_simGlobals", "g_blockBase"]
 FIRST_DATA_BASE = 0x30000
 FIRST_TABLE_BASE = 48
@@ -498,17 +499,31 @@ def presentation_entry(index):
     return entry
 
 
+def engine_world_calls(all_seams):
+    """{name: signature} of the world view calls the engine module answers (docs/module-abi.md, section 19): each group's calls in its
+    header's order, less those the host keeps, one slot for a name both groups have, whose signatures must then agree."""
+    out = {}
+    for group in WORLD_VIEWS:
+        kept = ENGINE_WORLD_HOST_CALLS.get(group, [])
+        for name, signature in import_signatures(group, [s.name for s in all_seams[group] if s.name not in kept], all_seams, {}).items():
+            if out.setdefault(name, signature) != signature:
+                sys.exit(f"{group}.{name}: its signature {signature} differs from {out[name]} of the same name in another world view, "
+                         "so one engine slot cannot answer both")
+    return out
+
+
 def engine_entry(all_seams, service_sigs):
-    """The manifest entry of the engine module (docs/module-abi.md, section 19): the services and network calls it answers, with the
-    kinds of the imports it answers, and the host's load bracket; no outbox, no budgets and no build in this repository."""
+    """The manifest entry of the engine module (docs/module-abi.md, section 19): the services, network and world view calls it answers,
+    with the kinds of the imports it answers, and the host's load bracket; no outbox, no budgets and no build in this repository."""
     entries = {s[0]: Slot(ENGINE, *s, Schema()) for s in seam_slots("engine.h", "EngineEntries")}
     network = [s.name for s in all_seams["network"]]
-    want = ENGINE_SERVICES + network + ENGINE_HOST_SLOTS
+    world = engine_world_calls(all_seams)
+    want = ENGINE_SERVICES + network + ENGINE_HOST_SLOTS + list(world)
     if list(entries) != want:
-        sys.exit(f"interfaces/engine.h: EngineEntries is {list(entries)}, not the services {ENGINE_SERVICES}, the network calls in network.h's order "
-                 f"and {ENGINE_HOST_SLOTS}")
+        sys.exit(f"interfaces/engine.h: EngineEntries is {list(entries)}, not the services {ENGINE_SERVICES}, the network calls in network.h's order, "
+                 f"{ENGINE_HOST_SLOTS} and the world view calls {list(world)}")
     slots = {**import_signatures("services", ENGINE_SERVICES, all_seams, service_sigs), **import_signatures("network", network, all_seams, service_sigs),
-             **{name: call_signature(entries[name]) for name in ENGINE_HOST_SLOTS}}
+             **{name: call_signature(entries[name]) for name in ENGINE_HOST_SLOTS}, **world}
     for name, (args, result) in slots.items():
         declared = call_signature(entries[name])
         if len(declared[0]) != len(args) or any(("f" in a) != ("f" in b) for a, b in zip(declared[0] + [declared[1]], args + [result])) \

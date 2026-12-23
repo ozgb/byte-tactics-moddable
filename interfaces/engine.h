@@ -1,6 +1,8 @@
 #ifndef INTERFACES_ENGINE_H
 #define INTERFACES_ENGINE_H
 
+#include "economy.h"
+#include "pathfinding.h"
 #include "rand_stream.h"
 #include "sim_events.h"
 
@@ -14,7 +16,7 @@ struct Projectile;
 // Major version of the engine interface and of its engine_host calls, changed when a slot or a call is removed or its signature changes.
 #define ENGINE_VERSION_MAJOR 1
 // Minor version of the engine interface and of its engine_host calls, changed when a slot or a call is added.
-#define ENGINE_VERSION_MINOR 0
+#define ENGINE_VERSION_MINOR 1
 
 // The bracket of the load that LoadBegin opens and LoadEnd closes (docs/module-abi.md, section 18.4).
 enum EngineLoadKind {
@@ -26,7 +28,7 @@ enum EngineLoadKind {
     ENGINE_LOAD_RELOAD = 2
 };
 
-// The slots of the engine module (docs/module-abi.md, section 19): the services and network calls it answers for the other modules, each as services.h or network.h states it, and the load bracket the host calls.
+// The slots of the engine module (docs/module-abi.md, section 19): the services and network calls it answers for the other modules, each as services.h or network.h states it, the load bracket the host calls, and the world view calls it answers, each as economy.h or pathfinding.h states it.
 struct EngineEntries {
     // Answers services.GameRand: advances the named random stream, whose word is in the block, and returns the next value, 0 to 0x7fff. Hooks: none.
     int (__cdecl* GameRand)(RandStream stream);
@@ -92,6 +94,58 @@ struct EngineEntries {
     void (__stdcall* LoadBegin)(int kind);
     // Closes the innermost bracket of the load, with the kind its LoadBegin was given; called by the host only. Hooks: none.
     void (__stdcall* LoadEnd)(int kind);
+    // Answers econworld.Tick and pathworld.Tick: the tick being played. Hooks: none.
+    unsigned int (__stdcall* Tick)(void);
+    // Answers econworld.Difficulty: the difficulty the computer players are set to, 0 easiest. Hooks: none.
+    int (__stdcall* Difficulty)(void);
+    // Answers econworld.SharingEnabled: whether the match is a network game that shares resources between allies. Hooks: none.
+    int (__stdcall* SharingEnabled)(void);
+    // Answers econworld.Wind: the wind's strength. Hooks: none.
+    float (__stdcall* Wind)(void);
+    // Answers econworld.Tide: the tide's strength. Hooks: none.
+    float (__stdcall* Tide)(void);
+    // Answers econworld.PlayerInfo: fills a player's info. Hooks: none.
+    void (__stdcall* PlayerInfo)(int player, EconPlayerInfo* out);
+    // Answers econworld.Allied: whether two players are allied, as from sees it. Hooks: none.
+    int (__stdcall* Allied)(int from, int to);
+    // Answers econworld.FirstUnit and pathworld.FirstUnit: the first unit slot of a player. Hooks: none.
+    unsigned int (__stdcall* FirstUnit)(int player);
+    // Answers econworld.LastUnit and pathworld.LastUnit: the last unit slot of a player. Hooks: none.
+    unsigned int (__stdcall* LastUnit)(int player);
+    // Answers econworld.NextUnit and pathworld.NextUnit: the unit slot after a slot. Hooks: none.
+    unsigned int (__stdcall* NextUnit)(unsigned int unit);
+    // Answers econworld.UnitSlot: the index of a unit's slot. Hooks: none.
+    int (__stdcall* UnitSlot)(EconUnit unit);
+    // Answers econworld.UnitInfo: fills a unit's info and returns 0 when the unit is not in play. Hooks: none.
+    int (__stdcall* UnitInfo)(EconUnit unit, EconUnitInfo* out);
+    // Answers econworld.TypeInfo: fills a unit type's info. Hooks: none.
+    void (__stdcall* TypeInfo)(EconType type, EconTypeInfo* out);
+    // Answers econworld.CellMetal: the metal of a map cell, or -1 when the cell is off the map. Hooks: none.
+    int (__stdcall* CellMetal)(int x, int y);
+    // Answers pathworld.SearchStepLimit: the most search work per tick the match setup allows, or 0 for none. Hooks: none.
+    unsigned int (__stdcall* SearchStepLimit)(void);
+    // Answers pathworld.PlayerCount: the number of players in the match. Hooks: none.
+    int (__stdcall* PlayerCount)(void);
+    // Answers pathworld.IsPlaying: whether a player is in the match and plays. Hooks: none.
+    int (__stdcall* IsPlaying)(int player);
+    // Answers pathworld.UnitsPerPlayer: the number of unit slots each player has. Hooks: none.
+    int (__stdcall* UnitsPerPlayer)(void);
+    // Answers pathworld.UnitState: fills a unit's state and returns 0 when the slot is empty or the unit has no movement class. Hooks: none.
+    int (__stdcall* UnitState)(PathUnit unit, PathUnitState* out);
+    // Answers pathworld.MoveClass: movement class number 0 to 31, or 0 when that number is unused. Hooks: none.
+    PathClass (__stdcall* MoveClass)(int index);
+    // Answers pathworld.InBounds: whether a cell is on the map for a movement class. Hooks: none.
+    int (__stdcall* InBounds)(PathClass moveClass, int x, int y);
+    // Answers pathworld.Pass: a cell's pass state for a movement class. Hooks: none.
+    int (__stdcall* Pass)(PathClass moveClass, int x, int y);
+    // Answers pathworld.SeenSize: the size of the visibility grid. Hooks: none.
+    void (__stdcall* SeenSize)(int* width, int* height);
+    // Answers pathworld.Seen: whether a player has seen a cell of the visibility grid. Hooks: none.
+    int (__stdcall* Seen)(int player, int x, int y);
+    // Answers pathworld.LineOfSight: whether a unit of a movement class can go straight between two cells. Hooks: none.
+    int (__stdcall* LineOfSight)(PathClass moveClass, int x0, int y0, int x1, int y1);
+    // Answers pathworld.TerrainPass: a cell's pass state for a movement class from terrain and features alone. Hooks: none.
+    int (__stdcall* TerrainPass)(PathClass moveClass, int x, int y);
 };
 
 // The calls of the engine_host import group, the only imports of the engine module besides its memory and table.

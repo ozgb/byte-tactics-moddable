@@ -1592,7 +1592,7 @@ static wl_module* load_bytes(wl_loader* loader, const char* name, const unsigned
     }
     for (i = 0; i < module->slot_count; i++) {
         wasmtime_val_t entry_value;
-        if (!module->slot_adapters[i] && table_base + i < loader->layout.table_size && api->wasmtime_table_get(loader->context, &module->table, table_base + i, &entry_value)
+        if (!module->slot_adapters[i] && i < loader->layout.table_slots && api->wasmtime_table_get(loader->context, &module->table, table_base + i, &entry_value)
             && entry_value.kind == WASMTIME_FUNCREF && wasmtime_funcref_is_null(&entry_value.of.funcref)) {
             memset(&entry_value, 0, sizeof entry_value);
             entry_value.kind = WASMTIME_FUNCREF;

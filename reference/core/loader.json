@@ -608,6 +608,25 @@
    ["call", {"result": 5}],
    ["call", {"error": "table", "modules": ["a"]}]
   ]},
+ {"name": "table_slots_past_range",
+  "calls": [
+   ["manifest", "loader/slots_past_range.json"],
+   ["memory"],
+   ["load", "a", "loader/slots_past_range.wasm"],
+   ["load", "b", "loader/slots_past_range_b.wasm"],
+   ["call", "a", "probe", "3"],
+   ["call", "a", "probe", "4"],
+   ["call", "a", "probe", "5"]
+  ],
+  "results": [
+   ["manifest", null],
+   ["memory", null],
+   ["load", null],
+   ["load", null],
+   ["call", {"result": 3}],
+   ["call", {"result": 40}],
+   ["call", {"error": "table", "modules": ["a"]}]
+  ]},
  {"name": "trap_stack",
   "calls": [
    ["manifest", "loader/traps.json"],

@@ -912,6 +912,46 @@
   ]
  },
  {
+  "name": "table_slots_past_range",
+  "calls": [
+   [
+    "manifest",
+    "loader/slots_past_range.json"
+   ],
+   [
+    "memory"
+   ],
+   [
+    "load",
+    "a",
+    "loader/slots_past_range.wasm"
+   ],
+   [
+    "load",
+    "b",
+    "loader/slots_past_range_b.wasm"
+   ],
+   [
+    "call",
+    "a",
+    "probe",
+    "3"
+   ],
+   [
+    "call",
+    "a",
+    "probe",
+    "4"
+   ],
+   [
+    "call",
+    "a",
+    "probe",
+    "5"
+   ]
+  ]
+ },
+ {
   "name": "trap_stack",
   "calls": [
    [

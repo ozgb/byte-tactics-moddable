@@ -1,0 +1,10 @@
+(module
+  (import "env" "memory" (memory 1))
+  (import "env" "__indirect_function_table" (table 1 funcref))
+  (type $unary (func (param i32) (result i32)))
+  (func (export "probe") (param i32) (result i32) (call_indirect (type $unary) (i32.const 0) (local.get 0)))
+  (func (export "one") (param i32) (result i32) (i32.const 1))
+  (func (export "two") (param i32) (result i32) (i32.const 2))
+  (func (export "three") (param i32) (result i32) (i32.const 3))
+  (func (export "four") (param i32) (result i32) (i32.const 4))
+  (func (export "five") (param i32) (result i32) (i32.const 5)))

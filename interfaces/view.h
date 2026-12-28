@@ -676,7 +676,7 @@ struct PlayerView {
     unsigned int orderFlags[VIEW_MAX_ORDERS];
     // The occupancy of each map cell, row by row: the cell's unit in VIEW_CELL_UNIT_MASK and VIEW_CELL_FLAG.
     unsigned short cells[VIEW_MAX_CELLS];
-    // The names the players' chat lines carry, by player index; they may differ from playerNames (in a multiplayer match), and in a campaign or a skirmish they are the same for each player of the match.
+    // The names the players' chat lines carry, by player index; they may differ from playerNames (in a multiplayer match), and in a campaign or a skirmish they are the same for the slots below the player count, while a slot at or above the count has "Player <i> Second" in chatNames against "Player <i> First" in playerNames.
     ViewPlayerName chatNames[VIEW_MAX_PLAYERS];
     // The playable width in pixels, which the camera, the minimap and the pointer are held to: baseWidth less the edge the match start or the +edge console command cuts.
     unsigned int playWidth;

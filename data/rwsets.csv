@@ -62280,9 +62280,9 @@ address,function,file,kind,target
 ,LoadWeaponModel,src/weapons/weapon_types.cpp,call,TdfRecord::GetFieldString
 ,LoadWeaponModel,src/weapons/weapon_types.cpp,call,_strcmpi
 ,LoadWeaponModel,src/weapons/weapon_types.cpp,call,strcpy
-,LoadWeaponModel,src/weapons/weapon_types.cpp,field_escape,Game::weapons
 ,LoadWeaponModel,src/weapons/weapon_types.cpp,field_escape,WeaponDef::modelName
 ,LoadWeaponModel,src/weapons/weapon_types.cpp,field_maybe_written,WeaponDef::modelName
+,LoadWeaponModel,src/weapons/weapon_types.cpp,field_read,WeaponDef::index
 ,LoadWeaponModel,src/weapons/weapon_types.cpp,field_read,WeaponDef::model
 ,LoadWeaponModel,src/weapons/weapon_types.cpp,field_write,WeaponDef::model
 ,LoadWeaponModel,src/weapons/weapon_types.cpp,field_write,WeaponDef::modelName

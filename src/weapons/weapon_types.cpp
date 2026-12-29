@@ -166,7 +166,7 @@ static void LoadWeaponModel(TdfRecord* parser, WeaponDef* w)
     char model[0x100];
     if (parser->GetFieldString(model, "model", 0x100, g_emptyText) != 0) {
         unsigned char i;
-        unsigned char count = (unsigned char)(w - g_game->weapons);
+        unsigned char count = w->index;
         for (i = 0; i < count; i++) {
             if (_strcmpi(model, g_game->weapons[i].modelName) == 0) {
                 g_game->weapons[count].modelName[0] = 0;

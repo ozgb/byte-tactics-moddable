@@ -6371,7 +6371,7 @@ static const unsigned short kReplayWeaponsWeaponCanReachPosObjReads[] = { 68, 10
 static const unsigned short kReplayWeaponsAllocWeaponArrayAllOf[] = { ROK_PROJECTILE };
 static const unsigned char kReplayWeaponsAllocWeaponArrayWrites[] = { 34 };
 static const unsigned short kReplayWeaponsLoadWeaponTypesAllOf[] = { ROK_WEAPONFIRE, ROK_WEAPONHIT, ROK_WEAPONNAME, ROK_WEAPONLOAD };
-static const unsigned short kReplayWeaponsLoadWeaponTypesObjReads[] = { 216, 225, 250, 254, 255, 766, 908, 909, 910, 911, 945, 1037, 1046, 1070, 1074 };
+static const unsigned short kReplayWeaponsLoadWeaponTypesObjReads[] = { 216, 250, 254, 255, 766, 908, 909, 910, 911, 945, 1037, 1070, 1074 };
 static const unsigned short kReplayWeaponsLoadWeaponTypesObjWrites[] = { 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 254, 255, 584, 730, 731, 766, 908, 909, 910, 911, 945, 1037, 1038, 1039, 1040, 1041, 1042, 1043, 1044, 1045, 1046, 1047, 1048, 1049, 1050, 1051, 1052, 1053, 1054, 1055, 1056, 1057, 1058, 1059, 1060, 1061, 1062, 1063, 1064, 1065, 1066, 1067, 1068, 1069, 1070, 1071, 1072, 1073, 1074 };
 static const unsigned short kReplayWeaponsInitExplosionsAllOf[] = { ROK_DEBRISPIECE, ROK_DEBRISFACE, ROK_GAFLISTS };
 static const unsigned char kReplayWeaponsInitExplosionsReads[] = { 96, 97, 98 };
@@ -6841,7 +6841,7 @@ static const ReplaySlotSets kReplaySlots[] = {
     { "FindTargetableProjectile", SUB_WEAPONS, kReplayWeaponsFindTargetableProjectileReads, 1, nullptr, 0, kReplayWeaponsFindTargetableProjectileObjReads, 18, nullptr, 0, kReplayWeaponsFindTargetableProjectileAllOf, 1, nullptr, 0, 0 },
     { "WeaponCanReachPos", SUB_WEAPONS, kReplayWeaponsWeaponCanReachPosReads, 2, nullptr, 0, kReplayWeaponsWeaponCanReachPosObjReads, 13, nullptr, 0, nullptr, 0, nullptr, 0, 0 },
     { "AllocWeaponArray", SUB_WEAPONS, nullptr, 0, kReplayWeaponsAllocWeaponArrayWrites, 1, nullptr, 0, nullptr, 0, kReplayWeaponsAllocWeaponArrayAllOf, 1, nullptr, 0, 1 },
-    { "LoadWeaponTypes", SUB_WEAPONS, nullptr, 0, nullptr, 0, kReplayWeaponsLoadWeaponTypesObjReads, 15, kReplayWeaponsLoadWeaponTypesObjWrites, 87, kReplayWeaponsLoadWeaponTypesAllOf, 4, nullptr, 0, 1 },
+    { "LoadWeaponTypes", SUB_WEAPONS, nullptr, 0, nullptr, 0, kReplayWeaponsLoadWeaponTypesObjReads, 13, kReplayWeaponsLoadWeaponTypesObjWrites, 87, kReplayWeaponsLoadWeaponTypesAllOf, 4, nullptr, 0, 1 },
     { "InitExplosions", SUB_WEAPONS, kReplayWeaponsInitExplosionsReads, 3, kReplayWeaponsInitExplosionsWrites, 5, kReplayWeaponsInitExplosionsObjReads, 6, kReplayWeaponsInitExplosionsObjWrites, 10, kReplayWeaponsInitExplosionsAllOf, 3, nullptr, 0, 1 },
     { "Apply", SUB_TARGETING, kReplayTargetingApplyReads, 1, nullptr, 0, kReplayTargetingApplyObjReads, 14, kReplayTargetingApplyObjWrites, 7, nullptr, 0, nullptr, 0, 0 },
     { "GetWeaponTargetUnit", SUB_TARGETING, kReplayTargetingGetWeaponTargetUnitReads, 1, nullptr, 0, kReplayTargetingGetWeaponTargetUnitObjReads, 12, kReplayTargetingGetWeaponTargetUnitObjWrites, 6, nullptr, 0, nullptr, 0, 0 },

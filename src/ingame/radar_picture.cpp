@@ -93,9 +93,24 @@ void InitRadar()
     g_game->timer.word.flags.blinkOn = 0;
 }
 
+void __stdcall EnsureMapTileData()
+{
+    LoadMapTileData();
+}
+
+void __stdcall ReleaseMapTileData()
+{
+    FreeMapTileData();
+}
+
+void __stdcall ReleaseWeaponModels()
+{
+    FreeWeaponModels();
+}
+
 void __stdcall EnsureRadarPicture()
 {
-    if (g_game->pictureSurface == 0)
+    if (g_game->pictureSurface == nullptr)
         MakeRadarPicture();
 }
 

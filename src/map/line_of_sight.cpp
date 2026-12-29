@@ -908,23 +908,23 @@ void LoadTntMap()
     g_game->loadProgress = 100;
 }
 
-void __stdcall EnsureMapTileData()
+void __stdcall LoadMapTileData()
 {
     MapSettings* mapSettings = (MapSettings*)((char*)g_game + 0x141fb);
-    if (mapSettings->grid == 0 && g_game->viewWidth != 0) {
+    if (mapSettings->grid == nullptr && g_game->viewWidth != 0) {
         BuildFogGrid(mapSettings);
     }
-    if (mapSettings->sortUnits == 0 && g_game->viewWidth != 0) {
+    if (mapSettings->sortUnits == nullptr && g_game->viewWidth != 0) {
         mapSettings->screenTilesX = g_game->viewWidth / 16;
         mapSettings->screenTilesY = g_game->viewHeight / 16;
         mapSettings->blocksX = g_game->viewWidth / 32;
         mapSettings->blocksY = g_game->viewHeight / 32;
         AllocSortLists(mapSettings);
     }
-    if (mapSettings->mapValues != 0 && mapSettings->iconSet != 0)
+    if (mapSettings->mapValues != nullptr && mapSettings->iconSet != nullptr)
         return;
     const char* name = g_seams.mission->GetNameSlot(1);
-    if (name == 0 || name[0] == 0)
+    if (name == nullptr || name[0] == 0)
         return;
     auto savedProgress = g_game->loadProgress;
     int* tnt = (int*)LoadFileWithProgress(name);
@@ -946,44 +946,44 @@ void __stdcall EnsureMapTileData()
         GameFreeThunk(tnt);
         return;
     }
-    if (mapSettings->mapValues == 0) {
+    if (mapSettings->mapValues == nullptr) {
         int cells = ((width << 4) / 32) * ((height << 4) / 32);
         int* dst = (int*)GameAllocIgnoreTag("TILE MAP", cells * 2);
         mapSettings->mapValues = (unsigned short*)dst;
         memcpy(dst, tileMapSrc, cells * 2);
     }
-    if (mapSettings->iconSet == 0) {
+    if (mapSettings->iconSet == nullptr) {
         unsigned int* set = (unsigned int*)GameAllocIgnoreTag("TILE SET", tileSetCount * 0x400 + 8);
         mapSettings->iconSet = (IconSet*)set;
         *set = tileSetCount;
         mapSettings->iconSet->data = (unsigned char*)mapSettings->iconSet + 8;
         memcpy(mapSettings->iconSet->data, tileSetSrc, tileSetCount * 0x400);
     }
-    if (radarFlag && g_game->radarFrame == 0)
+    if (radarFlag && g_game->radarFrame == nullptr)
         BuildTedRadarFrame(radarData);
     GameFreeThunk(tnt);
 }
 
-void __stdcall ReleaseMapTileData()
+void __stdcall FreeMapTileData()
 {
     MapSettings* mapSettings = (MapSettings*)((char*)g_game + 0x141fb);
     void** gridObject = (void**)mapSettings->grid;
     if (gridObject) {
         operator delete(gridObject[0]);
         operator delete(gridObject);
-        mapSettings->grid = 0;
+        mapSettings->grid = nullptr;
     }
     if (g_game->radarFrame) {
         GameFreeThunk(g_game->radarFrame);
-        g_game->radarFrame = 0;
+        g_game->radarFrame = nullptr;
     }
     if (mapSettings->iconSet) {
         GameFreeThunk((IconSet*)mapSettings->iconSet);
-        mapSettings->iconSet = 0;
+        mapSettings->iconSet = nullptr;
     }
     if (mapSettings->mapValues) {
         GameFreeThunk(mapSettings->mapValues);
-        mapSettings->mapValues = 0;
+        mapSettings->mapValues = nullptr;
     }
 }
 

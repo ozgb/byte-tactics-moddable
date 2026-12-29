@@ -721,8 +721,6 @@ game,harness,shared_write,Vec3::y,6
 game,harness,shared_write,Vec3::z,9
 game,harness,shared_write,WeaponsEventHeader::kind,1
 game,harness,shared_write,WeaponsEventHeader::unit,1
-game,los_radar,call,EnsureMapTileData,1
-game,los_radar,call,ReleaseMapTileData,1
 game,los_radar,indirect,ExpireEyeballs,1
 game,los_radar,indirect,FreeMapResources,1
 game,los_radar,indirect,GetMapCellAtPosition,1
@@ -1139,6 +1137,7 @@ game,presentation,call,EmptyPostSimStepHook_C,1
 game,presentation,call,EmptyPreFrontendInitHook,1
 game,presentation,call,EnableEndMissionButtons,1
 game,presentation,call,EnableKeyCommands,4
+game,presentation,call,EnsureMapTileData,1
 game,presentation,call,EnsureRadarPicture,1
 game,presentation,call,EnterMainMenuState,1
 game,presentation,call,FadeRectangle,1
@@ -1214,6 +1213,8 @@ game,presentation,call,PopUntilNamedLayout,3
 game,presentation,call,ReadCameraPosition,1
 game,presentation,call,RefreshBattleRoomRows,1
 game,presentation,call,RefreshSelectionOrders,1
+game,presentation,call,ReleaseMapTileData,1
+game,presentation,call,ReleaseWeaponModels,1
 game,presentation,call,RemapPaletteToClosestIndices,1
 game,presentation,call,RenderLayer,2
 game,presentation,call,ResetCameraState,1
@@ -1595,7 +1596,6 @@ game,units,shared_write,UnitsReloadType::type,1
 game,units,shared_write,Vec3::x,7
 game,units,shared_write,Vec3::y,7
 game,units,shared_write,Vec3::z,7
-game,weapons,call,ReleaseWeaponModels,1
 game,weapons,indirect,AllocWeaponArray,1
 game,weapons,indirect,FreeExplosions,1
 game,weapons,indirect,FreeWeaponArray,1
@@ -2886,7 +2886,6 @@ los_radar,platform,call,TdfRecord::GetFieldString,1
 los_radar,platform,call,_Destroy,1
 los_radar,platform,call,operator delete,4
 los_radar,platform,call,operator new,3
-los_radar,platform,shared_write,Game::loadProgress,1
 los_radar,platform,shared_write,Point16::x,7
 los_radar,platform,shared_write,Point16::y,7
 los_radar,platform,shared_write,Vec3::x,22
@@ -4666,7 +4665,6 @@ platform,harness,shared_write,g_randomSeed,2
 platform,los_radar,call,LosRadarAttach,1
 platform,los_radar,call,LosRadarShutdown,1
 platform,los_radar,indirect,CmdRadar,1
-platform,los_radar,shared_write,Game::loadProgress,2
 platform,los_radar,shared_write,Game::losTable,1
 platform,los_radar,shared_write,LosRadarSeam::RecordRadarMapped,1
 platform,los_radar,shared_write,LosRadarSeam::RecordRadarUnits,1
@@ -5816,10 +5814,12 @@ presentation,harness,shared_write,Vec3::y,6
 presentation,harness,shared_write,Vec3::z,9
 presentation,harness,shared_write,g_explodedPieces,2
 presentation,los_radar,call,BuildFogTiles,1
+presentation,los_radar,call,FreeMapTileData,1
 presentation,los_radar,call,GetMapCell,1
 presentation,los_radar,call,GetMapCellAtPosition,1
 presentation,los_radar,call,IsFootprintVisible,1
 presentation,los_radar,call,IsUnitVisibleToPlayer,4
+presentation,los_radar,call,LoadMapTileData,1
 presentation,los_radar,call,RecalculateLineOfSight,1
 presentation,los_radar,indirect,IsPointVisible,2
 presentation,los_radar,shared_write,GafFrame::height,3
@@ -6286,6 +6286,7 @@ presentation,units,shared_write,Vec3::z,7
 presentation,weapons,call,DebrisCache::ClearPointers,1
 presentation,weapons,call,DebrisCache::FreeBuffer,1
 presentation,weapons,call,EnsureWeaponModel,1
+presentation,weapons,call,FreeWeaponModels,1
 presentation,weapons,shared_write,Angles16::bank,1
 presentation,weapons,shared_write,Angles16::heading,10
 presentation,weapons,shared_write,Angles16::pitch,6

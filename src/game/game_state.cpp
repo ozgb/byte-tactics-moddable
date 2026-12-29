@@ -70,6 +70,7 @@ void __cdecl LeaveNetGameCallback(int param);
 #include "main_loop.h"
 #include "game_load.h"
 #include "../ingame/build_placement.h"
+#include "../ingame/radar_picture.h"
 
 // FUNCTION: 0x490b30
 void __stdcall SetGameMode(int param)

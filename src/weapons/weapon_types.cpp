@@ -190,7 +190,7 @@ static void LoadWeaponModel(TdfRecord* parser, WeaponDef* w)
 
 void __stdcall EnsureWeaponModel(WeaponDef* w)
 {
-    if (w->model != 0)
+    if (w->model != nullptr)
         return;
     char path[256];
     std::vector<StringRef> files;
@@ -214,18 +214,18 @@ void __stdcall EnsureWeaponModel(WeaponDef* w)
     }
 }
 
-void __stdcall ReleaseWeaponModels()
+void __stdcall FreeWeaponModels()
 {
     for (int i = 0; i < 256; i++) {
         WeaponDef* o = &g_game->weapons[i];
-        if (strlen(o->modelName) != 0 && o->model != 0) {
+        if (strlen(o->modelName) != 0 && o->model != nullptr) {
             if (!LoadDataIsOwn((unsigned)o->model))
                 GameFreeThunk(LoadNative((unsigned)o->model));
         }
     }
     for (int i = 0; i < 256; i++) {
         WeaponDef* o = &g_game->weapons[i];
-        o->model = 0;
+        o->model = nullptr;
         o->modelName[0] = 0;
     }
 }

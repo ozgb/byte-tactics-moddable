@@ -1427,7 +1427,6 @@ LOAD_STEPS = {
                                "`WIND_METEORS_RESET`, and the step runs as the wind phase does (wind_meteors' inbox "
                                "first), on the load stream (`RAND_STREAM_LOAD`)",
     "mission.GetGameType": "nothing",
-    "mission.GetNameSlot": "nothing: the name of the map file, which the engine reads again only when a module left the map's tile data unset (presentation's)",
     "wind_meteors.InitMeteors": "the weapon types of `weapons.LoadWeaponTypes` (the meteor weapon, by name)",
     "los_radar.InitRadar": "nothing of another subsystem",
     "pathfinding.RegionSize": "the engine's map record: the size of the map, which `los_radar.LoadTntMap` set, the "

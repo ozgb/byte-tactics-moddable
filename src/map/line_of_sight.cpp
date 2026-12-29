@@ -656,6 +656,57 @@ struct MapSettings {
 #include "../game/share_commands.h"
 #include "line_of_sight_index.h"
 
+static __forceinline void BuildFogGrid(MapSettings* mapSettings)
+{
+    int mw = g_game->viewWidth;
+    int mh = g_game->viewHeight;
+    mapSettings->screenTilesX = mw / 16;
+    mapSettings->screenTilesY = mh / 16;
+    mapSettings->blocksX = mw / 32;
+    mapSettings->blocksY = mh / 32;
+    int* list = (int*)operator new(0x10);
+    int* obj = 0;
+    if (list != 0) {
+        list[1] = 0;
+        list[2] = 0;
+        list[3] = 0;
+        list[0] = 0;
+        obj = list;
+    }
+    int rb = 2;
+    mapSettings->grid = (MapFogGrid*)obj;
+    int cb = 2;
+    if (mw % 32 != 0)
+        cb = 3;
+    if (mh % 32 != 0)
+        rb = 3;
+    int cols, rows;
+    rows = mapSettings->screenTilesY / 2 + rb;
+    cols = mapSettings->screenTilesX / 2 + cb;
+    obj[1] = cols;
+    obj[2] = rows;
+    operator delete((void*)obj[0]);
+    unsigned int total = (rows * cols + 7U) & 0xfffffff8;
+    obj[3] = total;
+    int buf;
+    if (total != 0)
+        buf = (int)operator new(total * 2);
+    else
+        buf = 0;
+    obj[0] = buf;
+}
+
+static __forceinline void AllocSortLists(MapSettings* mapSettings)
+{
+    int sx = mapSettings->screenTilesX + 0xc;
+    int sy = mapSettings->screenTilesY + 0x20;
+    mapSettings->sortRowCount = sy;
+    mapSettings->sortRowWidth = sx;
+    mapSettings->sortUnits = (int*)GameAllocIgnoreTag("SORT UNIT LIST", sy * sx * 4);
+    mapSettings->sortIndices = (int*)GameAllocIgnoreTag("SORT INDICES", mapSettings->sortRowCount << 2);
+    mapSettings->sortLineCount = (int*)GameAllocIgnoreTag("SORT LINE COUNT", mapSettings->sortRowCount << 1);
+}
+
 // FUNCTION: 0x483610
 void LoadTntMap()
 {
@@ -835,42 +886,7 @@ void LoadTntMap()
     memcpy(mapSettings->iconSet->data, info.tile_set_src, info.tile_set_count * 0x400);
     GameFreeThunk(tnt);
     g_losTables.LoadLosTables();
-    int mw = g_game->viewWidth;
-    int mh = g_game->viewHeight;
-    mapSettings->screenTilesX = mw / 16;
-    mapSettings->screenTilesY = mh / 16;
-    mapSettings->blocksX = mw / 32;
-    mapSettings->blocksY = mh / 32;
-    int* list = (int*)operator new(0x10);
-    int* obj = 0;
-    if (list != 0) {
-        list[1] = 0;
-        list[2] = 0;
-        list[3] = 0;
-        list[0] = 0;
-        obj = list;
-    }
-    int rb = 2;
-    mapSettings->grid = (MapFogGrid*)obj;
-    a.n = 2;
-    if (mw % 32 != 0)
-        a.n = 3;
-    if (mh % 32 != 0)
-        rb = 3;
-    int cols, rows;
-    rows = mapSettings->screenTilesY / 2 + rb;
-    cols = mapSettings->screenTilesX / 2 + a.n;
-    obj[1] = cols;
-    obj[2] = rows;
-    operator delete((void*)obj[0]);
-    unsigned int total = (rows * cols + 7U) & 0xfffffff8;
-    obj[3] = total;
-    int buf;
-    if (total != 0)
-        buf = (int)operator new(total * 2);
-    else
-        buf = 0;
-    obj[0] = buf;
+    BuildFogGrid(mapSettings);
     g_game->mapFlags_14281.raw &= 0xfff7;
     b.p.x = 0;
     b.p.y = 0;
@@ -885,17 +901,90 @@ void LoadTntMap()
     int* mapped = (int*)SimAllocTagged("MAPPED MEMORY", half);
     mapSettings->visibilityMask = (unsigned short*)mapped;
     memset(mapped, 0, half);
-    int sx = mapSettings->screenTilesX + 0xc;
-    int sy = mapSettings->screenTilesY + 0x20;
-    mapSettings->sortRowCount = sy;
-    mapSettings->sortRowWidth = sx;
-    mapSettings->sortUnits = (int*)GameAllocIgnoreTag("SORT UNIT LIST", sy * sx * 4);
-    mapSettings->sortIndices = (int*)GameAllocIgnoreTag("SORT INDICES", mapSettings->sortRowCount << 2);
-    mapSettings->sortLineCount = (int*)GameAllocIgnoreTag("SORT LINE COUNT", mapSettings->sortRowCount << 1);
+    AllocSortLists(mapSettings);
     g_seams.features->StampFeatureMetal();
     g_game->count_14277 = 0;
     g_game->eyes = (Eye*)SimAllocTagged("EYEBALL MEMORY", kEyeCapacity * sizeof(Eye));
     g_game->loadProgress = 100;
+}
+
+void __stdcall EnsureMapTileData()
+{
+    MapSettings* mapSettings = (MapSettings*)((char*)g_game + 0x141fb);
+    if (mapSettings->grid == 0 && g_game->viewWidth != 0) {
+        BuildFogGrid(mapSettings);
+    }
+    if (mapSettings->sortUnits == 0 && g_game->viewWidth != 0) {
+        mapSettings->screenTilesX = g_game->viewWidth / 16;
+        mapSettings->screenTilesY = g_game->viewHeight / 16;
+        mapSettings->blocksX = g_game->viewWidth / 32;
+        mapSettings->blocksY = g_game->viewHeight / 32;
+        AllocSortLists(mapSettings);
+    }
+    if (mapSettings->mapValues != 0 && mapSettings->iconSet != 0)
+        return;
+    const char* name = g_seams.mission->GetNameSlot(1);
+    if (name == 0 || name[0] == 0)
+        return;
+    auto savedProgress = g_game->loadProgress;
+    int* tnt = (int*)LoadFileWithProgress(name);
+    g_game->loadProgress = savedProgress;
+    int width = tnt[1];
+    int height = tnt[2];
+    int tileSetCount = tnt[6];
+    int* tileSetSrc = (int*)(tnt[5] + (int)tnt);
+    int* tileMapSrc = (int*)(tnt[3] + (int)tnt);
+    int radarFlag;
+    unsigned short* radarData;
+    if (tnt[0] == 0x1020) {
+        radarFlag = tnt[0xf] & 1;
+        radarData = (unsigned short*)(tnt[0xe] + (int)tnt);
+    } else if (tnt[0] == 0x2000) {
+        radarFlag = tnt[0xb] & 1;
+        radarData = (unsigned short*)(tnt[10] + (int)tnt);
+    } else {
+        GameFreeThunk(tnt);
+        return;
+    }
+    if (mapSettings->mapValues == 0) {
+        int cells = ((width << 4) / 32) * ((height << 4) / 32);
+        int* dst = (int*)GameAllocIgnoreTag("TILE MAP", cells * 2);
+        mapSettings->mapValues = (unsigned short*)dst;
+        memcpy(dst, tileMapSrc, cells * 2);
+    }
+    if (mapSettings->iconSet == 0) {
+        unsigned int* set = (unsigned int*)GameAllocIgnoreTag("TILE SET", tileSetCount * 0x400 + 8);
+        mapSettings->iconSet = (IconSet*)set;
+        *set = tileSetCount;
+        mapSettings->iconSet->data = (unsigned char*)mapSettings->iconSet + 8;
+        memcpy(mapSettings->iconSet->data, tileSetSrc, tileSetCount * 0x400);
+    }
+    if (radarFlag && g_game->radarFrame == 0)
+        BuildTedRadarFrame(radarData);
+    GameFreeThunk(tnt);
+}
+
+void __stdcall ReleaseMapTileData()
+{
+    MapSettings* mapSettings = (MapSettings*)((char*)g_game + 0x141fb);
+    void** gridObject = (void**)mapSettings->grid;
+    if (gridObject) {
+        operator delete(gridObject[0]);
+        operator delete(gridObject);
+        mapSettings->grid = 0;
+    }
+    if (g_game->radarFrame) {
+        GameFreeThunk(g_game->radarFrame);
+        g_game->radarFrame = 0;
+    }
+    if (mapSettings->iconSet) {
+        GameFreeThunk((IconSet*)mapSettings->iconSet);
+        mapSettings->iconSet = 0;
+    }
+    if (mapSettings->mapValues) {
+        GameFreeThunk(mapSettings->mapValues);
+        mapSettings->mapValues = 0;
+    }
 }
 
 // FUNCTION: 0x483dd0

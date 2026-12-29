@@ -1857,6 +1857,8 @@ void __stdcall DrawProjectiles(void* surface)
                     Angles16 rot = p->angles;
                     rot.heading += 0x8000;
                     rot.pitch += 0x8000;
+                    if (type->model == 0)
+                        EnsureWeaponModel(type);
                     DrawModel3doProjected(surface, &sp, LoadNative((unsigned)type->model), &rot);
                     ModelChildView* s = (ModelChildView*)LoadNative((unsigned)type->model);
                     if (0 != s->child && p->time > time) {
@@ -1885,6 +1887,8 @@ void __stdcall DrawProjectiles(void* surface)
                     Angles16 rot3;
                     if (HarnessTestMode())
                         memset(&rot3, 0, sizeof(rot3));
+                    if (type->model == 0)
+                        EnsureWeaponModel(type);
                     DrawModel3doProjected(surface, &sp, LoadNative((unsigned)type->model), &rot3);
                 } else if (type->shotKind == 4) {
                     if (type->colour < 0xff) {
@@ -1928,6 +1932,8 @@ void __stdcall DrawProjectiles(void* surface)
                     int sy = (int)*(short*)((char*)&sp + 10) - ((unsigned short)p->groundHeightAvg >> 1) + 0x20;
                     int sx = (int)*(short*)((char*)&sp + 2) + 0x80;
                     DrawFrameBlended(surface, frame0, sx, sy);
+                    if (type->model == 0)
+                        EnsureWeaponModel(type);
                     DrawModel3doProjected(surface, &sp, LoadNative((unsigned)type->model), &p->angles);
                 } else if (type->shotKind == 7) {
                     unsigned int color = g_game->colors_dcb[type->colour];

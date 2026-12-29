@@ -506,6 +506,7 @@ void LoadBattleAssets()
     g_seams.weapons->AllocWeaponArray();
     g_seams.weapons->LoadWeaponTypes();
     g_seams.los_radar->LoadTntMap();
+    EnsureMapTileData();
     ResetCameraState();
     g_seams.units->LoadUnitTypes();
     g_seams.units->LoadDownloadMenus();
@@ -529,6 +530,7 @@ void LoadBattleAssets()
     g_game->carry = 0;
     g_seams.wind_meteors->InitMeteors();
     g_seams.los_radar->InitRadar();
+    EnsureRadarPicture();
     PathMapInfo mapInfo;
     mapInfo.width = g_game->width;
     mapInfo.height = g_game->height;
@@ -645,6 +647,7 @@ void ShutdownIngameSystems()
         SimFree(playersRegion);
     g_seams.los_radar->FreeRadar();
     g_seams.los_radar->FreeMapResources();
+    ReleaseMapTileData();
     GameFreeThunk((int*)g_game->assemPoints);
     GameFreeThunk((int*)g_game->projected);
     GameFreeThunk((int*)g_game->xform);
@@ -654,6 +657,7 @@ void ShutdownIngameSystems()
     g_seams.units->FreeDownloadMenus();
     g_seams.units->FreeUnitTypes();
     g_seams.weapons->FreeWeaponTypes();
+    ReleaseWeaponModels();
     FreeTextureGafs();
     g_seams.weapons->FreeWeaponArray();
     g_seams.units->FreeMovementClasses();

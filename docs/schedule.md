@@ -86,27 +86,28 @@ a subsystem's own interface, and the core calls each in this order. There is no 
 | 4 | `weapons.AllocWeaponArray` | nothing: it allocates the table of projectiles |
 | 5 | `weapons.LoadWeaponTypes` | nothing of another subsystem: it reads the weapon definitions, and it reads `gamedata\allsound.tdf` itself to number the sounds of the weapon types (below) |
 | 6 | `los_radar.LoadTntMap` | the feature definitions `features.LoadFeatureFileList` read: it loads, in order, each feature type the map file names (after `features.InitFeatureAnimPool`, it calls `features.LoadFeatureType` with each name of the map file's list, in the file's order, whether or not an earlier name is the same), then `features.PlaceMissionFeatures` places the mission's features (loading the types the map did not name, inside that call), and a feature type's burn weapon is looked up in the weapon types of `weapons.LoadWeaponTypes`. It reads the mission's parameters (wind, gravity, tides, surface metal) and publishes the wind limits (`WIND_METEORS_LIMITS`) and the map's features (`FEATURES_PLACE`; it takes the branch of no saved game, as every step does), from `engine` in the game and from `los_radar`'s own outbox in a module. Its calls of `features.InitFeatureAnimPool` (before the first `features.LoadFeatureType`), `features.PlaceMissionFeatures` (after the last placing), `map.AllocateBuckets` (after the line of sight tables, before the grid) and `features.StampFeatureMetal` (after the mapped memory, before the eyeball memory) are imports of a module, which the host answers by running that subsystem's slot at that place |
-| 7 | `units.LoadUnitTypes` | the weapon types of `weapons.LoadWeaponTypes` (each unit type's three weapons and its explosion and self-destruct weapons, by name) and the feature definitions of `features.LoadFeatureFileList` (each unit type's corpse, loaded as a feature type after the map's). It also loads the movement classes, and it reads the names of the records of `gamedata\sound.tdf` itself, in the file's order, to turn each unit type's `soundcategory` into a number (no step makes them: the sound loader's table is the presentation's) |
-| 8 | `units.LoadDownloadMenus` | nothing of another subsystem: it matches the build menus to units' own types |
-| 9 | `units.AllocateUnitMemory` | nothing of another subsystem: it allocates the unit slots, 10 times the units a player may have, and one more |
-| 10 | `features.ResolveFeatureLinks` | the feature types `los_radar.LoadTntMap` and `units.LoadUnitTypes` loaded, in index order: for each it loads the dead, reclaimed and burnt types its definition names, which are then resolved in turn, so the index of every feature type follows from the order of these three steps. A type it loads looks up its burn weapon in the weapon types of `weapons.LoadWeaponTypes` |
-| 11 | `features.FreeFeatureFileList` | nothing: the feature definitions are freed |
-| 12 | `units.GetMovementLimits` | nothing of another subsystem: it returns the limits of the movement classes `units.LoadUnitTypes` loaded, which the engine passes to `map.BuildAllPassMaps` |
-| 13 | `map.BuildAllPassMaps` | the limits `units.GetMovementLimits` returned; the map cells `los_radar.LoadTntMap` made (their heights, the sea level and the feature on each cell); and whether each feature type blocks, of the types `los_radar.LoadTntMap`, `units.LoadUnitTypes` and `features.ResolveFeatureLinks` loaded |
-| 14 | `wind_meteors.UpdateWind` | the wind limits `los_radar.LoadTntMap` published. Just before it the engine publishes `WIND_METEORS_RESET`, and the step runs as the wind phase does (wind_meteors' inbox first), on the load stream (`RAND_STREAM_LOAD`) |
-| 15 | `mission.GetGameType` | nothing |
-| 16 | `wind_meteors.InitMeteors` | the weapon types of `weapons.LoadWeaponTypes` (the meteor weapon, by name) |
-| 17 | `los_radar.InitRadar` | nothing of another subsystem |
-| 18 | `pathfinding.RegionSize` | the engine's map record: the size of the map, which `los_radar.LoadTntMap` set, the unit slots of `units.AllocateUnitMemory`, and the number of movement classes, which the engine counts through `MoveClass` of `PathWorldView` over the classes `units.LoadUnitTypes` loaded |
-| 19 | `economy.RegionSize` | the unit slots of `units.AllocateUnitMemory` |
-| 20 | `players.RegionSize` | nothing |
-| 21 | `los_radar.RegionSize` | the unit slots of `units.AllocateUnitMemory`. The engine then grows the state block by what each region of these four steps needs beyond the one 3.1c's module asks for |
-| 22 | `economy.Init` | nothing: it takes its region |
-| 23 | `los_radar.Init` | nothing: it takes its region |
-| 24 | `players.Init` | nothing: it takes its region |
-| 25 | `players.InitPlayers` | for each player slot in use, ai's records (`ai.CreateSquads`, `ai.CreateSquadManager`, `ai.CreatePlayerAI`), which read the unit types of `units.LoadUnitTypes` and the size of the map, and the per-player indexes of units and los_radar (`units.CreateFactoryIndex`, `los_radar.CreateUnitIndex`); then the mission's AI script runs as commands, and ai reads the weight scripts of each active computer player |
-| 26 | `pathfinding.Init` | the map record of `pathfinding.RegionSize` |
-| 27 | `weapons.InitExplosions` | nothing of another subsystem; it makes the load's draws from the load stream (below) |
+| 7 | `mission.GetNameSlot` | nothing: the name of the map file, which the engine reads again only when a module left the map's tile data unset (presentation's) |
+| 8 | `units.LoadUnitTypes` | the weapon types of `weapons.LoadWeaponTypes` (each unit type's three weapons and its explosion and self-destruct weapons, by name) and the feature definitions of `features.LoadFeatureFileList` (each unit type's corpse, loaded as a feature type after the map's). It also loads the movement classes, and it reads the names of the records of `gamedata\sound.tdf` itself, in the file's order, to turn each unit type's `soundcategory` into a number (no step makes them: the sound loader's table is the presentation's) |
+| 9 | `units.LoadDownloadMenus` | nothing of another subsystem: it matches the build menus to units' own types |
+| 10 | `units.AllocateUnitMemory` | nothing of another subsystem: it allocates the unit slots, 10 times the units a player may have, and one more |
+| 11 | `features.ResolveFeatureLinks` | the feature types `los_radar.LoadTntMap` and `units.LoadUnitTypes` loaded, in index order: for each it loads the dead, reclaimed and burnt types its definition names, which are then resolved in turn, so the index of every feature type follows from the order of these three steps. A type it loads looks up its burn weapon in the weapon types of `weapons.LoadWeaponTypes` |
+| 12 | `features.FreeFeatureFileList` | nothing: the feature definitions are freed |
+| 13 | `units.GetMovementLimits` | nothing of another subsystem: it returns the limits of the movement classes `units.LoadUnitTypes` loaded, which the engine passes to `map.BuildAllPassMaps` |
+| 14 | `map.BuildAllPassMaps` | the limits `units.GetMovementLimits` returned; the map cells `los_radar.LoadTntMap` made (their heights, the sea level and the feature on each cell); and whether each feature type blocks, of the types `los_radar.LoadTntMap`, `units.LoadUnitTypes` and `features.ResolveFeatureLinks` loaded |
+| 15 | `wind_meteors.UpdateWind` | the wind limits `los_radar.LoadTntMap` published. Just before it the engine publishes `WIND_METEORS_RESET`, and the step runs as the wind phase does (wind_meteors' inbox first), on the load stream (`RAND_STREAM_LOAD`) |
+| 16 | `mission.GetGameType` | nothing |
+| 17 | `wind_meteors.InitMeteors` | the weapon types of `weapons.LoadWeaponTypes` (the meteor weapon, by name) |
+| 18 | `los_radar.InitRadar` | nothing of another subsystem |
+| 19 | `pathfinding.RegionSize` | the engine's map record: the size of the map, which `los_radar.LoadTntMap` set, the unit slots of `units.AllocateUnitMemory`, and the number of movement classes, which the engine counts through `MoveClass` of `PathWorldView` over the classes `units.LoadUnitTypes` loaded |
+| 20 | `economy.RegionSize` | the unit slots of `units.AllocateUnitMemory` |
+| 21 | `players.RegionSize` | nothing |
+| 22 | `los_radar.RegionSize` | the unit slots of `units.AllocateUnitMemory`. The engine then grows the state block by what each region of these four steps needs beyond the one 3.1c's module asks for |
+| 23 | `economy.Init` | nothing: it takes its region |
+| 24 | `los_radar.Init` | nothing: it takes its region |
+| 25 | `players.Init` | nothing: it takes its region |
+| 26 | `players.InitPlayers` | for each player slot in use, ai's records (`ai.CreateSquads`, `ai.CreateSquadManager`, `ai.CreatePlayerAI`), which read the unit types of `units.LoadUnitTypes` and the size of the map, and the per-player indexes of units and los_radar (`units.CreateFactoryIndex`, `los_radar.CreateUnitIndex`); then the mission's AI script runs as commands, and ai reads the weight scripts of each active computer player |
+| 27 | `pathfinding.Init` | the map record of `pathfinding.RegionSize` |
+| 28 | `weapons.InitExplosions` | nothing of another subsystem; it makes the load's draws from the load stream (below) |
 
 ### Draws from the load stream
 

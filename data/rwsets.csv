@@ -9566,22 +9566,18 @@ address,function,file,kind,target
 0x42e310,LoadWeaponTypes,src/weapons/weapon_types.cpp,field_write,WeaponDef::name
 0x42e310,LoadWeaponTypes,src/weapons/weapon_types.cpp,function,
 0x42e310,LoadWeaponTypes,src/weapons/weapon_types.cpp,global_read,g_game
-0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,call,BindModelTextures
 0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,call,BlockVector::Begin
 0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,call,BlockVector::End
 0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,call,BlockVector::Insert
-0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,call,BuildDataPath
 0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,call,DamageTable::LowerBound
 0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,call,DamageTableEntry::~DamageTableEntry
-0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,call,FatalError
 0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,call,FindGafEntry
-0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,call,Load3do
 0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,call,LoadAddress
 0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,call,LoadAnimGaf
 0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,call,LoadDataAttached
 0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,call,LoadDataCopyText
 0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,call,LoadDataStoreByte
-0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,call,MirrorObject
+0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,call,LoadWeaponModel
 0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,call,Ne
 0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,call,RestoreDamageNames
 0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,call,SetWeaponFireHandler
@@ -9604,19 +9600,15 @@ address,function,file,kind,target
 0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,deref_write,*int
 0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,field_escape,DamageTableEntry::value
 0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,field_escape,Game::weapons
-0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,field_escape,WeaponDef::modelName
 0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,field_maybe_written,DamageTable::v
 0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,field_maybe_written,DamageTableEntry::name
 0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,field_maybe_written,WeaponDef::description
-0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,field_maybe_written,WeaponDef::modelName
 0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,field_maybe_written,WeaponDef::name
 0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,field_read,DamageTableEntry::name
 0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,field_read,MissionParams::lavaWorld
 0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,field_read,MissionSeam::GetMissionParams
 0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,field_read,Seams::mission
 0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,field_read,StringRef::ptr
-0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,field_read,WeaponDef::index
-0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,field_read,WeaponDef::model
 0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,field_read,WeaponDef::table
 0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,field_write,<anon>::ballistic
 0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,field_write,<anon>::beamWeapon
@@ -9669,8 +9661,6 @@ address,function,file,kind,target
 0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,field_write,WeaponDef::lifeRand
 0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,field_write,WeaponDef::lifetime
 0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,field_write,WeaponDef::metalPerShot
-0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,field_write,WeaponDef::model
-0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,field_write,WeaponDef::modelName
 0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,field_write,WeaponDef::pitch
 0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,field_write,WeaponDef::pitchTolerance
 0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,field_write,WeaponDef::range
@@ -21046,24 +21036,12 @@ address,function,file,kind,target
 0x466780,BuildRadarPicture,src/ingame/radar_picture.cpp,global_maybe_written,g_radarPicTempName
 0x466780,BuildRadarPicture,src/ingame/radar_picture.cpp,global_maybe_written,g_radarPictureName
 0x466780,BuildRadarPicture,src/ingame/radar_picture.cpp,global_read,g_game
-0x4669b0,InitRadar,src/ingame/radar_picture.cpp,call,AllocSurface
-0x4669b0,InitRadar,src/ingame/radar_picture.cpp,call,BuildRadarPicture
-0x4669b0,InitRadar,src/ingame/radar_picture.cpp,deref_read,*short
-0x4669b0,InitRadar,src/ingame/radar_picture.cpp,field_read,<anon>::v
+0x4669b0,InitRadar,src/ingame/radar_picture.cpp,call,MakeRadarPicture
 0x4669b0,InitRadar,src/ingame/radar_picture.cpp,field_write,<anon>::blinkOn
 0x4669b0,InitRadar,src/ingame/radar_picture.cpp,field_write,<anon>::blinkTimer
 0x4669b0,InitRadar,src/ingame/radar_picture.cpp,field_write,<anon>::mapChanged
-0x4669b0,InitRadar,src/ingame/radar_picture.cpp,field_write,Game::finalSurface
-0x4669b0,InitRadar,src/ingame/radar_picture.cpp,field_write,Game::mappedSurface
-0x4669b0,InitRadar,src/ingame/radar_picture.cpp,field_write,Game::viewBottom
-0x4669b0,InitRadar,src/ingame/radar_picture.cpp,field_write,Game::viewLeft
-0x4669b0,InitRadar,src/ingame/radar_picture.cpp,field_write,Game::viewRight
-0x4669b0,InitRadar,src/ingame/radar_picture.cpp,field_write,Game::viewTop
 0x4669b0,InitRadar,src/ingame/radar_picture.cpp,function,
-0x4669b0,InitRadar,src/ingame/radar_picture.cpp,global_maybe_written,g_radarFinalName
-0x4669b0,InitRadar,src/ingame/radar_picture.cpp,global_maybe_written,g_radarMappedName
 0x4669b0,InitRadar,src/ingame/radar_picture.cpp,global_read,g_game
-0x4669b0,InitRadar,src/ingame/radar_picture.cpp,member_read,Game::dim
 0x4669b0,InitRadar,src/ingame/radar_picture.cpp,member_write,RadarTimer::word
 0x466aa0,FreeRadar,src/ingame/radar.cpp,call,FreeSurface
 0x466aa0,FreeRadar,src/ingame/radar.cpp,field_read,Game::finalSurface
@@ -26284,7 +26262,9 @@ address,function,file,kind,target
 0x4833b0,ClearBorderFeatures,src/map/line_of_sight.cpp,global_read,g_game
 0x4833b0,ClearBorderFeatures,src/map/line_of_sight.cpp,global_read,g_seams
 0x4833b0,ClearBorderFeatures,src/map/line_of_sight.cpp,indirect_call,indirect via void (*)(MissionParams *) __attribute__((stdcall)) [MissionSeam::GetMissionParams]
+0x483610,LoadTntMap,src/map/line_of_sight.cpp,call,AllocSortLists
 0x483610,LoadTntMap,src/map/line_of_sight.cpp,call,BuildDerivedLayers
+0x483610,LoadTntMap,src/map/line_of_sight.cpp,call,BuildFogGrid
 0x483610,LoadTntMap,src/map/line_of_sight.cpp,call,BuildTedRadarFrame
 0x483610,LoadTntMap,src/map/line_of_sight.cpp,call,ClearBorderFeatures
 0x483610,LoadTntMap,src/map/line_of_sight.cpp,call,FatalError
@@ -26301,14 +26281,11 @@ address,function,file,kind,target
 0x483610,LoadTntMap,src/map/line_of_sight.cpp,call,memcpy
 0x483610,LoadTntMap,src/map/line_of_sight.cpp,call,memset
 0x483610,LoadTntMap,src/map/line_of_sight.cpp,call,operator Cell *
-0x483610,LoadTntMap,src/map/line_of_sight.cpp,call,operator delete
-0x483610,LoadTntMap,src/map/line_of_sight.cpp,call,operator new
 0x483610,LoadTntMap,src/map/line_of_sight.cpp,call,operator=
 0x483610,LoadTntMap,src/map/line_of_sight.cpp,call,sprintf
 0x483610,LoadTntMap,src/map/line_of_sight.cpp,deref_read,*int
 0x483610,LoadTntMap,src/map/line_of_sight.cpp,deref_read,*unsigned char
 0x483610,LoadTntMap,src/map/line_of_sight.cpp,deref_read,*unsigned short
-0x483610,LoadTntMap,src/map/line_of_sight.cpp,deref_write,*int
 0x483610,LoadTntMap,src/map/line_of_sight.cpp,deref_write,*unsigned char
 0x483610,LoadTntMap,src/map/line_of_sight.cpp,deref_write,*unsigned int
 0x483610,LoadTntMap,src/map/line_of_sight.cpp,deref_write,*unsigned short
@@ -26321,8 +26298,6 @@ address,function,file,kind,target
 0x483610,LoadTntMap,src/map/line_of_sight.cpp,field_read,Game::cells
 0x483610,LoadTntMap,src/map/line_of_sight.cpp,field_read,Game::height
 0x483610,LoadTntMap,src/map/line_of_sight.cpp,field_read,Game::pendingSaveStore
-0x483610,LoadTntMap,src/map/line_of_sight.cpp,field_read,Game::viewHeight
-0x483610,LoadTntMap,src/map/line_of_sight.cpp,field_read,Game::viewWidth
 0x483610,LoadTntMap,src/map/line_of_sight.cpp,field_read,Game::width
 0x483610,LoadTntMap,src/map/line_of_sight.cpp,field_read,IconSet::data
 0x483610,LoadTntMap,src/map/line_of_sight.cpp,field_read,MapSettings::baseX
@@ -26330,9 +26305,6 @@ address,function,file,kind,target
 0x483610,LoadTntMap,src/map/line_of_sight.cpp,field_read,MapSettings::cells
 0x483610,LoadTntMap,src/map/line_of_sight.cpp,field_read,MapSettings::height
 0x483610,LoadTntMap,src/map/line_of_sight.cpp,field_read,MapSettings::iconSet
-0x483610,LoadTntMap,src/map/line_of_sight.cpp,field_read,MapSettings::screenTilesX
-0x483610,LoadTntMap,src/map/line_of_sight.cpp,field_read,MapSettings::screenTilesY
-0x483610,LoadTntMap,src/map/line_of_sight.cpp,field_read,MapSettings::sortRowCount
 0x483610,LoadTntMap,src/map/line_of_sight.cpp,field_read,MapSettings::width
 0x483610,LoadTntMap,src/map/line_of_sight.cpp,field_read,MapViewFlags::raw
 0x483610,LoadTntMap,src/map/line_of_sight.cpp,field_read,MissionParams::gravity
@@ -26370,22 +26342,12 @@ address,function,file,kind,target
 0x483610,LoadTntMap,src/map/line_of_sight.cpp,field_write,IconSet::data
 0x483610,LoadTntMap,src/map/line_of_sight.cpp,field_write,MapSettings::baseX
 0x483610,LoadTntMap,src/map/line_of_sight.cpp,field_write,MapSettings::baseY
-0x483610,LoadTntMap,src/map/line_of_sight.cpp,field_write,MapSettings::blocksX
-0x483610,LoadTntMap,src/map/line_of_sight.cpp,field_write,MapSettings::blocksY
 0x483610,LoadTntMap,src/map/line_of_sight.cpp,field_write,MapSettings::cells
-0x483610,LoadTntMap,src/map/line_of_sight.cpp,field_write,MapSettings::grid
 0x483610,LoadTntMap,src/map/line_of_sight.cpp,field_write,MapSettings::height
 0x483610,LoadTntMap,src/map/line_of_sight.cpp,field_write,MapSettings::iconSet
 0x483610,LoadTntMap,src/map/line_of_sight.cpp,field_write,MapSettings::mapValues
 0x483610,LoadTntMap,src/map/line_of_sight.cpp,field_write,MapSettings::rise
-0x483610,LoadTntMap,src/map/line_of_sight.cpp,field_write,MapSettings::screenTilesX
-0x483610,LoadTntMap,src/map/line_of_sight.cpp,field_write,MapSettings::screenTilesY
 0x483610,LoadTntMap,src/map/line_of_sight.cpp,field_write,MapSettings::seaLevel
-0x483610,LoadTntMap,src/map/line_of_sight.cpp,field_write,MapSettings::sortIndices
-0x483610,LoadTntMap,src/map/line_of_sight.cpp,field_write,MapSettings::sortLineCount
-0x483610,LoadTntMap,src/map/line_of_sight.cpp,field_write,MapSettings::sortRowCount
-0x483610,LoadTntMap,src/map/line_of_sight.cpp,field_write,MapSettings::sortRowWidth
-0x483610,LoadTntMap,src/map/line_of_sight.cpp,field_write,MapSettings::sortUnits
 0x483610,LoadTntMap,src/map/line_of_sight.cpp,field_write,MapSettings::tidal
 0x483610,LoadTntMap,src/map/line_of_sight.cpp,field_write,MapSettings::visibilityMask
 0x483610,LoadTntMap,src/map/line_of_sight.cpp,field_write,MapSettings::width
@@ -29910,6 +29872,8 @@ address,function,file,kind,target
 0x4917d0,LoadBattleAssets,src/game/game_state.cpp,call,DefaultLosRadarSeam
 0x4917d0,LoadBattleAssets,src/game/game_state.cpp,call,DefaultPathfindingSeam
 0x4917d0,LoadBattleAssets,src/game/game_state.cpp,call,DefaultPlayersSeam
+0x4917d0,LoadBattleAssets,src/game/game_state.cpp,call,EnsureMapTileData
+0x4917d0,LoadBattleAssets,src/game/game_state.cpp,call,EnsureRadarPicture
 0x4917d0,LoadBattleAssets,src/game/game_state.cpp,call,GameAllocIgnoreTag
 0x4917d0,LoadBattleAssets,src/game/game_state.cpp,call,GetTicks
 0x4917d0,LoadBattleAssets,src/game/game_state.cpp,call,InitCommands
@@ -30074,6 +30038,8 @@ address,function,file,kind,target
 0x491b60,ShutdownIngameSystems,src/game/game_state.cpp,call,FreeTextureGafs
 0x491b60,ShutdownIngameSystems,src/game/game_state.cpp,call,GameFreeThunk
 0x491b60,ShutdownIngameSystems,src/game/game_state.cpp,call,HarnessSoundEvent
+0x491b60,ShutdownIngameSystems,src/game/game_state.cpp,call,ReleaseMapTileData
+0x491b60,ShutdownIngameSystems,src/game/game_state.cpp,call,ReleaseWeaponModels
 0x491b60,ShutdownIngameSystems,src/game/game_state.cpp,call,SimFree
 0x491b60,ShutdownIngameSystems,src/game/game_state.cpp,call,Sound::SetTrackCategory
 0x491b60,ShutdownIngameSystems,src/game/game_state.cpp,call,Sound::StopCdAudio
@@ -32647,6 +32613,7 @@ address,function,file,kind,target
 0x49be60,DrawProjectiles,src/weapons/weapons.cpp,call,DrawLens
 0x49be60,DrawProjectiles,src/weapons/weapons.cpp,call,DrawLine
 0x49be60,DrawProjectiles,src/weapons/weapons.cpp,call,DrawModel3doProjected
+0x49be60,DrawProjectiles,src/weapons/weapons.cpp,call,EnsureWeaponModel
 0x49be60,DrawProjectiles,src/weapons/weapons.cpp,call,GetGafFrame
 0x49be60,DrawProjectiles,src/weapons/weapons.cpp,call,GetGafFrameCount
 0x49be60,DrawProjectiles,src/weapons/weapons.cpp,call,HarnessTestMode
@@ -43836,6 +43803,16 @@ address,function,file,kind,target
 ,AllocSite::~AllocSite,src/state/alloc_hooks.h,function,
 ,AllocSite::~AllocSite,src/state/alloc_hooks.h,global_read,g_allocHooks
 ,AllocSite::~AllocSite,src/state/alloc_hooks.h,indirect_call,indirect via void (*const)() __attribute__((cdecl)) [AllocHooks::leave]
+,AllocSortLists,src/map/line_of_sight.cpp,call,GameAllocIgnoreTag
+,AllocSortLists,src/map/line_of_sight.cpp,field_read,MapSettings::screenTilesX
+,AllocSortLists,src/map/line_of_sight.cpp,field_read,MapSettings::screenTilesY
+,AllocSortLists,src/map/line_of_sight.cpp,field_read,MapSettings::sortRowCount
+,AllocSortLists,src/map/line_of_sight.cpp,field_write,MapSettings::sortIndices
+,AllocSortLists,src/map/line_of_sight.cpp,field_write,MapSettings::sortLineCount
+,AllocSortLists,src/map/line_of_sight.cpp,field_write,MapSettings::sortRowCount
+,AllocSortLists,src/map/line_of_sight.cpp,field_write,MapSettings::sortRowWidth
+,AllocSortLists,src/map/line_of_sight.cpp,field_write,MapSettings::sortUnits
+,AllocSortLists,src/map/line_of_sight.cpp,function,
 ,AllocTarget,src/harness/display_replay.cpp,call,BaseName
 ,AllocTarget,src/harness/display_replay.cpp,call,DlRegisterSurface
 ,AllocTarget,src/harness/display_replay.cpp,call,DlSettle
@@ -44718,6 +44695,21 @@ address,function,file,kind,target
 ,BuildDataPathImport,src/wasm/module_glue.cpp,field_read,ModuleMemory::size
 ,BuildDataPathImport,src/wasm/module_glue.cpp,field_read,wasmtime_val_raw::i32
 ,BuildDataPathImport,src/wasm/module_glue.cpp,function,
+,BuildFogGrid,src/map/line_of_sight.cpp,call,operator delete
+,BuildFogGrid,src/map/line_of_sight.cpp,call,operator new
+,BuildFogGrid,src/map/line_of_sight.cpp,deref_read,*int
+,BuildFogGrid,src/map/line_of_sight.cpp,deref_write,*int
+,BuildFogGrid,src/map/line_of_sight.cpp,field_read,Game::viewHeight
+,BuildFogGrid,src/map/line_of_sight.cpp,field_read,Game::viewWidth
+,BuildFogGrid,src/map/line_of_sight.cpp,field_read,MapSettings::screenTilesX
+,BuildFogGrid,src/map/line_of_sight.cpp,field_read,MapSettings::screenTilesY
+,BuildFogGrid,src/map/line_of_sight.cpp,field_write,MapSettings::blocksX
+,BuildFogGrid,src/map/line_of_sight.cpp,field_write,MapSettings::blocksY
+,BuildFogGrid,src/map/line_of_sight.cpp,field_write,MapSettings::grid
+,BuildFogGrid,src/map/line_of_sight.cpp,field_write,MapSettings::screenTilesX
+,BuildFogGrid,src/map/line_of_sight.cpp,field_write,MapSettings::screenTilesY
+,BuildFogGrid,src/map/line_of_sight.cpp,function,
+,BuildFogGrid,src/map/line_of_sight.cpp,global_read,g_game
 ,BuildMissionNameList,src/frontend/campaign_menu.cpp,call,GameAllocIgnoreTag
 ,BuildMissionNameList,src/frontend/campaign_menu.cpp,call,SkipTextLines
 ,BuildMissionNameList,src/frontend/campaign_menu.cpp,call,strcpy
@@ -48725,6 +48717,43 @@ address,function,file,kind,target
 ,EnsureFactoryIndex,src/units/factory_index.cpp,global_read,g_factoryIndex
 ,EnsureFactoryIndex,src/units/factory_index.cpp,global_read,kSim
 ,EnsureFactoryIndex,src/units/factory_index.cpp,global_write,g_factoryIndex
+,EnsureMapTileData,src/map/line_of_sight.cpp,call,AllocSortLists
+,EnsureMapTileData,src/map/line_of_sight.cpp,call,BuildFogGrid
+,EnsureMapTileData,src/map/line_of_sight.cpp,call,BuildTedRadarFrame
+,EnsureMapTileData,src/map/line_of_sight.cpp,call,GameAllocIgnoreTag
+,EnsureMapTileData,src/map/line_of_sight.cpp,call,GameFreeThunk
+,EnsureMapTileData,src/map/line_of_sight.cpp,call,LoadFileWithProgress
+,EnsureMapTileData,src/map/line_of_sight.cpp,call,memcpy
+,EnsureMapTileData,src/map/line_of_sight.cpp,deref_read,*char
+,EnsureMapTileData,src/map/line_of_sight.cpp,deref_read,*int
+,EnsureMapTileData,src/map/line_of_sight.cpp,deref_write,*unsigned int
+,EnsureMapTileData,src/map/line_of_sight.cpp,field_read,Game::loadProgress
+,EnsureMapTileData,src/map/line_of_sight.cpp,field_read,Game::radarFrame
+,EnsureMapTileData,src/map/line_of_sight.cpp,field_read,Game::viewHeight
+,EnsureMapTileData,src/map/line_of_sight.cpp,field_read,Game::viewWidth
+,EnsureMapTileData,src/map/line_of_sight.cpp,field_read,IconSet::data
+,EnsureMapTileData,src/map/line_of_sight.cpp,field_read,MapSettings::grid
+,EnsureMapTileData,src/map/line_of_sight.cpp,field_read,MapSettings::iconSet
+,EnsureMapTileData,src/map/line_of_sight.cpp,field_read,MapSettings::mapValues
+,EnsureMapTileData,src/map/line_of_sight.cpp,field_read,MapSettings::sortUnits
+,EnsureMapTileData,src/map/line_of_sight.cpp,field_read,MissionSeam::GetNameSlot
+,EnsureMapTileData,src/map/line_of_sight.cpp,field_read,Seams::mission
+,EnsureMapTileData,src/map/line_of_sight.cpp,field_write,Game::loadProgress
+,EnsureMapTileData,src/map/line_of_sight.cpp,field_write,IconSet::data
+,EnsureMapTileData,src/map/line_of_sight.cpp,field_write,MapSettings::blocksX
+,EnsureMapTileData,src/map/line_of_sight.cpp,field_write,MapSettings::blocksY
+,EnsureMapTileData,src/map/line_of_sight.cpp,field_write,MapSettings::iconSet
+,EnsureMapTileData,src/map/line_of_sight.cpp,field_write,MapSettings::mapValues
+,EnsureMapTileData,src/map/line_of_sight.cpp,field_write,MapSettings::screenTilesX
+,EnsureMapTileData,src/map/line_of_sight.cpp,field_write,MapSettings::screenTilesY
+,EnsureMapTileData,src/map/line_of_sight.cpp,function,
+,EnsureMapTileData,src/map/line_of_sight.cpp,global_read,g_game
+,EnsureMapTileData,src/map/line_of_sight.cpp,global_read,g_seams
+,EnsureMapTileData,src/map/line_of_sight.cpp,indirect_call,indirect via const char *(*)(int) __attribute__((stdcall)) [MissionSeam::GetNameSlot]
+,EnsureRadarPicture,src/ingame/radar_picture.cpp,call,MakeRadarPicture
+,EnsureRadarPicture,src/ingame/radar_picture.cpp,field_read,Game::pictureSurface
+,EnsureRadarPicture,src/ingame/radar_picture.cpp,function,
+,EnsureRadarPicture,src/ingame/radar_picture.cpp,global_read,g_game
 ,EnsureTable,src/harness/replay_objects.cpp,call,AllocateTable
 ,EnsureTable,src/harness/replay_objects.cpp,call,ReplayLengthOf
 ,EnsureTable,src/harness/replay_objects.cpp,call,SimBlockBase
@@ -48754,6 +48783,24 @@ address,function,file,kind,target
 ,EnsureUnitIndex,src/map/line_of_sight_index.cpp,global_read,g_losUnitIndex
 ,EnsureUnitIndex,src/map/line_of_sight_index.cpp,global_read,kSim
 ,EnsureUnitIndex,src/map/line_of_sight_index.cpp,global_write,g_losUnitIndex
+,EnsureWeaponModel,src/weapons/weapon_types.cpp,call,BuildDataPath
+,EnsureWeaponModel,src/weapons/weapon_types.cpp,call,ListDirectory
+,EnsureWeaponModel,src/weapons/weapon_types.cpp,call,LoadWeaponModel
+,EnsureWeaponModel,src/weapons/weapon_types.cpp,call,TdfFile::LoadFile
+,EnsureWeaponModel,src/weapons/weapon_types.cpp,call,TdfFile::ResetCurrentRecord
+,EnsureWeaponModel,src/weapons/weapon_types.cpp,call,TdfFile::SelectRecordAt
+,EnsureWeaponModel,src/weapons/weapon_types.cpp,call,TdfFile::~TdfFile
+,EnsureWeaponModel,src/weapons/weapon_types.cpp,call,TdfRecord::GetFieldInt
+,EnsureWeaponModel,src/weapons/weapon_types.cpp,call,UsesDataArchives
+,EnsureWeaponModel,src/weapons/weapon_types.cpp,call,begin
+,EnsureWeaponModel,src/weapons/weapon_types.cpp,call,end
+,EnsureWeaponModel,src/weapons/weapon_types.cpp,field_escape,Game::weapons
+,EnsureWeaponModel,src/weapons/weapon_types.cpp,field_read,StringRef::ptr
+,EnsureWeaponModel,src/weapons/weapon_types.cpp,field_read,TdfFile::current
+,EnsureWeaponModel,src/weapons/weapon_types.cpp,field_read,TdfFile::flags
+,EnsureWeaponModel,src/weapons/weapon_types.cpp,field_read,WeaponDef::model
+,EnsureWeaponModel,src/weapons/weapon_types.cpp,function,
+,EnsureWeaponModel,src/weapons/weapon_types.cpp,global_read,g_game
 ,Enter,src/wasm/presentation_glue.cpp,call,FuelSet
 ,Enter,src/wasm/presentation_glue.cpp,call,ReleaseAll
 ,Enter,src/wasm/presentation_glue.cpp,call,wl_call
@@ -62198,6 +62245,24 @@ address,function,file,kind,target
 ,LoadUnitScript,src/scripts/unit_script_alloc.cpp,field_read,UnitDef::data
 ,LoadUnitScript,src/scripts/unit_script_alloc.cpp,field_write,UnitDef::data
 ,LoadUnitScript,src/scripts/unit_script_alloc.cpp,function,
+,LoadWeaponModel,src/weapons/weapon_types.cpp,call,BindModelTextures
+,LoadWeaponModel,src/weapons/weapon_types.cpp,call,BuildDataPath
+,LoadWeaponModel,src/weapons/weapon_types.cpp,call,FatalError
+,LoadWeaponModel,src/weapons/weapon_types.cpp,call,Load3do
+,LoadWeaponModel,src/weapons/weapon_types.cpp,call,LoadAddress
+,LoadWeaponModel,src/weapons/weapon_types.cpp,call,MirrorObject
+,LoadWeaponModel,src/weapons/weapon_types.cpp,call,TdfRecord::GetFieldString
+,LoadWeaponModel,src/weapons/weapon_types.cpp,call,_strcmpi
+,LoadWeaponModel,src/weapons/weapon_types.cpp,call,strcpy
+,LoadWeaponModel,src/weapons/weapon_types.cpp,field_escape,Game::weapons
+,LoadWeaponModel,src/weapons/weapon_types.cpp,field_escape,WeaponDef::modelName
+,LoadWeaponModel,src/weapons/weapon_types.cpp,field_maybe_written,WeaponDef::modelName
+,LoadWeaponModel,src/weapons/weapon_types.cpp,field_read,WeaponDef::model
+,LoadWeaponModel,src/weapons/weapon_types.cpp,field_write,WeaponDef::model
+,LoadWeaponModel,src/weapons/weapon_types.cpp,field_write,WeaponDef::modelName
+,LoadWeaponModel,src/weapons/weapon_types.cpp,function,
+,LoadWeaponModel,src/weapons/weapon_types.cpp,global_maybe_written,g_emptyText
+,LoadWeaponModel,src/weapons/weapon_types.cpp,global_read,g_game
 ,LoadWeaponTDFs,src/units/unit_types.cpp,call,BuildDataPath
 ,LoadWeaponTDFs,src/units/unit_types.cpp,call,ListDirectory
 ,LoadWeaponTDFs,src/units/unit_types.cpp,call,TdfFile::LoadFile
@@ -62645,6 +62710,21 @@ address,function,file,kind,target
 ,MakePoint,src/orders/unit_orders.cpp,field_write,Point16::x
 ,MakePoint,src/orders/unit_orders.cpp,field_write,Point16::y
 ,MakePoint,src/orders/unit_orders.cpp,function,
+,MakeRadarPicture,src/ingame/radar_picture.cpp,call,AllocSurface
+,MakeRadarPicture,src/ingame/radar_picture.cpp,call,BuildRadarPicture
+,MakeRadarPicture,src/ingame/radar_picture.cpp,deref_read,*short
+,MakeRadarPicture,src/ingame/radar_picture.cpp,field_read,<anon>::v
+,MakeRadarPicture,src/ingame/radar_picture.cpp,field_write,Game::finalSurface
+,MakeRadarPicture,src/ingame/radar_picture.cpp,field_write,Game::mappedSurface
+,MakeRadarPicture,src/ingame/radar_picture.cpp,field_write,Game::viewBottom
+,MakeRadarPicture,src/ingame/radar_picture.cpp,field_write,Game::viewLeft
+,MakeRadarPicture,src/ingame/radar_picture.cpp,field_write,Game::viewRight
+,MakeRadarPicture,src/ingame/radar_picture.cpp,field_write,Game::viewTop
+,MakeRadarPicture,src/ingame/radar_picture.cpp,function,
+,MakeRadarPicture,src/ingame/radar_picture.cpp,global_maybe_written,g_radarFinalName
+,MakeRadarPicture,src/ingame/radar_picture.cpp,global_maybe_written,g_radarMappedName
+,MakeRadarPicture,src/ingame/radar_picture.cpp,global_read,g_game
+,MakeRadarPicture,src/ingame/radar_picture.cpp,member_read,Game::dim
 ,MakeVec3,src/ai/ai_player.cpp,field_write,Vec3::x
 ,MakeVec3,src/ai/ai_player.cpp,field_write,Vec3::y
 ,MakeVec3,src/ai/ai_player.cpp,field_write,Vec3::z
@@ -72902,6 +72982,19 @@ address,function,file,kind,target
 ,ReleaseHandle,src/wasm/module_glue.cpp,function,
 ,ReleaseHandle,src/wasm/module_glue.cpp,global_read,kNestingCap
 ,ReleaseHandle,src/wasm/module_glue.cpp,global_read,s_tables
+,ReleaseMapTileData,src/map/line_of_sight.cpp,call,GameFreeThunk
+,ReleaseMapTileData,src/map/line_of_sight.cpp,call,operator delete
+,ReleaseMapTileData,src/map/line_of_sight.cpp,deref_read,*void
+,ReleaseMapTileData,src/map/line_of_sight.cpp,field_read,Game::radarFrame
+,ReleaseMapTileData,src/map/line_of_sight.cpp,field_read,MapSettings::grid
+,ReleaseMapTileData,src/map/line_of_sight.cpp,field_read,MapSettings::iconSet
+,ReleaseMapTileData,src/map/line_of_sight.cpp,field_read,MapSettings::mapValues
+,ReleaseMapTileData,src/map/line_of_sight.cpp,field_write,Game::radarFrame
+,ReleaseMapTileData,src/map/line_of_sight.cpp,field_write,MapSettings::grid
+,ReleaseMapTileData,src/map/line_of_sight.cpp,field_write,MapSettings::iconSet
+,ReleaseMapTileData,src/map/line_of_sight.cpp,field_write,MapSettings::mapValues
+,ReleaseMapTileData,src/map/line_of_sight.cpp,function,
+,ReleaseMapTileData,src/map/line_of_sight.cpp,global_read,g_game
 ,ReleaseRecords,src/wasm/module_glue.cpp,call,ReleaseHandle
 ,ReleaseRecords,src/wasm/module_glue.cpp,call,ReleaseRecords
 ,ReleaseRecords,src/wasm/module_glue.cpp,deref_read,*TdfRecord
@@ -72917,6 +73010,17 @@ address,function,file,kind,target
 ,ReleaseUnits,src/map/line_of_sight_index.cpp,call,BlockVector::~BlockVector
 ,ReleaseUnits,src/map/line_of_sight_index.cpp,call,operator new
 ,ReleaseUnits,src/map/line_of_sight_index.cpp,function,
+,ReleaseWeaponModels,src/weapons/weapon_types.cpp,call,GameFreeThunk
+,ReleaseWeaponModels,src/weapons/weapon_types.cpp,call,LoadDataIsOwn
+,ReleaseWeaponModels,src/weapons/weapon_types.cpp,call,LoadNative
+,ReleaseWeaponModels,src/weapons/weapon_types.cpp,call,strlen
+,ReleaseWeaponModels,src/weapons/weapon_types.cpp,field_escape,Game::weapons
+,ReleaseWeaponModels,src/weapons/weapon_types.cpp,field_escape,WeaponDef::modelName
+,ReleaseWeaponModels,src/weapons/weapon_types.cpp,field_read,WeaponDef::model
+,ReleaseWeaponModels,src/weapons/weapon_types.cpp,field_write,WeaponDef::model
+,ReleaseWeaponModels,src/weapons/weapon_types.cpp,field_write,WeaponDef::modelName
+,ReleaseWeaponModels,src/weapons/weapon_types.cpp,function,
+,ReleaseWeaponModels,src/weapons/weapon_types.cpp,global_read,g_game
 ,RelocateCob,src/state/load_data.cpp,call,FatalAddress
 ,RelocateCob,src/state/load_data.cpp,call,Rebase
 ,RelocateCob,src/state/load_data.cpp,call,RelocateCobPointers

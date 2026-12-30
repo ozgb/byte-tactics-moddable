@@ -1829,6 +1829,7 @@ static void RunNumbers(const char* path)
         if (count < 0) {
             char msg[100];
             sprintf(msg, "testmode: numbers line %d: not a call and its hex bytes\n", lineNo);
+            fclose(f);
             Fail(msg);
             return;
         }
@@ -1849,6 +1850,7 @@ static void RunNumbers(const char* path)
         } else {
             char msg[100];
             sprintf(msg, "testmode: numbers line %d: not fscan or ftol with 8 bytes\n", lineNo);
+            fclose(f);
             Fail(msg);
             return;
         }

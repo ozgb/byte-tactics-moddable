@@ -297,15 +297,44 @@ def plan_value(call: list[str], game: Path, tmp: Path, prefixes) -> dict:
     return {"calls": len(lines), "digest": hashlib.sha256(text.encode("latin-1")).hexdigest()}
 
 
+NUMBER_OUT = re.compile(r"^(fscan|ftol) (-?\d+)(?: ([0-9a-f]{8}))?\s*$", re.M)
+
+
+def read_numbers(game: Path, calls: list[list[str]]) -> list:
+    """The values of `fscan` and `ftol` calls: one run of the in-repo exe's -testnumbers hook, which calls the C runtime's sscanf `%f` and the compiler's _ftol on each."""
+    env = {**os.environ, "WINEDEBUG": "-all"}
+    with tempfile.TemporaryDirectory(prefix="coreadapter-") as tmp:
+        path = Path(tmp) / "numbers.txt"
+        path.write_text("".join("%s %s\n" % (c[0], c[1]) for c in calls), newline="")
+        command = ["wine", str(game / "TotalA.exe"), "-modules=native", "-testmode", str(path), "-testnumbers"]
+        for attempt in range(3):
+            try:
+                run = subprocess.run(command, cwd=game, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                     env=env, encoding="latin-1", timeout=120)
+                break
+            except subprocess.TimeoutExpired:
+                if attempt == 2:
+                    raise SystemExit("coreadapter: numbers: the exe did not stop in 120 seconds, three times")
+    found = NUMBER_OUT.findall(run.stdout)
+    if run.returncode != 0 or len(found) != len(calls) or any(f[0] != c[0] for f, c in zip(found, calls)):
+        raise SystemExit("coreadapter: numbers: exit %d, %d of %d answers: %s" % (run.returncode, len(found), len(calls), run.stdout[-300:]))
+    values = []
+    for (kind, number, bits), call in zip(found, calls):
+        if kind == "ftol":
+            values.append(int(number))
+        else:
+            values.append({"n": int(number), **({"bits": bits} if number == "1" else {})})
+    return values
+
+
 def answer_engine_setup(build: Path, calls_path: str, out_path: str) -> int:
-    """The engine_setup group: each `parse FILE` is the in-repo exe's reading of the scenario file, run beside the game's libraries,
-    and each `plan` or `plan-list` its load's slot calls."""
+    """The engine_setup group: each `parse FILE` is the in-repo exe's reading of the scenario file, run beside the game's libraries, `plan` and `plan-list` its load's slot calls, and `fscan HEX` and `ftol HEX` are its C runtime's number routines."""
     import concurrent.futures
     import playtest
 
     calls = read_calls(calls_path)
     for call in calls:
-        if call[0] not in ("parse", "plan", "plan-list") or not 2 <= len(call) <= (2 if call[0] == "parse" else 3):
+        if call[0] not in ("parse", "plan", "plan-list", "fscan", "ftol") or not 2 <= len(call) <= (3 if call[0] in ("plan", "plan-list") else 2):
             print("coreadapter: no call %s in group engine_setup" % " ".join(call), file=sys.stderr)
             return 2
     source = playtest.find_game_dir(os.environ.get("BT_GAME_DIR"))
@@ -322,13 +351,16 @@ def answer_engine_setup(build: Path, calls_path: str, out_path: str) -> int:
 
         workers = 2
         prefixes: queue.Queue = queue.Queue()
-        if any(call[0] != "parse" for call in calls):
+        if any(call[0] in ("plan", "plan-list") for call in calls):
             template = playtest.template_prefix()
             for n in range(workers):
                 playtest.link_prefix(template, Path(tmp) / ("prefix%d" % n))
                 prefixes.put(Path(tmp) / ("prefix%d" % n))
         with concurrent.futures.ThreadPoolExecutor(workers) as pool:
-            values = list(pool.map(lambda c: parse_scenario(game, c[1]) if c[0] == "parse" else plan_value(c, game, runs, prefixes), calls))
+            values = list(pool.map(lambda c: parse_scenario(game, c[1]) if c[0] == "parse" else plan_value(c, game, runs, prefixes) if c[0] in ("plan", "plan-list") else None, calls))
+        numbers = [c for c in calls if c[0] in ("fscan", "ftol")]
+        answers = iter(read_numbers(game, numbers) if numbers else [])
+        values = [next(answers) if call[0] in ("fscan", "ftol") else v for call, v in zip(calls, values)]
     with open(out_path, "w", encoding="latin-1", newline="\n") as out:
         for call, value in zip(calls, values):
             out.write("%s\t%s\n" % (call[0], json.dumps(value)))

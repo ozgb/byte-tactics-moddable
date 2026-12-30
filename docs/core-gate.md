@@ -67,7 +67,7 @@ the wrong call, or a missing one, is `differs`.
 | `host` | hosting a module: the recordings of `tests/replay/wind_meteors/` replayed against a wind_meteors module, as `docs/replay-format.md` states ("Replaying"), the import refusals and the full handle table of `docs/module-abi.md` sections 8.1 and 13 on fixture modules, `LoadAlloc`'s legal window and size refusals, the seal and the region's reset between matches (sections 18.4 and 18.5) on fixture modules, and the class word table of section 7.1 on fixtures of players and movement, the order of `Send`'s refusals (section 17) on fixtures of the presentation module, the world views' unit walk (sections 9.2 and 19) on a fixture of economy, and the text and frame parsers of the engine module (sections 9.3 and 19) on fixtures of wind_meteors |
 | `files` | the files gate (`docs/files-gate.md`), with its own groups |
 | `console` | reading a console line (`docs/commands.md`, section 3) and the events of the commands of section 4.2 that need nothing but a stated match setup |
-| `engine_setup` | reading and checking a scenario text, as the engine module's `Setup` slot does (`docs/module-abi.md`, section 19): accepted or refused, the line a refusal names and the local player, and the plan of the setup and the load that the module's `Next` slot hands the host |
+| `engine_setup` | reading and checking a scenario text, as the engine module's `Setup` slot does (`docs/module-abi.md`, section 19): accepted or refused, the line a refusal names and the local player, the plan of the setup and the load that the module's `Next` slot hands the host, and the `%f` scanner and `_ftol` conversion of the initial missions |
 | `runtime` | the results of the runtime calls of the game logic: the entries of the runtime vectors, one call per record |
 | `raster` | drawing the stored display lists (`docs/display-log.md`) with the retail game data into frames, judged by their hashes and, where they differ, the frame itself |
 | `raster-made` | drawing made display lists, over a made game directory, into frames, judged as `raster` is: the cases the stored lists do not reach |
@@ -779,13 +779,15 @@ The first line is the call (`iwin`), the second what the core writes for it.
 
 ### engine_setup
 
-A vector is a list of `parse` calls, or of `plan` and `plan-list` calls (below). The core answers a `parse` as the engine module's `Setup` slot would (`docs/module-abi.md`, section 19, "Setup"): it reads the scenario file, checks all of it as `docs/scenario-format.md`, section 1 states, and keeps only the match keys. Each call is judged alone: the file's text is the only input, and nothing carries from one call to the next.
+A vector is a list of `parse` calls, of `plan` and `plan-list` calls (below), of `fscan` calls, or of `ftol` calls. The core answers a `parse` call as the engine module's `Setup` slot would (`docs/module-abi.md`, section 19, "Setup"): it reads the scenario file, checks all of it as `docs/scenario-format.md`, section 1 states, and keeps only the match keys. Each call is judged alone: the file's text is the only input, and nothing carries from one call to the next.
 
 | Call | Arguments | Value |
 | --- | --- | --- |
 | `parse` | file | `{"status": 0}` or `{"status": 0, "local": N}` for a file the core accepts, `{"status": 2, "line": N}` for one it refuses |
 | `plan` | file, and optionally a seat | `{"calls": N, "digest": HEX}`: the number of lines of the plan and the SHA-256 of its lines, each followed by a line feed |
 | `plan-list` | file, and optionally a seat | `{"calls": N, "lines": [...]}`: the lines of the plan |
+| `fscan` | text, as lowercase hex | `{"n": 1, "bits": "3f800000"}` when the scanner stores a float, `{"n": N}` with N 0 or -1 when it stores none |
+| `ftol` | a double, as the 16 hex digits of its 8 bytes in memory order | the int `_ftol` returns |
 
 The file is a path in the inputs directory: `engine_setup/stored/NAME.txt` is a scenario of `reference/scenarios/`, and `engine_setup/NAME.txt` a file the group stores. The call is `Setup` with the whole file as the text and a seat of -1. `status` is what `Setup` returns (0 accepted, 2 refused). A refusal's `line` is the number of the line that the refusal names (counted from 1, blank and comment lines included), and 0 for an error that no line holds (a missing `ticks` or `map` line, fewer than two players, and the other errors the whole file decides). The wording of the refusal is not judged. When a file has a wrong line, the refusal names the first one, and no check of the whole file runs; a file whose lines are all right is checked as a whole. The vectors never combine two checks of the whole file.
 
@@ -826,7 +828,11 @@ The `RegionSize` results are not in the lines: a core's regions are its own size
 
 The 178 stored scenarios give 178 `plan` calls, in 30 vectors of 6 (`plan_stored_1` to `plan_stored_30`), 15 of them with no plan. One scenario of each map and game type that sets up a match itself (43 scenarios) gives a `plan-list` call, in 15 vectors of 3 (`plan_lists_1` to `plan_lists_15`); `plan_seat` has two calls of `duel-great-divide` with the seat 1. The scenarios that share a map, a game type and their slots share a plan, so the lines of a list stand for them all, and a digest of each other scenario shows a call that is out of order, missing, repeated or given another argument.
 
-The vectors were made by reading each file with the in-repo engine, twice, and the two runs agree. A run of the in-repo engine through the gate (`--trusted`) judges the group only with `--game-dir`, since the engine reads the files beside the game's libraries; a default run without it reports the group `not_judged`.
+`fscan` is the initial missions' scanner: the `sscanf` conversion `%f` of the C runtime, applied to the text (hex stands for its bytes, which are never 0), the way the game scans a number of a mission command. `n` is what `sscanf` returns: 1 when a float was stored (`bits` is its 32-bit pattern, so a negative zero, an infinity and a denormal show), 0 when the text starts with no number, and -1 for an empty text or one of white space only. The scanner does not always give the correctly rounded float (`tests/runtime/vectors`, `float_text`), and the vectors show it with inputs that sit on or next to the middle of two floats, as the runtime vectors of the kit do. `ftol` is the conversion of a double to an int: the double truncated toward zero to a 64-bit integer, of which the result is the low 32 bits, and 0 for a NaN, an infinity and a magnitude of 2^63 or more. Each call is judged alone.
+
+The `fscan` vector has 226 calls: plain and signed numbers, white space before the number, text after it, texts with no number, mantissas of up to 120 digits, exponents from -99999999999 to 99999999999, the largest and smallest floats and the values at and past them, halfway cases, values past 2^31 and 2^32, and 120 numbers made by a fixed generator. The `ftol` vector has 154 calls: zeros of both signs, fractions below and above 1, values on and next to 2^31, 2^32, 2^52, 2^53, 2^62 and 2^63, negative values past -2^63, NaNs of both signs, infinities, a denormal and 100 doubles of a fixed generator with exponents from 2^-23 to 2^77.
+
+The vectors were made by reading each file with the in-repo engine, and by calling its number routines on each text and double, twice, and the two runs agree. A run of the in-repo engine through the gate (`--trusted`) judges the group only with `--game-dir`, since the engine reads the files beside the game's libraries; a default run without it reports the group `not_judged`.
 
 ### runtime
 

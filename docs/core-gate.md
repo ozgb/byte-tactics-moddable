@@ -841,7 +841,7 @@ The cases keep the cells inside the grid (`ceil(width / 8)` is at most the grid'
 
 `FreeBuckets` runs at the match end in the game (`docs/module-abi.md`, section 18.2), where nothing a trace row or a log sees depends on it: the engine drops the state block next. The group judges the slot itself (`free-after-allocate`, `free-twice`, `free-without-allocate`, `allocate-after-free`), and no vector judges that a core calls it at the match end, since no run of the reference differs for a core that does not.
 
-The vectors were made by running the in-repo engine's slots twice, and the two runs agree (`tools/corecases/map_setup.json`, `tests/core_map_adapter.cpp`). The group needs no game directory.
+The vectors were made by running the in-repo engine's slots twice, and the two runs agree. The group needs no game directory.
 
 ### runtime
 

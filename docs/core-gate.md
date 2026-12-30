@@ -68,6 +68,7 @@ the wrong call, or a missing one, is `differs`.
 | `files` | the files gate (`docs/files-gate.md`), with its own groups |
 | `console` | reading a console line (`docs/commands.md`, section 3) and the events of the commands of section 4.2 that need nothing but a stated match setup |
 | `engine_setup` | reading and checking a scenario text, as the engine module's `Setup` slot does (`docs/module-abi.md`, section 19): accepted or refused, the line a refusal names and the local player, the plan of the setup and the load that the module's `Next` slot hands the host, and the `%f` scanner and `_ftol` conversion of the initial missions |
+| `map_setup` | the map module's bucket slots on a made map: the grid, the records, the allocations in order, and the frees |
 | `runtime` | the results of the runtime calls of the game logic: the entries of the runtime vectors, one call per record |
 | `raster` | drawing the stored display lists (`docs/display-log.md`) with the retail game data into frames, judged by their hashes and, where they differ, the frame itself |
 | `raster-made` | drawing made display lists, over a made game directory, into frames, judged as `raster` is: the cases the stored lists do not reach |
@@ -833,6 +834,33 @@ The 178 stored scenarios give 178 `plan` calls, in 30 vectors of 6 (`plan_stored
 The `fscan` vector has 226 calls: plain and signed numbers, white space before the number, text after it, texts with no number, mantissas of up to 120 digits, exponents from -99999999999 to 99999999999, the largest and smallest floats and the values at and past them, halfway cases, values past 2^31 and 2^32, and 120 numbers made by a fixed generator. The `ftol` vector has 154 calls: zeros of both signs, fractions below and above 1, values on and next to 2^31, 2^32, 2^52, 2^53, 2^62 and 2^63, negative values past -2^63, NaNs of both signs, infinities, a denormal and 100 doubles of a fixed generator with exponents from 2^-23 to 2^77.
 
 The vectors were made by reading each file with the in-repo engine, and by calling its number routines on each text and double, twice, and the two runs agree. A run of the in-repo engine through the gate (`--trusted`) judges the group only with `--game-dir`, since the engine reads the files beside the game's libraries; a default run without it reports the group `not_judged`.
+
+### map_setup
+
+A vector is a list of calls that sets up one made match and runs the map module's two bucket slots on it (`docs/module-abi.md`, section 18.9: `AllocateBuckets` and `FreeBuckets`). Every vector starts with a `grid` call.
+
+| Call | Arguments | Value |
+| --- | --- | --- |
+| `grid` | width, height, baseX, baseY, sea, heights | `null`: a new match with no buckets, in which the map is `width` by `height` cells (1 to 4096 each), `Game.baseX` and `Game.baseY` are given, `Game.seaLevel` is `sea` (0 to 255) and the cell `high` bytes are `heights`, 2 lowercase hex digits for each cell in row order (`width * height` bytes), or `-` for all 0. Every other field of the block and of the cells is 0 |
+| `allocate` | none, or `hash` | `AllocateBuckets` run once; the value is the object below |
+| `free` | none | `FreeBuckets` run once; the value is the same object |
+
+The value of `allocate` and `free` is a JSON object: `allocs`, the `SimAlloc` and `SimFree` calls the slot made, in order, as `["alloc", size]` and `["free", size]` (a free names the size its allocation had); `width`, `height`, `count`, `widthFixed` and `heightFixed`, the five numbers of the bucket grid in the block (`widthFixed` and `heightFixed` as signed integers, the others as the block holds them); `overflow`, the 10 bytes of the overflow bucket as 20 hex digits, or `null` when there is none; and `buckets`, the `count` records of 10 bytes each (the highest ground `a`, the highest of its neighbours `b`, the 32-bit flags, and the 32-bit first-unit word, little-endian) as hex, or `null` when there are none. With `hash` the `buckets` string is `fnv1a64:` and 16 hex digits, the 64-bit FNV-1a hash (offset basis 0xcbf29ce484222325, prime 0x100000001b3) of those `count * 10` bytes.
+
+What the vectors show of the slot:
+
+- The grid is `(baseX * 65536 + 0x7fffff) >> 23` buckets wide and the same of `baseY` high, in 32-bit arithmetic with an arithmetic shift, and `count` is their product rounded up to a multiple of 8, so a grid of 6 buckets has 8 records. The two numbers `widthFixed` and `heightFixed` are `baseX * 65536` and `baseY * 65536`.
+- The allocations are, in this order: the overflow bucket (10 bytes, flags 0x1f, nothing else set), then a free of the previous grid's records when there is one, then the records (`count * 10` bytes), or none when `count` is 0. The previous overflow bucket is not freed, so a second `allocate` leaves it behind (`reallocate`: the first call allocates 10 and 80 bytes, the second 10, a free of 80 and 80).
+- Every record starts with `a` at the sea level, so a bucket over ground below the sea level, and every padding record, holds the sea level (`sea-above-ground`, `grid-3x2`). A cell raises `a` of the bucket that holds its column and row divided by 8 to its `high` byte when that is greater (`grid-partial-cells`, `ground-255`).
+- The flags hold 1 for the top row, 2 for the bottom row, 4 for the left column and 8 for the right column, so a grid one bucket wide or high has several bits in each record (`grid-one-bucket`); padding records hold none.
+- `b` is the highest `a` in the 3 by 3 buckets around (the bucket itself, and the buckets of the neighbouring rows and columns that exist). A grid one bucket wide or one bucket high leaves `b` at 0 in every record (`grid-one-bucket-wide`, `grid-one-bucket-tall`, `grid-one-bucket`).
+- `free` sets `width`, `height` and `count` to 0, frees the records and then the overflow bucket (in that order), and leaves `widthFixed` and `heightFixed` as they were; it frees nothing when there is nothing to free (`free-twice`, `free-without-allocate`).
+
+The cases keep the cells inside the grid (`ceil(width / 8)` is at most the grid's width, and the same for rows), which is what every map of the game does. `grid-largest-without-wrap` is the widest grid whose arithmetic does not wrap (`baseX` and `baseY` of 32640, 255 by 255 buckets). Not judged: a `baseX` or `baseY` of 32656 or more. The wrapped sums are negative there, the reference's loops count the grid's width and height as unsigned numbers of about 4.29 billion, and the in-repo engine faults with a write far past the records. No map of the game or of any scenario is 2041 cells wide or high, so no vector reaches it, and a module may do what it likes there.
+
+`FreeBuckets` runs at the match end in the game (`docs/module-abi.md`, section 18.2), where nothing a trace row or a log sees depends on it: the engine drops the state block next. The group judges the slot itself (`free-after-allocate`, `free-twice`, `free-without-allocate`, `allocate-after-free`), and no vector judges that a core calls it at the match end, since no run of the reference differs for a core that does not.
+
+The vectors were made by running the in-repo engine's slots twice, and the two runs agree. The group needs no game directory.
 
 ### runtime
 

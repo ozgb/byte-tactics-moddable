@@ -498,6 +498,17 @@ add_custom_command(
   DEPENDS core_console_adapter_objects $<TARGET_OBJECTS:core_console_adapter_objects> "${CMAKE_BINARY_DIR}/KERNEL32.lib"
   COMMAND_EXPAND_LISTS)
 add_custom_target(core_console_adapter DEPENDS "${CMAKE_BINARY_DIR}/core_console_adapter.exe")
+add_library(core_map_adapter_objects OBJECT src/util/operator_new.cpp src/map/terrain.cpp src/map/pass_map.cpp src/state/block.cpp src/host/win32/memory.cpp src/host/win32/threads.cpp tests/core_map_adapter.cpp)
+target_include_directories(core_map_adapter_objects PRIVATE "${CMAKE_SOURCE_DIR}/include")
+target_include_directories(core_map_adapter_objects SYSTEM PRIVATE "${MSVC5_INCLUDE}")
+target_compile_options(core_map_adapter_objects PRIVATE ${GAME_COMPILE_OPTIONS})
+add_custom_command(
+  OUTPUT "${CMAKE_BINARY_DIR}/core_map_adapter.exe"
+  COMMAND "${LLD_LINK}" /nologo /machine:x86 /subsystem:console /out:${CMAKE_BINARY_DIR}/core_map_adapter.exe /libpath:${CMAKE_BINARY_DIR}/lib /incremental:no /safeseh:no
+          $<TARGET_OBJECTS:core_map_adapter_objects> "${CMAKE_BINARY_DIR}/KERNEL32.lib" "${MSVC5_LIB}/LIBCMT.LIB" "${MSVC5_LIB}/OLDNAMES.LIB"
+  DEPENDS core_map_adapter_objects $<TARGET_OBJECTS:core_map_adapter_objects> "${CMAKE_BINARY_DIR}/KERNEL32.lib"
+  VERBATIM COMMAND_EXPAND_LISTS)
+add_custom_target(core_map_adapter DEPENDS "${CMAKE_BINARY_DIR}/core_map_adapter.exe")
 
 add_library(core_wasm_adapter_objects OBJECT src/host/win32/library.cpp tests/core_wasm_adapter.cpp)
 target_include_directories(core_wasm_adapter_objects SYSTEM PRIVATE "${MSVC5_INCLUDE}" "${CMAKE_SOURCE_DIR}/lib/wasmloader" "${CMAKE_SOURCE_DIR}/third_party/wasmtime/include")

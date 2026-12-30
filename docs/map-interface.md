@@ -348,7 +348,7 @@ statements that allocated and freed them (the allocations, their sizes, tags and
 allocation fills `a` (the highest ground in the bucket), `b` (the highest of its neighbours) and the edge bits of
 `flags`, which the one function wrote together with the allocation, so it moved with it. After this change `Rec::first`
 is written by `SetOwner`, `UnlinkBucketUnit`, `SpatialBucket::UnlinkUnit` and `SpatialBucket::PrependUnit` (map's
-events), and `a`, `b` and `flags` by `AllocateBuckets` only. The cells are not listed (presentation, features and los_radar write other fields of the same
+events), and `a`, `b` and `flags` by `AllocateBuckets` only. The core gate's `map_setup` group judges the records on made maps (`docs/core-gate.md`). A map whose `baseX` or `baseY` is 32656 or more (2041 cells wide or high) is outside the contract: the 32-bit sums of `AllocateBuckets` wrap negative there and the reference faults, and no map reaches it. The cells are not listed (presentation, features and los_radar write other fields of the same
 records, and the access log names them as one item), nor are `Unit::cargoNext`, `Unit::flags`, `Unit::bit2` and
 `Unit::cobStateFlags`, which units writes too.
 

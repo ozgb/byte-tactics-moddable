@@ -446,7 +446,7 @@ class Engine(unittest.TestCase):
     def test_faults(self) -> None:
         faults = {"hash": "hash_step", "rand": "rand_skip", "events": "events_continuation",
                   "commands": "commands_swap", "loader": "loader_class", "fuel": "fuel_budget", "host": "host_write",
-                  "console": "console_byte"}
+                  "console": "console_byte", "engine_setup": "setup_line"}
         for group, fault in faults.items():
             result = self.judge((group,), fault)
             self.assertEqual(result["groups"][group]["status"], "differs", fault)
@@ -694,6 +694,10 @@ class Raster(unittest.TestCase):
         self.assertNotIn("raster", groups)
         self.assertNotIn("play", groups)
         self.assertEqual(skip, ("raster", "play"))
+        groups, skip = coregate.plan_groups(None, None, True)
+        self.assertNotIn("engine_setup", groups)
+        self.assertEqual(skip, ("raster", "play", "engine_setup"))
+        self.assertEqual(coregate.plan_groups(None, Path("/g"), True), (coregate.GROUPS, ()))
         self.assertEqual(coregate.plan_groups(None, Path("/g")), (coregate.GROUPS, ()))
         self.assertEqual(coregate.plan_groups(["raster"], None), (("raster",), ()))
 

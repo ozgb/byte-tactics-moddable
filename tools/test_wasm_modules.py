@@ -1471,9 +1471,11 @@ class EngineRowTests(unittest.TestCase):
 
     def test_the_parser_slots_come_last_with_a_record_as_its_address(self):
         services = self.game["signatures"]["services"]
-        parsers = self.entry["exports"][self.game["table_slots"] + 26:]
+        parsers = self.entry["exports"][self.game["table_slots"] + 26:-1]
         self.assertEqual(parsers, self.glue.ENGINE_PARSERS)
-        self.assertEqual(len(self.entry["exports"]), 71)
+        self.assertEqual(self.entry["exports"][-1:], self.glue.ENGINE_SETUP_SLOTS)
+        self.assertEqual(self.entry["slots"]["Setup"], [["linear", "int", "int"], "int"])
+        self.assertEqual(len(self.entry["exports"]), 72)
         for name in parsers:
             args, result = services[name]
             self.assertEqual(self.entry["slots"][name], [["linear" if a == "handle" else a for a in args], result], name)

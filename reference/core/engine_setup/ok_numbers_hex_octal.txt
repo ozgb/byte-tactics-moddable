@@ -1,0 +1,8 @@
+ticks 10
+map The Pass
+player0.controller human
+player1.controller ai
+game_seed 0x10
+crt_seed 010
+view_seed 7
+fpu_control_word 0x9001F

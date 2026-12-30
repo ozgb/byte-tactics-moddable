@@ -1,0 +1,7 @@
+ticks 10
+map The Pass
+player0.controller human
+player1.controller ai
+game_type 1
+campaign Arm
+mapping 0

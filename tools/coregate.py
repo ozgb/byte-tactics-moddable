@@ -2,7 +2,7 @@
 
     uv run tools/coregate.py CORE --sandbox IMAGE --module MODULE.wasm [--game-dir DIR] [--group G] [--fast] [--out DIR]   # a submitted core
     uv run tools/coregate.py --trusted [--game-dir DIR] [--group G] [--out DIR]                                   # the in-repo engine
-    uv run tools/coregate.py record [GROUP ...]                                                                   # remake reference/core/
+    uv run tools/coregate.py record [GROUP ...] [--game-dir DIR]                                                  # remake reference/core/
     uv run tools/coregate.py --check-frozen [--base REF]                                           # refuse a change to a stored vector
 
 A core answers `CORE GROUP CALLS OUT` as docs/core-gate.md states. Each vector of reference/core/<group>.json is one run:
@@ -86,7 +86,9 @@ FORMAT = 1
 TIMEOUT = 120
 OUT_LIMIT = 256 << 20
 MADE = "raster-made"
-JUDGED = ("hash", "rand", "events", "commands", "loader", "fuel", "host", "console", "runtime", "raster", MADE)
+SETUP_GROUP = "engine_setup"
+SETUP_STORED = "stored"
+JUDGED = ("hash", "rand", "events", "commands", "loader", "fuel", "host", "console", "engine_setup", "runtime", "raster", MADE)
 RASTER_GROUPS = ("raster", MADE)
 RECORDED = tuple(g for g in JUDGED if g not in ("runtime", *RASTER_GROUPS))
 MADE_DIR = ROOT / "reference" / "rastermade"
@@ -152,7 +154,8 @@ def served_path(dest: Path) -> Path:
 
 def make_inputs(where: Path, module: Path, raster: bool = False) -> None:
     """The inputs directory: reference/core/ with each .xz unpacked, the trace schema and the module, and with `raster`
-    the stored display lists unpacked as raster/<scenario>.txt (the frames and their hashes stay on the host)."""
+    the stored display lists unpacked as raster/<scenario>.txt (the frames and their hashes stay on the host). The stored
+    scenarios are copied to engine_setup/stored/ for that group's parse calls."""
     for src in VECTORS.rglob("*"):
         if src.is_dir() or src.parent == VECTORS:
             continue
@@ -162,6 +165,10 @@ def make_inputs(where: Path, module: Path, raster: bool = False) -> None:
             dest.with_suffix("").write_bytes(lzma.decompress(src.read_bytes()))
         else:
             shutil.copyfile(src, dest)
+    stored = where / SETUP_GROUP / SETUP_STORED
+    stored.mkdir(parents=True, exist_ok=True)
+    for src in sorted(SCENARIOS.glob("*.txt")):
+        shutil.copyfile(src, stored / src.name)
     shutil.copyfile(SCHEMA, where / "trace_schema.json")
     shutil.copyfile(module, where / "module.wasm")
     if raster:
@@ -883,12 +890,14 @@ NO_GAME_DIR = "the raster group needs the retail game directory: give --game-dir
 NO_GAME_DIR_PLAY = "the play group needs the retail game directory: give --game-dir"
 
 
-def plan_groups(requested, game_dir) -> tuple[tuple[str, ...], tuple[str, ...]]:
-    """(the groups to judge, the groups reported not_judged): a default run leaves raster and play out without a game directory."""
+def plan_groups(requested, game_dir, trusted: bool = False) -> tuple[tuple[str, ...], tuple[str, ...]]:
+    """(the groups to judge, the groups reported not_judged): a default run leaves raster and play out without a game directory,
+    and a trusted one engine_setup too, which the in-repo exe answers beside the game's libraries."""
     if requested:
         return tuple(requested), ()
     if game_dir is None:
-        return tuple(g for g in GROUPS if g not in ("raster", "play")), ("raster", "play")
+        left = ("raster", "play", SETUP_GROUP) if trusted else ("raster", "play")
+        return tuple(g for g in GROUPS if g not in left), left
     return GROUPS, ()
 
 
@@ -1160,6 +1169,9 @@ def record(only: tuple[str, ...] = ()) -> None:
     if "raster" in only or not only:
         record_raster()
     recorded = tuple(g for g in RECORDED if not only or g in only)
+    if not only and "BT_GAME_DIR" not in os.environ:
+        print("coregate: %s is left out: give --game-dir (or BT_GAME_DIR) to record it" % SETUP_GROUP)
+        recorded = tuple(g for g in recorded if g != SETUP_GROUP)
     if not recorded:
         return
     with tempfile.TemporaryDirectory(prefix="coregate-rec-") as tmp:
@@ -1316,8 +1328,10 @@ def main() -> None:
         rec.add_argument("groups", nargs="*")
         rec.add_argument("--exe", type=Path, default=ROOT / "build" / "modern" / "TotalA.exe",
                          help="the engine that draws the made lists (record %s)" % MADE)
-        rec.add_argument("--game-dir", type=Path, help="the retail game directory under it (record %s)" % MADE)
+        rec.add_argument("--game-dir", type=Path, help="the retail game directory under it (record %s), and beside the game's libraries the exe reads scenarios in (record %s)" % (MADE, SETUP_GROUP))
         opts = rec.parse_args(sys.argv[2:])
+        if opts.game_dir is not None:
+            os.environ["BT_GAME_DIR"] = str(opts.game_dir.resolve())
         known = (*RECORDED, "raster", MADE)
         unknown = [g for g in opts.groups if g not in known]
         if unknown:
@@ -1352,8 +1366,10 @@ def main() -> None:
     if args.scenario and args.group and "play" not in args.group:
         parser.error("--scenario goes with the play group")
     game_dir = args.game_dir.resolve() if args.game_dir else None
-    groups, skip = plan_groups(args.group, game_dir)
+    groups, skip = plan_groups(args.group, game_dir, args.trusted)
     os.environ.setdefault("WINEDEBUG", "-all")
+    if args.trusted and game_dir is not None:
+        os.environ["BT_GAME_DIR"] = str(game_dir)
     try:
         if args.trusted:
             if args.core or args.sandbox or args.module:

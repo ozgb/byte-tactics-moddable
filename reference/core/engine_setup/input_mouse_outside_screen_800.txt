@@ -1,0 +1,7 @@
+ticks 10
+map The Pass
+player0.controller human
+player1.controller ai
+screen 800 600
+input 2 mouse move 799 599
+input 3 mouse move 800 1

@@ -1,0 +1,3 @@
+ticks 10
+player0.controller human
+player1.controller ai

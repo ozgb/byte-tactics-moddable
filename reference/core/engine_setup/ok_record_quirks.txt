@@ -1,0 +1,13 @@
+ticks 10
+map The Pass
+player0.controller human
+player1.controller ai
+quirks 3.1c
+record units
+record ai 2 5
+debug_keys 1
+ai idle
+pathfinder hpa
+block_bytes 33554432
+search_steps 100
+after_end 5

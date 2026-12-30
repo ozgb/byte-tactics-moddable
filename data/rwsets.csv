@@ -50496,7 +50496,6 @@ address,function,file,kind,target
 ,FinishRun,src/harness/harness.cpp,call,MatchSetupCurrent
 ,FinishRun,src/harness/harness.cpp,call,PrClose
 ,FinishRun,src/harness/harness.cpp,call,ReplayWrite
-,FinishRun,src/harness/harness.cpp,call,TimingWrite
 ,FinishRun,src/harness/harness.cpp,call,fclose
 ,FinishRun,src/harness/harness.cpp,call,host_exit
 ,FinishRun,src/harness/harness.cpp,call,host_log
@@ -50517,7 +50516,6 @@ address,function,file,kind,target
 ,FinishRun,src/harness/harness.cpp,global_read,s_frameNext@src/harness/harness.cpp
 ,FinishRun,src/harness/harness.cpp,global_read,s_frameTicks@src/harness/harness.cpp
 ,FinishRun,src/harness/harness.cpp,global_read,s_sound@src/harness/harness.cpp
-,FinishRun,src/harness/harness.cpp,global_read,s_timing@src/harness/harness.cpp
 ,FinishRun,src/harness/harness.cpp,global_read,s_trace@src/harness/harness.cpp
 ,FinishRun,src/harness/harness.cpp,global_read,s_ui@src/harness/harness.cpp
 ,FinishRun,src/harness/harness.cpp,global_write,s_dump@src/harness/harness.cpp
@@ -57549,7 +57547,6 @@ address,function,file,kind,target
 ,HarnessAfterStep,src/harness/harness.cpp,call,PrMatchEnds
 ,HarnessAfterStep,src/harness/harness.cpp,call,RoundTripBlock
 ,HarnessAfterStep,src/harness/harness.cpp,call,SaveGameFile
-,HarnessAfterStep,src/harness/harness.cpp,call,TimingStepEnd
 ,HarnessAfterStep,src/harness/harness.cpp,call,UiEndOfTick
 ,HarnessAfterStep,src/harness/harness.cpp,call,VisitSharePackets
 ,HarnessAfterStep,src/harness/harness.cpp,call,WriteTickRow
@@ -57573,7 +57570,6 @@ address,function,file,kind,target
 ,HarnessAfterStep,src/harness/harness.cpp,global_read,s_saveTick@src/harness/harness.cpp
 ,HarnessAfterStep,src/harness/harness.cpp,global_read,s_savedOptions@src/harness/harness.cpp
 ,HarnessAfterStep,src/harness/harness.cpp,global_read,s_ticks@src/harness/harness.cpp
-,HarnessAfterStep,src/harness/harness.cpp,global_read,s_timing@src/harness/harness.cpp
 ,HarnessAfterStep,src/harness/harness.cpp,global_read,s_trace@src/harness/harness.cpp
 ,HarnessAfterStep,src/harness/harness.cpp,global_write,s_displaySteps@src/harness/harness.cpp
 ,HarnessAfterStep,src/harness/harness.cpp,global_write,s_interfaceOpen@src/harness/harness.cpp
@@ -57604,7 +57600,6 @@ address,function,file,kind,target
 ,HarnessBeforeStep,src/harness/harness.cpp,call,ReachQuirkGuard
 ,HarnessBeforeStep,src/harness/harness.cpp,call,ReplayCommands
 ,HarnessBeforeStep,src/harness/harness.cpp,call,RunScriptedConsole
-,HarnessBeforeStep,src/harness/harness.cpp,call,TimingStepBegin
 ,HarnessBeforeStep,src/harness/harness.cpp,call,_stricmp
 ,HarnessBeforeStep,src/harness/harness.cpp,call,fprintf
 ,HarnessBeforeStep,src/harness/harness.cpp,call,sprintf
@@ -57650,7 +57645,6 @@ address,function,file,kind,target
 ,HarnessBeforeStep,src/harness/harness.cpp,global_read,s_replayUnitsStride@src/harness/harness.cpp
 ,HarnessBeforeStep,src/harness/harness.cpp,global_read,s_spawnCount@src/harness/harness.cpp
 ,HarnessBeforeStep,src/harness/harness.cpp,global_read,s_spawns@src/harness/harness.cpp
-,HarnessBeforeStep,src/harness/harness.cpp,global_read,s_timing@src/harness/harness.cpp
 ,HarnessBeforeStep,src/harness/harness.cpp,global_write,s_commandUnitsWritten@src/harness/harness.cpp
 ,HarnessBeforeStep,src/harness/harness.cpp,global_write,s_interfaceOpen@src/harness/harness.cpp
 ,HarnessBeforeStep,src/harness/harness.cpp,global_write,s_recordPhase@src/harness/harness.cpp
@@ -57723,7 +57717,6 @@ address,function,file,kind,target
 ,HarnessFrameDrawn,src/harness/harness.cpp,call,GameU32
 ,HarnessFrameDrawn,src/harness/harness.cpp,call,HarnessTestMode
 ,HarnessFrameDrawn,src/harness/harness.cpp,call,MakeDirectoryPath
-,HarnessFrameDrawn,src/harness/harness.cpp,call,TimingFrame
 ,HarnessFrameDrawn,src/harness/harness.cpp,call,fclose
 ,HarnessFrameDrawn,src/harness/harness.cpp,call,fopen
 ,HarnessFrameDrawn,src/harness/harness.cpp,call,fwrite
@@ -57735,7 +57728,6 @@ address,function,file,kind,target
 ,HarnessFrameDrawn,src/harness/harness.cpp,global_read,s_frameCount@src/harness/harness.cpp
 ,HarnessFrameDrawn,src/harness/harness.cpp,global_read,s_frameNext@src/harness/harness.cpp
 ,HarnessFrameDrawn,src/harness/harness.cpp,global_read,s_frameTicks@src/harness/harness.cpp
-,HarnessFrameDrawn,src/harness/harness.cpp,global_read,s_timing@src/harness/harness.cpp
 ,HarnessFrameDrawn,src/harness/harness.cpp,global_write,s_frameNext@src/harness/harness.cpp
 ,HarnessFrameEnd,src/harness/harness.cpp,call,DeliverScriptedInput
 ,HarnessFrameEnd,src/harness/harness.cpp,call,DlFlush
@@ -57762,6 +57754,7 @@ address,function,file,kind,target
 ,HarnessGameSeed,src/harness/harness.cpp,global_read,s_gameSeed@src/harness/harness.cpp
 ,HarnessInit,src/harness/harness.cpp,call,AiIdleSeam
 ,HarnessInit,src/harness/harness.cpp,call,BlockScanEnable
+,HarnessInit,src/harness/harness.cpp,call,DefaultLocalPlayer
 ,HarnessInit,src/harness/harness.cpp,call,EnterHarnessTestMode
 ,HarnessInit,src/harness/harness.cpp,call,Fail
 ,HarnessInit,src/harness/harness.cpp,call,GetMemSetValue
@@ -57777,6 +57770,7 @@ address,function,file,kind,target
 ,HarnessInit,src/harness/harness.cpp,call,ParseTestCommands
 ,HarnessInit,src/harness/harness.cpp,call,ParseTestDisplay
 ,HarnessInit,src/harness/harness.cpp,call,ParseTestDump
+,HarnessInit,src/harness/harness.cpp,call,ParseTestParse
 ,HarnessInit,src/harness/harness.cpp,call,ParseTestReplay
 ,HarnessInit,src/harness/harness.cpp,call,PathfindingHpaSeam
 ,HarnessInit,src/harness/harness.cpp,call,PrParseSwitch
@@ -57785,11 +57779,8 @@ address,function,file,kind,target
 ,HarnessInit,src/harness/harness.cpp,call,ResolveQuirks
 ,HarnessInit,src/harness/harness.cpp,call,_control87
 ,HarnessInit,src/harness/harness.cpp,call,_strnicmp
-,HarnessInit,src/harness/harness.cpp,call,fclose
-,HarnessInit,src/harness/harness.cpp,call,fopen
+,HarnessInit,src/harness/harness.cpp,call,host_exit
 ,HarnessInit,src/harness/harness.cpp,call,host_log
-,HarnessInit,src/harness/harness.cpp,call,host_time_counter
-,HarnessInit,src/harness/harness.cpp,call,host_time_ms
 ,HarnessInit,src/harness/harness.cpp,call,host_wall_seconds
 ,HarnessInit,src/harness/harness.cpp,call,isspace
 ,HarnessInit,src/harness/harness.cpp,call,memcpy
@@ -57807,8 +57798,12 @@ address,function,file,kind,target
 ,HarnessInit,src/harness/harness.cpp,global_read,s_blockScan@src/harness/harness.cpp
 ,HarnessInit,src/harness/harness.cpp,global_read,s_feedPath@src/harness/harness.cpp
 ,HarnessInit,src/harness/harness.cpp,global_read,s_fpuControlWord@src/harness/harness.cpp
+,HarnessInit,src/harness/harness.cpp,global_read,s_frontend@src/harness/harness.cpp
+,HarnessInit,src/harness/harness.cpp,global_read,s_loadLine@src/harness/harness.cpp
+,HarnessInit,src/harness/harness.cpp,global_read,s_localPlayer@src/harness/harness.cpp
 ,HarnessInit,src/harness/harness.cpp,global_read,s_matchSetup@src/harness/harness.cpp
 ,HarnessInit,src/harness/harness.cpp,global_read,s_modulePath@src/harness/harness.cpp
+,HarnessInit,src/harness/harness.cpp,global_read,s_parseOnly@src/harness/harness.cpp
 ,HarnessInit,src/harness/harness.cpp,global_read,s_pathfinderHpa@src/harness/harness.cpp
 ,HarnessInit,src/harness/harness.cpp,global_read,s_presentPath@src/harness/harness.cpp
 ,HarnessInit,src/harness/harness.cpp,global_read,s_record@src/harness/harness.cpp
@@ -57817,9 +57812,6 @@ address,function,file,kind,target
 ,HarnessInit,src/harness/harness.cpp,global_read,s_viewSeed@src/harness/harness.cpp
 ,HarnessInit,src/harness/harness.cpp,global_write,g_seams
 ,HarnessInit,src/harness/harness.cpp,global_write,s_record@src/harness/harness.cpp
-,HarnessInit,src/harness/harness.cpp,global_write,s_timing@src/harness/harness.cpp
-,HarnessInit,src/harness/harness.cpp,global_write,s_timingInit@src/harness/harness.cpp
-,HarnessInit,src/harness/harness.cpp,global_write,s_timingStartMs@src/harness/harness.cpp
 ,HarnessInit,src/harness/harness.cpp,global_write,s_viewState@src/harness/harness.cpp
 ,HarnessLoadBegins,src/harness/harness.cpp,call,DlSetMatch
 ,HarnessLoadBegins,src/harness/harness.cpp,call,HarnessTestMode
@@ -64845,13 +64837,11 @@ address,function,file,kind,target
 ,OpenTrace,src/harness/harness.cpp,global_read,s_gameSeed@src/harness/harness.cpp
 ,OpenTrace,src/harness/harness.cpp,global_read,s_matchSetup@src/harness/harness.cpp
 ,OpenTrace,src/harness/harness.cpp,global_read,s_pathfinderHpa@src/harness/harness.cpp
-,OpenTrace,src/harness/harness.cpp,global_read,s_presentPath@src/harness/harness.cpp
 ,OpenTrace,src/harness/harness.cpp,global_read,s_quirkHash@src/harness/harness.cpp
 ,OpenTrace,src/harness/harness.cpp,global_read,s_record@src/harness/harness.cpp
 ,OpenTrace,src/harness/harness.cpp,global_read,s_replay@src/harness/harness.cpp
 ,OpenTrace,src/harness/harness.cpp,global_read,s_replayPath@src/harness/harness.cpp
 ,OpenTrace,src/harness/harness.cpp,global_read,s_sound@src/harness/harness.cpp
-,OpenTrace,src/harness/harness.cpp,global_read,s_timing@src/harness/harness.cpp
 ,OpenTrace,src/harness/harness.cpp,global_read,s_trace@src/harness/harness.cpp
 ,OpenTrace,src/harness/harness.cpp,global_read,s_ui@src/harness/harness.cpp
 ,OpenTrace,src/harness/harness.cpp,global_read,s_viewSeed@src/harness/harness.cpp
@@ -65501,6 +65491,12 @@ address,function,file,kind,target
 ,ParseTestDump,src/harness/harness.cpp,function,
 ,ParseTestDump,src/harness/harness.cpp,global_write,s_dumpEnabled@src/harness/harness.cpp
 ,ParseTestDump,src/harness/harness.cpp,global_write,s_dumpTick@src/harness/harness.cpp
+,ParseTestParse,src/harness/harness.cpp,call,_strnicmp
+,ParseTestParse,src/harness/harness.cpp,call,isspace
+,ParseTestParse,src/harness/harness.cpp,call,memset
+,ParseTestParse,src/harness/harness.cpp,deref_read,*char
+,ParseTestParse,src/harness/harness.cpp,function,
+,ParseTestParse,src/harness/harness.cpp,global_write,s_parseOnly@src/harness/harness.cpp
 ,ParseTestReplay,src/harness/harness.cpp,call,ParsePathSwitch
 ,ParseTestReplay,src/harness/harness.cpp,function,
 ,ParseTestReplay,src/harness/harness.cpp,global_maybe_written,s_feedPath@src/harness/harness.cpp
@@ -78514,34 +78510,6 @@ address,function,file,kind,target
 ,TickProgressBarGadget,src/gui/gui.cpp,field_write,<anon>::next
 ,TickProgressBarGadget,src/gui/gui.cpp,field_write,<anon>::value
 ,TickProgressBarGadget,src/gui/gui.cpp,function,
-,TimingFrame,src/harness/harness.cpp,call,TimingRow
-,TimingFrame,src/harness/harness.cpp,call,host_time_counter
-,TimingFrame,src/harness/harness.cpp,function,
-,TimingFrame,src/harness/harness.cpp,global_read,s_timingLoad@src/harness/harness.cpp
-,TimingFrame,src/harness/harness.cpp,global_read,s_timingMark@src/harness/harness.cpp
-,TimingFrame,src/harness/harness.cpp,global_write,s_timingMark@src/harness/harness.cpp
-,TimingRow,src/harness/harness.cpp,call,Fail
-,TimingRow,src/harness/harness.cpp,call,realloc
-,TimingRow,src/harness/harness.cpp,deref_write,*unsigned long long
-,TimingRow,src/harness/harness.cpp,function,
-,TimingRow,src/harness/harness.cpp,global_read,s_ticks@src/harness/harness.cpp
-,TimingRow,src/harness/harness.cpp,global_read,s_timingCapacity@src/harness/harness.cpp
-,TimingRow,src/harness/harness.cpp,global_read,s_timingCount@src/harness/harness.cpp
-,TimingRow,src/harness/harness.cpp,global_read,s_timingRows@src/harness/harness.cpp
-,TimingRow,src/harness/harness.cpp,global_write,s_timingCapacity@src/harness/harness.cpp
-,TimingRow,src/harness/harness.cpp,global_write,s_timingCount@src/harness/harness.cpp
-,TimingRow,src/harness/harness.cpp,global_write,s_timingRows@src/harness/harness.cpp
-,TimingStepBegin,src/harness/harness.cpp,call,host_time_counter
-,TimingStepBegin,src/harness/harness.cpp,function,
-,TimingStepBegin,src/harness/harness.cpp,global_read,s_timingInit@src/harness/harness.cpp
-,TimingStepBegin,src/harness/harness.cpp,global_read,s_timingLoad@src/harness/harness.cpp
-,TimingStepBegin,src/harness/harness.cpp,global_write,s_timingLoad@src/harness/harness.cpp
-,TimingStepBegin,src/harness/harness.cpp,global_write,s_timingMark@src/harness/harness.cpp
-,TimingStepEnd,src/harness/harness.cpp,call,TimingRow
-,TimingStepEnd,src/harness/harness.cpp,call,host_time_counter
-,TimingStepEnd,src/harness/harness.cpp,function,
-,TimingStepEnd,src/harness/harness.cpp,global_read,s_timingMark@src/harness/harness.cpp
-,TimingStepEnd,src/harness/harness.cpp,global_write,s_timingMark@src/harness/harness.cpp
 ,TimingTick,src/wasm/modules.cpp,call,GlueModules
 ,TimingTick,src/wasm/modules.cpp,call,GlueTimeNative
 ,TimingTick,src/wasm/modules.cpp,call,WriteTiming
@@ -78559,19 +78527,6 @@ address,function,file,kind,target
 ,TimingTick,src/wasm/modules.cpp,global_write,s_timingFirstTick
 ,TimingTick,src/wasm/modules.cpp,global_write,s_timingMs
 ,TimingTick,src/wasm/modules.cpp,global_write,s_timingStarted
-,TimingWrite,src/harness/harness.cpp,call,Fail
-,TimingWrite,src/harness/harness.cpp,call,fclose
-,TimingWrite,src/harness/harness.cpp,call,fopen
-,TimingWrite,src/harness/harness.cpp,call,fprintf
-,TimingWrite,src/harness/harness.cpp,call,host_time_counter
-,TimingWrite,src/harness/harness.cpp,call,host_time_ms
-,TimingWrite,src/harness/harness.cpp,deref_read,*unsigned long long
-,TimingWrite,src/harness/harness.cpp,function,
-,TimingWrite,src/harness/harness.cpp,global_read,s_timingCount@src/harness/harness.cpp
-,TimingWrite,src/harness/harness.cpp,global_read,s_timingInit@src/harness/harness.cpp
-,TimingWrite,src/harness/harness.cpp,global_read,s_timingLoad@src/harness/harness.cpp
-,TimingWrite,src/harness/harness.cpp,global_read,s_timingRows@src/harness/harness.cpp
-,TimingWrite,src/harness/harness.cpp,global_read,s_timingStartMs@src/harness/harness.cpp
 ,ToWorld,src/movement/order_targets.cpp,deref_write,*int
 ,ToWorld,src/movement/order_targets.cpp,field_read,Point16::x
 ,ToWorld,src/movement/order_targets.cpp,field_read,Point16::y

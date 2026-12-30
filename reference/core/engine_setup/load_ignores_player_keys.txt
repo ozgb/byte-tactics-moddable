@@ -1,0 +1,3 @@
+ticks 10
+load other
+player0.controller robot

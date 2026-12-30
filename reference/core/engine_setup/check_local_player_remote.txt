@@ -1,0 +1,8 @@
+ticks 10
+game_type 3
+map The Pass
+player0.controller human
+player0.remote 1
+local_player 0
+player1.controller human
+player2.controller ai

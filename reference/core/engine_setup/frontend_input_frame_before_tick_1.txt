@@ -1,0 +1,3 @@
+ticks 10
+frontend 1
+input 0.1 key down a

@@ -1697,7 +1697,7 @@ KEPT_MESSAGE = "kept file:"
 
 
 def run_kept_file(exe, game_dir):
-    """Run the exe with a wind_meteors variant (BT_KEPT_FILE) that loads a TdfFile kept in the sim block in one tick and selects a record of it in the next: the game must end at its stored tick, as it only does when the host leaves the file's records alive between slot calls."""
+    """Run the exe with a wind_meteors variant (BT_KEPT_FILE) that loads a TdfFile kept in the sim block in one tick and selects a record of it in the next, finds that a select looks inside the current record, and selects again after writing 0 into the current word before the first import of the call: the game must end at its stored tick, as it only does when the host leaves the file's records alive between slot calls."""
     exe = os.path.abspath(exe)
     if not os.path.exists(exe):
         print(f"FAIL: {exe} is missing: build it first")
@@ -1712,7 +1712,7 @@ def run_kept_file(exe, game_dir):
         return 1
     shutil.rmtree(session)
     shutil.rmtree(scratch)
-    print("kept-file: a TdfFile kept in the sim block is selected in the tick after its load, ok")
+    print("kept-file: a TdfFile kept in the sim block is selected in the tick after its load, and a 0 written in its current word before the first import survives it, ok")
     return 0
 
 

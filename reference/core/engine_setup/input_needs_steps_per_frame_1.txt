@@ -1,0 +1,6 @@
+ticks 10
+map The Pass
+player0.controller human
+player1.controller ai
+steps_per_frame 2
+input 2 key down a

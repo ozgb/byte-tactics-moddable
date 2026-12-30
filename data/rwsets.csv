@@ -57754,6 +57754,7 @@ address,function,file,kind,target
 ,HarnessGameSeed,src/harness/harness.cpp,global_read,s_gameSeed@src/harness/harness.cpp
 ,HarnessInit,src/harness/harness.cpp,call,AiIdleSeam
 ,HarnessInit,src/harness/harness.cpp,call,BlockScanEnable
+,HarnessInit,src/harness/harness.cpp,call,DefaultLocalPlayer
 ,HarnessInit,src/harness/harness.cpp,call,EnterHarnessTestMode
 ,HarnessInit,src/harness/harness.cpp,call,Fail
 ,HarnessInit,src/harness/harness.cpp,call,GetMemSetValue
@@ -57769,6 +57770,7 @@ address,function,file,kind,target
 ,HarnessInit,src/harness/harness.cpp,call,ParseTestCommands
 ,HarnessInit,src/harness/harness.cpp,call,ParseTestDisplay
 ,HarnessInit,src/harness/harness.cpp,call,ParseTestDump
+,HarnessInit,src/harness/harness.cpp,call,ParseTestParse
 ,HarnessInit,src/harness/harness.cpp,call,ParseTestReplay
 ,HarnessInit,src/harness/harness.cpp,call,PathfindingHpaSeam
 ,HarnessInit,src/harness/harness.cpp,call,PrParseSwitch
@@ -57777,6 +57779,7 @@ address,function,file,kind,target
 ,HarnessInit,src/harness/harness.cpp,call,ResolveQuirks
 ,HarnessInit,src/harness/harness.cpp,call,_control87
 ,HarnessInit,src/harness/harness.cpp,call,_strnicmp
+,HarnessInit,src/harness/harness.cpp,call,host_exit
 ,HarnessInit,src/harness/harness.cpp,call,host_log
 ,HarnessInit,src/harness/harness.cpp,call,host_wall_seconds
 ,HarnessInit,src/harness/harness.cpp,call,isspace
@@ -57795,8 +57798,12 @@ address,function,file,kind,target
 ,HarnessInit,src/harness/harness.cpp,global_read,s_blockScan@src/harness/harness.cpp
 ,HarnessInit,src/harness/harness.cpp,global_read,s_feedPath@src/harness/harness.cpp
 ,HarnessInit,src/harness/harness.cpp,global_read,s_fpuControlWord@src/harness/harness.cpp
+,HarnessInit,src/harness/harness.cpp,global_read,s_frontend@src/harness/harness.cpp
+,HarnessInit,src/harness/harness.cpp,global_read,s_loadLine@src/harness/harness.cpp
+,HarnessInit,src/harness/harness.cpp,global_read,s_localPlayer@src/harness/harness.cpp
 ,HarnessInit,src/harness/harness.cpp,global_read,s_matchSetup@src/harness/harness.cpp
 ,HarnessInit,src/harness/harness.cpp,global_read,s_modulePath@src/harness/harness.cpp
+,HarnessInit,src/harness/harness.cpp,global_read,s_parseOnly@src/harness/harness.cpp
 ,HarnessInit,src/harness/harness.cpp,global_read,s_pathfinderHpa@src/harness/harness.cpp
 ,HarnessInit,src/harness/harness.cpp,global_read,s_presentPath@src/harness/harness.cpp
 ,HarnessInit,src/harness/harness.cpp,global_read,s_record@src/harness/harness.cpp
@@ -65484,6 +65491,12 @@ address,function,file,kind,target
 ,ParseTestDump,src/harness/harness.cpp,function,
 ,ParseTestDump,src/harness/harness.cpp,global_write,s_dumpEnabled@src/harness/harness.cpp
 ,ParseTestDump,src/harness/harness.cpp,global_write,s_dumpTick@src/harness/harness.cpp
+,ParseTestParse,src/harness/harness.cpp,call,_strnicmp
+,ParseTestParse,src/harness/harness.cpp,call,isspace
+,ParseTestParse,src/harness/harness.cpp,call,memset
+,ParseTestParse,src/harness/harness.cpp,deref_read,*char
+,ParseTestParse,src/harness/harness.cpp,function,
+,ParseTestParse,src/harness/harness.cpp,global_write,s_parseOnly@src/harness/harness.cpp
 ,ParseTestReplay,src/harness/harness.cpp,call,ParsePathSwitch
 ,ParseTestReplay,src/harness/harness.cpp,function,
 ,ParseTestReplay,src/harness/harness.cpp,global_maybe_written,s_feedPath@src/harness/harness.cpp

@@ -10,7 +10,7 @@ It is the in-repo engine as one program: `hash` is tools/tracerehash.py, `comman
 the order the harness delivers them, `rand` and `events` are build/modern/core_state_adapter.exe, `loader` and `fuel`
 build/modern/core_wasm_adapter.exe, `host` the WASM replay of build/modern/replay_native_test.exe (and its
 `presentation` calls the presentation host in build/modern/core_presentation_adapter.exe), `files`
-build/modern/files_adapter.exe, `console` the game's console code in build/modern/core_console_adapter.exe and `runtime`
+build/modern/files_adapter.exe, `console` the game's console code in build/modern/core_console_adapter.exe, `engine_setup` the scenario reading of build/modern/TotalA.exe (the game's libraries come from BT_GAME_DIR, else the install playtest.py finds), and `runtime`
 lib/bitexact and LIBCMT in build/modern/core_runtime_adapter.exe, each under Wine. The console adapter writes each
 event's kind as a number, and this program names it from data/trace_schema.json; the runtime adapter reads and writes
 binary records, and this program turns the calls into them and the results back. BT_CORE_BUILD names another build
@@ -35,6 +35,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import struct
 import subprocess
@@ -222,6 +223,54 @@ def answer_runtime(build: Path, calls_path: str, out_path: str) -> int:
     return 0
 
 
+SETUP_REFUSED = re.compile(r"testmode: scenario line (\d+): ")
+SETUP_ACCEPTED = re.compile(r"testmode: scenario accepted(?:, local_player (\d+))?\s*$", re.M)
+SETUP_WHOLE_FILE = re.compile(r"testmode: (?!scenario line)")
+
+
+def parse_scenario(game: Path, path: str) -> dict:
+    """The value of a `parse` call: the in-repo exe reads and checks the scenario file and stops before any match is set up."""
+    env = {**os.environ, "WINEDEBUG": "-all"}
+    run = subprocess.run(["wine", str(game / "TotalA.exe"), "-modules=native", "-testmode", str(Path(path).resolve()), "-testparse"],
+                         cwd=game, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=env,
+                         encoding="latin-1")
+    accepted = SETUP_ACCEPTED.search(run.stdout)
+    if run.returncode == 0 and accepted:
+        return {"status": 0, **({"local": int(accepted.group(1))} if accepted.group(1) else {})}
+    if "cannot read scenario file" in run.stdout:
+        raise SystemExit("coreadapter: parse %s: the file is not there" % path)
+    refused = SETUP_REFUSED.search(run.stdout)
+    if run.returncode == 2 and refused:
+        return {"status": 2, "line": int(refused.group(1))}
+    if run.returncode == 2 and SETUP_WHOLE_FILE.search(run.stdout):
+        return {"status": 2, "line": 0}
+    raise SystemExit("coreadapter: parse %s: exit %d: %s" % (path, run.returncode, run.stdout[-300:]))
+
+
+def answer_engine_setup(build: Path, calls_path: str, out_path: str) -> int:
+    """The engine_setup group: each `parse FILE` is the in-repo exe's reading of the scenario file, run beside the game's libraries."""
+    import concurrent.futures
+    import playtest
+
+    calls = read_calls(calls_path)
+    for call in calls:
+        if call[0] != "parse" or len(call) != 2:
+            print("coreadapter: no call %s in group engine_setup" % " ".join(call), file=sys.stderr)
+            return 2
+    source = playtest.find_game_dir(os.environ.get("BT_GAME_DIR"))
+    with tempfile.TemporaryDirectory(prefix="coreadapter-") as tmp:
+        game = Path(tmp)
+        for dll in source.glob("*.dll"):
+            (game / dll.name).symlink_to(dll.resolve())
+        shutil.copyfile(build / "TotalA.exe", game / "TotalA.exe")
+        with concurrent.futures.ThreadPoolExecutor(8) as pool:
+            values = list(pool.map(lambda c: parse_scenario(game, c[1]), calls))
+    with open(out_path, "w", encoding="latin-1", newline="\n") as out:
+        for call, value in zip(calls, values):
+            out.write("parse\t%s\n" % json.dumps(value))
+    return 0
+
+
 def answer_raster(calls_path: str, out_path: str, made: bool = False) -> int:
     """`draw` and `frame-dump` from the stored frame of the list's scenario (or, for the made lists, of the list) at the call's tick."""
     with open(out_path, "w", encoding="latin-1", newline="\n") as out:
@@ -291,6 +340,8 @@ def main(argv: list[str]) -> int:
         return wine(build / "replay_native_test.exe", ["--core", *argv])
     if group == "console":
         return answer_console(build, argv[1], argv[2])
+    if group == "engine_setup":
+        return answer_engine_setup(build, argv[1], argv[2])
     if group == "runtime":
         return answer_runtime(build, argv[1], argv[2])
     if group in ("raster", coregate.MADE):

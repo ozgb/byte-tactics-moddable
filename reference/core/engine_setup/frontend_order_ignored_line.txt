@@ -1,0 +1,3 @@
+ticks 10
+frontend 1
+order 2 0:all stop

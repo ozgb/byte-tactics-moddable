@@ -1,0 +1,2 @@
+ticks 10
+map The Pass

@@ -17,7 +17,7 @@ struct Projectile;
 // Major version of the engine interface and of its engine_host calls, changed when a slot or a call is removed or its signature changes.
 #define ENGINE_VERSION_MAJOR 1
 // Minor version of the engine interface and of its engine_host calls, changed when a slot or a call is added.
-#define ENGINE_VERSION_MINOR 3
+#define ENGINE_VERSION_MINOR 4
 
 // The bracket of the load that LoadBegin opens and LoadEnd closes (docs/module-abi.md, section 18.4).
 enum EngineLoadKind {
@@ -29,7 +29,7 @@ enum EngineLoadKind {
     ENGINE_LOAD_RELOAD = 2
 };
 
-// The slots of the engine module (docs/module-abi.md, section 19): the services and network calls it answers for the other modules, each as services.h or network.h states it, the load bracket the host calls, the world view calls it answers, each as economy.h or pathfinding.h states it, and the text and frame parsers, each as services.h states it.
+// The slots of the engine module (docs/module-abi.md, section 19): the services and network calls it answers for the other modules, each as services.h or network.h states it, the load bracket the host calls, the world view calls it answers, each as economy.h or pathfinding.h states it, and the text and frame parsers, each as services.h states it, and the scenario setup the host calls.
 struct EngineEntries {
     // Answers services.GameRand: advances the named random stream, whose word is in the block, and returns the next value, 0 to 0x7fff. Hooks: none.
     int (__cdecl* GameRand)(RandStream stream);
@@ -173,6 +173,8 @@ struct EngineEntries {
     GafFrame* (__stdcall* GetGafSequenceFrame)(Handle* player);
     // Answers services.TdfFile_SelectRecordAt: selects the child at an index of the current record, or of the root when none is current. Hooks: none.
     int (__stdcall* TdfFile_SelectRecordAt)(TdfFileLayout* file, int index);
+    // Reads and checks a scenario text of len bytes at scenario (a copy at the base of the scratch area), keeps its match keys and writes the seat; returns 0 accepted or 2 refused with the line number in the first word of the scratch area; called by the host only. Hooks: none.
+    int (__stdcall* Setup)(const char* scenario, unsigned int len, int seat);
 };
 
 // The calls of the engine_host import group; besides them the engine module imports only LengthByName and ReadAt of the files group (files.h), its memory and its table.

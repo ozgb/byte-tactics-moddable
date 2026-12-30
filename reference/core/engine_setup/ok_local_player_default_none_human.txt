@@ -1,0 +1,4 @@
+ticks 10
+map The Pass
+player3.controller ai
+player5.controller ai

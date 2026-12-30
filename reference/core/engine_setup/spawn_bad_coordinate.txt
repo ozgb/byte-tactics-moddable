@@ -1,0 +1,5 @@
+ticks 10
+map The Pass
+player0.controller human
+player1.controller ai
+spawn 2 0 armcom x 1

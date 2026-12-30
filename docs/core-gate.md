@@ -67,6 +67,7 @@ the wrong call, or a missing one, is `differs`.
 | `host` | hosting a module: the recordings of `tests/replay/wind_meteors/` replayed against a wind_meteors module, as `docs/replay-format.md` states ("Replaying"), the import refusals and the full handle table of `docs/module-abi.md` sections 8.1 and 13 on fixture modules, `LoadAlloc`'s legal window and size refusals, the seal and the region's reset between matches (sections 18.4 and 18.5) on fixture modules, and the class word table of section 7.1 on fixtures of players and movement, the order of `Send`'s refusals (section 17) on fixtures of the presentation module, the world views' unit walk (sections 9.2 and 19) on a fixture of economy, and the text and frame parsers of the engine module (sections 9.3 and 19) on fixtures of wind_meteors |
 | `files` | the files gate (`docs/files-gate.md`), with its own groups |
 | `console` | reading a console line (`docs/commands.md`, section 3) and the events of the commands of section 4.2 that need nothing but a stated match setup |
+| `engine_setup` | reading and checking a scenario text, as the engine module's `Setup` slot does (`docs/module-abi.md`, section 19): accepted or refused, the line a refusal names and the local player |
 | `runtime` | the results of the runtime calls of the game logic: the entries of the runtime vectors, one call per record |
 | `raster` | drawing the stored display lists (`docs/display-log.md`) with the retail game data into frames, judged by their hashes and, where they differ, the frame itself |
 | `raster-made` | drawing made display lists, over a made game directory, into frames, judged as `raster` is: the cases the stored lists do not reach |
@@ -775,6 +776,38 @@ line	{"events": [["PLAYERS_KILL_UNITS", "c10000000000000001000000"], ["PLAYERS_E
 ```
 
 The first line is the call (`iwin`), the second what the core writes for it.
+
+### engine_setup
+
+A vector is a list of `parse` calls. The core answers one as the engine module's `Setup` slot would (`docs/module-abi.md`, section 19, "Setup"): it reads the scenario file, checks all of it as `docs/scenario-format.md`, section 1 states, and keeps only the match keys. Each call is judged alone: the file's text is the only input, and nothing carries from one call to the next.
+
+| Call | Arguments | Value |
+| --- | --- | --- |
+| `parse` | file | `{"status": 0}` or `{"status": 0, "local": N}` for a file the core accepts, `{"status": 2, "line": N}` for one it refuses |
+
+The file is a path in the inputs directory: `engine_setup/stored/NAME.txt` is a scenario of `reference/scenarios/`, and `engine_setup/NAME.txt` a file the group stores. The call is `Setup` with the whole file as the text and a seat of -1. `status` is what `Setup` returns (0 accepted, 2 refused). A refusal's `line` is the number of the line that the refusal names (counted from 1, blank and comment lines included), and 0 for an error that no line holds (a missing `ticks` or `map` line, fewer than two players, and the other errors the whole file decides). The wording of the refusal is not judged. When a file has a wrong line, the refusal names the first one, and no check of the whole file runs; a file whose lines are all right is checked as a whole. The vectors never combine two checks of the whole file.
+
+`local` is present for a file that sets up the match itself, one with `frontend 0` (or no `frontend` line) and no `load` line: the player the seat of -1 gives, the `local_player` line when the file has one and otherwise the lowest-numbered slot that is a human and not remote, or 0 when there is none. A file with `frontend 1` or a `load` line leaves the local player to the menus or the saved game, so the call has no `local`.
+
+The 178 stored scenarios are accepted, and are six vectors (`stored_1` to `stored_6`). The group stores 172 more files in `reference/core/engine_setup/`, in six vectors by what they show:
+
+| Vector | Files |
+| --- | --- |
+| `parse_accepted` | forms that are accepted: blanks, comments and Windows line ends, a later line that replaces an earlier one, numbers in decimal, hex and octal, the `local_player` line and the default local player (it skips computer players and remote slots), a `frontend 1` file and a `load` file, the script lines, the player keys |
+| `parse_keys` | one wrong line: a key that is not known, a key with no value, a number that does not parse or is out of range, a value that is not one of the words the key takes, a `screen` that is not an offered size, a spec that is not a quirk spec, more `roundtrip` lines than the format allows, and more `frames` ticks than it allows, with the refusal naming the line |
+| `parse_duplicates` | a second line for each key that takes one line only, and a second `ticks` line, which replaces |
+| `parse_whole` | the errors that name no line: an empty file, no `ticks`, no `map`, fewer than two players, game type 1 with no campaign, and a roundtrip past the last tick |
+| `parse_checks` | the checks that read the whole file and name a line: a `local_player` the file does not name, remote slots, keys that need a game type or a `frontend` value, `after_end` with more than one step a frame, a `save` past the last tick |
+| `parse_script` | wrong `order`, `spawn`, `console` and `input` lines, and the checks across them (ticks past the last, slots that are not named, human or remote, two events on one frame, a release with no drag) |
+
+For example, a file that gives `difficulty 3` on its fifth line gives
+
+```text
+parse	engine_setup/keys.txt
+parse	{"status": 2, "line": 5}
+```
+
+The vectors were made by reading each file with the in-repo engine, twice, and the two runs agree.
 
 ### runtime
 

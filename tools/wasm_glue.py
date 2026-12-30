@@ -46,6 +46,7 @@ ENGINE_WORLD_HOST_CALLS = {"econworld": ["Emit"], "pathworld": ["BeginSearch", "
 ENGINE_PARSERS = ["BuildDataPath", "TdfFile_Construct", "TdfFile_Destruct", "TdfFile_LoadFile", "TdfFile_SelectRecord", "TdfRecord_GetFieldInt",
                   "TdfRecord_GetFieldDouble", "TdfRecord_GetFieldString", "GetGafFrame", "InitGafSequence", "StepGafSequence", "GetGafSequenceFrame",
                   "TdfFile_SelectRecordAt"]
+ENGINE_SETUP_SLOTS = ["Setup"]
 ENGINE_FILES = ["LengthByName", "ReadAt"]
 ENGINE_WORDS = ["g_game", "g_simGlobals", "g_blockBase"]
 FIRST_DATA_BASE = 0x30000
@@ -523,14 +524,15 @@ def engine_entry(all_seams, service_sigs):
     entries = {s[0]: Slot(ENGINE, *s, Schema()) for s in seam_slots("engine.h", "EngineEntries")}
     network = [s.name for s in all_seams["network"]]
     world = engine_world_calls(all_seams)
-    want = ENGINE_SERVICES + network + ENGINE_HOST_SLOTS + list(world) + ENGINE_PARSERS
+    want = ENGINE_SERVICES + network + ENGINE_HOST_SLOTS + list(world) + ENGINE_PARSERS + ENGINE_SETUP_SLOTS
     if list(entries) != want:
         sys.exit(f"interfaces/engine.h: EngineEntries is {list(entries)}, not the services {ENGINE_SERVICES}, the network calls in network.h's order, "
-                 f"{ENGINE_HOST_SLOTS}, the world view calls {list(world)} and the parsers {ENGINE_PARSERS}")
+                 f"{ENGINE_HOST_SLOTS}, the world view calls {list(world)}, the parsers {ENGINE_PARSERS} and {ENGINE_SETUP_SLOTS}")
     parsers = {name: ([("linear" if kind == "handle" else kind) for kind in args], result)
                for name, (args, result) in import_signatures("services", ENGINE_PARSERS, all_seams, service_sigs).items()}
     slots = {**import_signatures("services", ENGINE_SERVICES, all_seams, service_sigs), **import_signatures("network", network, all_seams, service_sigs),
-             **{name: call_signature(entries[name]) for name in ENGINE_HOST_SLOTS}, **world, **parsers}
+             **{name: call_signature(entries[name]) for name in ENGINE_HOST_SLOTS}, **world, **parsers,
+             **{name: call_signature(entries[name]) for name in ENGINE_SETUP_SLOTS}}
     for name, (args, result) in slots.items():
         declared = call_signature(entries[name])
         if len(declared[0]) != len(args) or any(("f" in a) != ("f" in b) for a, b in zip(declared[0] + [declared[1]], args + [result])) \

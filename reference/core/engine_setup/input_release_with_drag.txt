@@ -1,0 +1,7 @@
+ticks 10
+map The Pass
+player0.controller human
+player1.controller ai
+input 2 mouse left down 5 5
+input 4 mouse move 100 100
+input 6 mouse left up 100 100

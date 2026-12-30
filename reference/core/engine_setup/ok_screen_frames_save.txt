@@ -1,0 +1,10 @@
+ticks 10
+map The Pass
+player0.controller human
+player1.controller ai
+screen 800 600
+frames 2 5
+save 4
+roundtrip 3
+roundtrip 3
+steps_per_frame 2

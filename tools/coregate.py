@@ -86,7 +86,9 @@ FORMAT = 1
 TIMEOUT = 120
 OUT_LIMIT = 256 << 20
 MADE = "raster-made"
-JUDGED = ("hash", "rand", "events", "commands", "loader", "fuel", "host", "console", "runtime", "raster", MADE)
+SETUP_GROUP = "engine_setup"
+SETUP_STORED = "stored"
+JUDGED = ("hash", "rand", "events", "commands", "loader", "fuel", "host", "console", "engine_setup", "runtime", "raster", MADE)
 RASTER_GROUPS = ("raster", MADE)
 RECORDED = tuple(g for g in JUDGED if g not in ("runtime", *RASTER_GROUPS))
 MADE_DIR = ROOT / "reference" / "rastermade"
@@ -152,7 +154,8 @@ def served_path(dest: Path) -> Path:
 
 def make_inputs(where: Path, module: Path, raster: bool = False) -> None:
     """The inputs directory: reference/core/ with each .xz unpacked, the trace schema and the module, and with `raster`
-    the stored display lists unpacked as raster/<scenario>.txt (the frames and their hashes stay on the host)."""
+    the stored display lists unpacked as raster/<scenario>.txt (the frames and their hashes stay on the host). The stored
+    scenarios are copied to engine_setup/stored/ for that group's parse calls."""
     for src in VECTORS.rglob("*"):
         if src.is_dir() or src.parent == VECTORS:
             continue
@@ -162,6 +165,10 @@ def make_inputs(where: Path, module: Path, raster: bool = False) -> None:
             dest.with_suffix("").write_bytes(lzma.decompress(src.read_bytes()))
         else:
             shutil.copyfile(src, dest)
+    stored = where / SETUP_GROUP / SETUP_STORED
+    stored.mkdir(parents=True, exist_ok=True)
+    for src in sorted(SCENARIOS.glob("*.txt")):
+        shutil.copyfile(src, stored / src.name)
     shutil.copyfile(SCHEMA, where / "trace_schema.json")
     shutil.copyfile(module, where / "module.wasm")
     if raster:

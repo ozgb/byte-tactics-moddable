@@ -1,0 +1,5 @@
+ticks 10
+game_type 1
+map Training
+player0.controller human
+player1.controller ai

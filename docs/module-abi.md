@@ -2185,8 +2185,8 @@ other services itself (section 9.3, "Who answers a service"): `FatalError`, the 
 
 **The entry.** It is named `engine` and its `interface` is `engine` (`interfaces/engine.h`, `ENGINE_VERSION_MAJOR` 1). It is
 the first entry of the manifest, `data_base` 0x28000 and `table_base` 16: the window and range just below wind_meteors', so no
-other entry, the scratch area or `table_size` moved for it. Its `exports` are the 71 slots of `EngineEntries` in the header's
-order (`ENGINE_VERSION_MINOR` 3). The first 32 fill its table range, and the 39 slots after them get no table entry (section 2.3):
+other entry, the scratch area or `table_size` moved for it. Its `exports` are the 72 slots of `EngineEntries` in the header's
+order (`ENGINE_VERSION_MINOR` 4). The first 32 fill its table range, and the 40 slots after them get no table entry (section 2.3):
 
 - `GameRand`, `RandomInt`, `SimAlloc`, `SimFree`, `SimRealloc`, `LoadAlloc`, `RecordSimEvent` and `SimCaptureAlloc`, each with
   the kinds of the service it answers (section 9.3);
@@ -2205,7 +2205,8 @@ order (`ENGINE_VERSION_MINOR` 3). The first 32 fill its table range, and the 39 
   `TdfRecord_GetFieldString`, `GetGafFrame`, `InitGafSequence`, `StepGafSequence`, `GetGafSequenceFrame` and `TdfFile_SelectRecordAt`, each with the
   kinds of the service it answers, but that the first argument of the three `TdfRecord_*` slots is `linear` where the
   import's is `handle`: the host turns the handle into the record's address (section 9.3, "The parsers in the engine
-  module").
+  module");
+- `Setup`, `[linear, int, int] -> int`, the last slot, which only the host calls ("Setup", below).
 
 Its `data` is `g_game`, `g_simGlobals` and `g_blockBase` (section 8.2): it builds no data path. Its `majors` name `engine` and
 `engine_host`, a group of its imports, whose major is the header's, `files`, the other group of its imports, with that
@@ -2269,6 +2270,17 @@ load has closed. The class word table and the host's copies take their bytes fro
 them by calling the module's `LoadAlloc` slot itself, inside a bracket (a reload bracket that it opens for a copy when none
 is open), and it opens the process-start bracket before it writes the class word table, so the table is the first
 allocation, at the region's base. The seal stays the host's (section 18.5), which sees every `LoadAlloc` it answers.
+
+**Setup.** `Setup(scenario, len, seat)` reads a scenario text, checks it and keeps its match keys. The host calls it once for a run, after the engine module is loaded and before any bracket of the load opens, and calls no other slot of it for the scenario.
+
+- **The text.** The host copies the `len` bytes of the scenario file, with no NUL, to the base of the scratch area (section 2.1) and passes that address as `scenario`. The module reads the text through that address alone, and it never keeps the address. A `len` above the scratch area's 327680 bytes is outside the contract of every scenario of the kit: the module ends the run with `Fail` and the message `Setup: the scenario is larger than the scratch area.` (with its full stop and nothing after it) and does not return.
+- **What it checks.** The whole file, as `docs/scenario-format.md`, section 1 and the sections it points to state: every line of the match keys and of the script keys (`order`, `spawn`, `console`, `input`, `record`, `roundtrip`, `save` and `load`), and the checks across lines. It refuses the file as the reference's test-mode run does before its first tick, and not for an error that only the match shows (an unknown map, a selector that names no live unit at its tick). A scenario with `frontend 1` is accepted when its lines pass: its match comes from the menus, and the module sets up nothing from it.
+- **What it keeps.** Only the match keys (`docs/scenario-format.md`, sections 3.1 to 3.4 and 3.7), in the block, where the module keeps them for the later slots. The script lines are checked and dropped: the host's scenario code reads them itself until the module runs the script.
+- **The result.** `Setup` returns 0 for an accepted file and 2 for a refused one, as a test-mode run's exit status does. For a refusal it also writes a 32-bit little-endian word at the first word of the scratch area: the number of the line the refusal names, counted from 1 with blank and comment lines included, or 0 for an error the whole file decides. The word overwrites the first bytes of the text, so the module has read the text by then, and it writes nothing else to the scratch area. It writes the word for a refusal alone. The wording of the refusal is the module's own and nothing judges it.
+- **The seat.** `seat` is -1 or a slot from 0 to 7. -1 is the scenario's `local_player` key, and without that key the lowest-numbered slot that a `player<N>.*` key names, whose controller is human and that is not remote, or 0 when there is none. A slot from 0 to 7 overrides it. Any other value is outside the contract. For an accepted file that sets up the match itself (`frontend 0` or no `frontend` line, and no `load` line) `Setup` writes the seat to the `localPlayer` and `playerIndex` fields of `Game` (the data word `g_game`), and the host's own writes of them stop. For any other accepted file, and for a refusal, it writes neither field.
+- **What else it does.** Nothing: it draws no random number, allocates nothing, and calls no import other than `Fail` and `Log`. It changes the block only as above and in the match keys it keeps.
+
+No recording holds a call of `Setup`, and the game's own engine runs the same checks natively. The core gate's `engine_setup` group judges the result and the line (`docs/core-gate.md`, "engine_setup").
 
 **What no vector judges.** The core gate's `host` vectors judge every world view answer that a module of the reference reads
 (`docs/core-gate.md`, "host", the table of what judges each answer). No vector judges three slots and one field, and a

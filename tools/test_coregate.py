@@ -32,9 +32,11 @@ import reference
 import test_oraclekit
 
 BUILD = coregate.ROOT / "build" / "modern"
-ENGINE = all((BUILD / n).exists() for n in ("core_state_adapter.exe", "core_wasm_adapter.exe", "core_console_adapter.exe", "core_map_adapter.exe",
-                                            "core_runtime_adapter.exe", "replay_native_test.exe", "files_adapter.exe",
-                                            "core_presentation_adapter.exe", "wind_meteors.wasm"))
+FILES_ADAPTER = Path(os.environ.get("BT_FILES_ADAPTER", BUILD / "files_adapter.exe"))
+ENGINE = FILES_ADAPTER.exists() and all((BUILD / n).exists() for n in (
+    "core_state_adapter.exe", "core_wasm_adapter.exe", "core_console_adapter.exe", "core_map_adapter.exe",
+    "core_runtime_adapter.exe", "replay_native_test.exe", "core_presentation_adapter.exe", "wind_meteors.wasm"))
+GAME_DIR = Path(os.environ["BT_GAME_DIR"]) if os.environ.get("BT_GAME_DIR") else None
 FAKE = """
 import json, os, sys
 sys.path.insert(0, %(tools)r)
@@ -431,16 +433,28 @@ class SendOrder(unittest.TestCase):
                 self.assertTrue([name for name in stored if got[name] != stored[name]])
 
 
+class EngineRequired(unittest.TestCase):
+    """BT_REQUIRE_ENGINE=1 (CI) makes a missing adapter or wine a failure, not a skip of the Engine tests."""
+
+    @unittest.skipUnless(os.environ.get("BT_REQUIRE_ENGINE"), "BT_REQUIRE_ENGINE is not set")
+    def test_the_engine_tests_can_run(self) -> None:
+        self.assertTrue(ENGINE, "the modern build's adapters, wind_meteors.wasm or files_adapter.exe (BT_FILES_ADAPTER) are missing")
+        self.assertTrue(shutil.which("wine"), "wine is not installed")
+
+
 @unittest.skipUnless(ENGINE and shutil.which("wine"), "needs the modern build's adapters and wine")
 class Engine(unittest.TestCase):
     """The in-repo engine is equal, and each fault makes its group differ."""
 
-    def judge(self, groups, fault: str = "") -> dict:
+    def judge(self, groups, fault: str = "", game_dir: Path | None = None) -> dict:
         env = {**os.environ, "BT_CORE_FAULT": fault, "WINEDEBUG": "-all"}
-        return coregate.judge(coregate.trusted_core, coregate.TRUSTED_MODULE, groups, env=env)
+        return coregate.judge(coregate.trusted_core, coregate.TRUSTED_MODULE, groups, env=env, game_dir=game_dir)
 
     def test_equal(self) -> None:
-        result = self.judge(coregate.GROUPS)
+        groups, left = coregate.plan_groups((), GAME_DIR, trusted=True)
+        if left:
+            print("test_equal leaves out %s: set BT_GAME_DIR to judge them" % ", ".join(left), file=sys.stderr)
+        result = self.judge(groups, game_dir=GAME_DIR)
         self.assertEqual(result["verdict"], "equal", json.dumps(result["groups"]))
 
     def test_faults(self) -> None:
@@ -448,6 +462,9 @@ class Engine(unittest.TestCase):
                   "commands": "commands_swap", "loader": "loader_class", "fuel": "fuel_budget", "host": "host_write",
                   "console": "console_byte", "engine_setup": "setup_line", "map_setup": "map_bucket"}
         for group, fault in faults.items():
+            if group == coregate.SETUP_GROUP and (GAME_DIR is None or not (BUILD / "TotalA.exe").exists()):
+                print("test_faults leaves out %s: it needs BT_GAME_DIR and build/modern/TotalA.exe" % group, file=sys.stderr)
+                continue
             result = self.judge((group,), fault)
             self.assertEqual(result["groups"][group]["status"], "differs", fault)
             self.assertTrue(any(v["status"] == "differs" and v["line"] >= 1 for v in result["vectors"].values()))
@@ -460,7 +477,7 @@ class Engine(unittest.TestCase):
     def test_a_core_that_skips_the_seal_check_differs_on_its_vector_alone(self) -> None:
         result = self.judge(("host",), "host_seal")
         bad = {k for k, v in result["vectors"].items() if v["status"] != "equal"}
-        self.assertEqual(bad, {"host/load_data_written"})
+        self.assertEqual(bad, {"host/load_data_written", "host/load_data_written_again"})
 
     def test_runtime_faults(self) -> None:
         """A wrong first result of each entry makes that entry differ at its first record, and leaves another equal."""

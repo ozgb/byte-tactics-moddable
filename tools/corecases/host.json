@@ -1018,6 +1018,18 @@
   ]
  },
  {
+  "name": "tdf_select_at",
+  "calls": [
+   [
+    "replay",
+    "host/tdf_select_at.txt",
+    "host/wind_meteors_tdf_select_at.wasm",
+    "0",
+    "host/tdf"
+   ]
+  ]
+ },
+ {
   "name": "tdf_not_read",
   "calls": [
    [

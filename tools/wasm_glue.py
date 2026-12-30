@@ -44,7 +44,8 @@ ENGINE_HOST_SLOTS = ["LoadBegin", "LoadEnd"]
 ENGINE_HOST_GROUP = "engine_host"
 ENGINE_WORLD_HOST_CALLS = {"econworld": ["Emit"], "pathworld": ["BeginSearch", "EndSearch"]}
 ENGINE_PARSERS = ["BuildDataPath", "TdfFile_Construct", "TdfFile_Destruct", "TdfFile_LoadFile", "TdfFile_SelectRecord", "TdfRecord_GetFieldInt",
-                  "TdfRecord_GetFieldDouble", "TdfRecord_GetFieldString", "GetGafFrame", "InitGafSequence", "StepGafSequence", "GetGafSequenceFrame"]
+                  "TdfRecord_GetFieldDouble", "TdfRecord_GetFieldString", "GetGafFrame", "InitGafSequence", "StepGafSequence", "GetGafSequenceFrame",
+                  "TdfFile_SelectRecordAt"]
 ENGINE_FILES = ["LengthByName", "ReadAt"]
 ENGINE_WORDS = ["g_game", "g_simGlobals", "g_blockBase"]
 FIRST_DATA_BASE = 0x30000
@@ -62,6 +63,7 @@ HOSTED_REGIONS = {
 REGION_NOT_STATIC = {
     "pathfinding": "the native region lives in g_game->pathfinder, a word of the block, not in a file static set by the native Init",
 }
+NAMED_ONLY = ("TdfFile_SelectRecordAt",)
 QUIET_IMPORTED = {"weapons": ("BuildDataPath",), "players": ("TdfRecord_GetFieldInt", "TdfRecord_GetFieldString")}
 WORLD_VIEWS = {"econworld": ("economy", "EconomyWorldView"), "pathworld": ("pathfinding", "PathWorldView")}
 
@@ -399,7 +401,7 @@ def module_imports(subsystem, schema, all_seams, services, sim_events=None):
         add(group, name)
     for name in schema.services(subsystem):
         if name in ("TdfFile", "TdfRecord"):
-            wanted.update(s for s in services if s.startswith(name + "_"))
+            wanted.update(s for s in services if s.startswith(name + "_") and s not in NAMED_ONLY)
         else:
             wanted.add(name)
     for name in recorded_services(subsystem):

@@ -1450,7 +1450,7 @@ class EngineRowTests(unittest.TestCase):
         services = self.game["signatures"]["services"]
         parsers = self.entry["exports"][self.game["table_slots"] + 26:]
         self.assertEqual(parsers, self.glue.ENGINE_PARSERS)
-        self.assertEqual(len(self.entry["exports"]), 70)
+        self.assertEqual(len(self.entry["exports"]), 71)
         for name in parsers:
             args, result = services[name]
             self.assertEqual(self.entry["slots"][name], [["linear" if a == "handle" else a for a in args], result], name)

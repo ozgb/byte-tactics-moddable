@@ -4691,6 +4691,7 @@ CORE_SERVICES = {
     "TdfFile_Destruct": ["CoreTdfDestruct(this);", "return;"],
     "TdfFile_LoadFile": ["return CoreTdfLoadFile(this, path);"],
     "TdfFile_SelectRecord": ["return CoreTdfSelectRecord(this, name);"],
+    "TdfFile_SelectRecordAt": ["return CoreTdfSelectRecordAt(this, index);"],
     "TdfRecord_GetFieldInt": ["return CoreTdfGetFieldInt(this, name, def);"],
     "TdfRecord_GetFieldDouble": ["return CoreTdfGetFieldDouble(this, name, def);"],
     "TdfRecord_GetFieldString": ["return CoreTdfGetFieldString(this, dst, key, size, def);"],

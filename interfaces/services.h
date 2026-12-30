@@ -7,7 +7,7 @@
 // Major version of the services interface, changed when a declaration is removed or its signature changes.
 #define SERVICES_VERSION_MAJOR 4
 // Minor version of the services interface, changed when a declaration is added.
-#define SERVICES_VERSION_MINOR 8
+#define SERVICES_VERSION_MINOR 9
 
 // Advances the named random stream of the game logic (LIBCMT rand) and returns the next value, 0 to 0x7fff; the stream's state is in the block.
 int __cdecl GameRand(RandStream stream);
@@ -88,6 +88,8 @@ void __stdcall InitGafSequence(Handle* player, GafEntry* entry, int index);
 int __stdcall StepGafSequence(Handle* player);
 // Returns the frame a sequence shows, the entry's frame at the cursor's index, or null when the cursor has no entry.
 GafFrame* __stdcall GetGafSequenceFrame(Handle* player);
+// Selects the child at an index of the current record (of the root when none is current) as the current one; returns nonzero when there is one, and leaves no record current when there is none.
+int __stdcall TdfFile_SelectRecordAt(TdfFileLayout* file, int index);
 
 // The compiled script of a unit type: load data the host maps into the shared memory outside the block, which a module reads and never writes.
 struct ScriptTable;

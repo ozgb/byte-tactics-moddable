@@ -22830,6 +22830,8 @@
      "TdfFile_Destruct",
      "TdfFile_LoadFile",
      "TdfFile_SelectRecord",
+     "TdfFile_SelectRecordAt",
+     "TdfRecord_GetFieldString",
      "Emit"
     ]
    },

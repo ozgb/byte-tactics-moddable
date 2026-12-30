@@ -105,6 +105,19 @@ EXPORT("UpdateWind") void export_UpdateWind(RandStream stream) { s_windMeteors.U
 EXPORT("UpdateMeteors") void export_UpdateMeteors(void)
 {
     s_windMeteors.UpdateMeteors();
+#ifdef BT_KEPT_FILE
+    TdfFileLayout* kept = (TdfFileLayout*)(g_meteorWeaponName + 20);
+    int tick = g_game->ticks;
+    if (tick == 2) {
+        char path[256];
+        service_BuildDataPath(path, "gamedata", "meteor", "tdf");
+        service_TdfFile_Construct(kept);
+        if (!service_TdfFile_LoadFile(kept, path))
+            service_FatalError("kept file: meteor.tdf did not load");
+    } else if (tick == 3 && !service_TdfFile_SelectRecord(kept, "Default")) {
+        service_FatalError("kept file: the Default record is gone");
+    }
+#endif
 #ifdef BT_WRITE_CHECK
     unsigned char* frame = (unsigned char*)service_GetGafFrame((unsigned)g_game->losTable, 0);
     if (frame != nullptr)

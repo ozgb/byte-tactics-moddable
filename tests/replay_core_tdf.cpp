@@ -208,6 +208,15 @@ int CoreTdfSelectRecord(void* file, const char* name)
     return f->SelectRecord(name);
 }
 
+int CoreTdfSelectRecordAt(void* file, int index)
+{
+    Quiet quiet;
+    CoreTdfFile* f = (CoreTdfFile*)file;
+    if (f->root == nullptr || !Owned(f->root) || !Owned(f->current))
+        return 0;
+    return f->SelectRecordAt(index);
+}
+
 void CoreTdfDestruct(void* file)
 {
     Quiet quiet;

@@ -124,6 +124,11 @@ The other slots were checked against the same rule:
   caller owns (`MissionParams`, `MissionUnitInfo`, `MissionFeatureInfo`); the names in the last two point into the
   record, as the other strings do. The units and the features are a count and a query by index, not a pointer to the
   mission's array. `SetMissionUnitPosition` copies a `Vec3` the caller owns into the mission's own record.
+- A module that implements `LoadCampaign` or `SelectMission` leaves the campaign's `TdfFile` in the `list` field of the record
+  (the kept-file rule of `docs/module-abi.md`, "Handles", #1999): the engine's own slots (`CountMissions`, `MissionExists`,
+  `GetCampaignMissionName`, `AdvanceMission`) read it after the call returns. A module's `SelectSchema` reads the
+  caller's parsed file with the record key reads and sets its current record with `TdfFile_SelectRecordAt` and a write of 0
+  or a held record handle into the file's `current` word.
 - `GetCampaignMissionName` returns 0 for a `size` below 1 and writes nothing, since its fallback would write
   `out[size - 1]` (the review of #983's pull request).
 

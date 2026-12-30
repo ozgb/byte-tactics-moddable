@@ -70,8 +70,7 @@ void __stdcall BuildRadarPicture()
     FreeSurface((Surface *)temp);
 }
 
-// FUNCTION: 0x4669b0
-void InitRadar()
+static void MakeRadarPicture()
 {
     BuildRadarPicture();
     g_game->finalSurface = AllocSurface(g_radarFinalName, g_game->dim.v[2], g_game->dim.v[3]);
@@ -83,9 +82,52 @@ void InitRadar()
         char* c = (char*)g_game;
         g_game->viewBottom = *(short*)(c + 0x142ed) + *(short*)(c + 0x142e9) - 1;
     }
+}
+
+// FUNCTION: 0x4669b0
+void InitRadar()
+{
+    MakeRadarPicture();
     g_game->timer.word.flags.mapChanged = 1;
     g_game->timer.word.blinkTimer = 7;
     g_game->timer.word.flags.blinkOn = 0;
+}
+
+void __stdcall EnsureMapTileData()
+{
+    LoadMapTileData();
+}
+
+void __stdcall ReleaseMapTileData()
+{
+    FreeMapTileData();
+}
+
+void __stdcall ReleaseWeaponModels()
+{
+    FreeWeaponModels();
+}
+
+void __stdcall ReleaseRadarPicture()
+{
+    if (g_game->pictureSurface != nullptr) {
+        FreeSurface((Surface*)g_game->pictureSurface);
+        g_game->pictureSurface = nullptr;
+    }
+    if (g_game->mappedSurface != nullptr) {
+        FreeSurface((Surface*)g_game->mappedSurface);
+        g_game->mappedSurface = nullptr;
+    }
+    if (g_game->finalSurface != nullptr) {
+        FreeSurface((Surface*)g_game->finalSurface);
+        g_game->finalSurface = nullptr;
+    }
+}
+
+void __stdcall EnsureRadarPicture()
+{
+    if (g_game->pictureSurface == nullptr)
+        MakeRadarPicture();
 }
 
 void __stdcall BuildTedRadarFrame(unsigned short* data)

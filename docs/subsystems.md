@@ -12,7 +12,7 @@ uv run tools/coupling.py --summary [NAME ...] # print entry points, imports and 
 
 To browse the same data with the source beside it (the subsystem map, a flow chart and call graph for each function, and who reads and writes each global and field), run `uv run tools/codemap.py`: it serves an interactive view on 127.0.0.1 and opens it in a browser.
 
-The inputs are `data/rwsets.csv`, `data/hazard_edges.csv` and `data/state_classes.csv` (see `docs/state.md`); the tool's docstring has the rules that assign a function to a subsystem. The 7529 functions of `data/rwsets.csv` are in 22 subsystems, and the sim items are the rows of `data/state_classes.csv` of class `sim` or `mixed`, plus the struct fields classified the same way. A call or a shared item counts functions of the calling subsystem, not call sites.
+The inputs are `data/rwsets.csv`, `data/hazard_edges.csv` and `data/state_classes.csv` (see `docs/state.md`); the tool's docstring has the rules that assign a function to a subsystem. The 7542 functions of `data/rwsets.csv` are in 22 subsystems, and the sim items are the rows of `data/state_classes.csv` of class `sim` or `mixed`, plus the struct fields classified the same way. A call or a shared item counts functions of the calling subsystem, not call sites.
 
 The subsystems and the issue each maps to:
 
@@ -23,9 +23,9 @@ The subsystems and the issue each maps to:
 | [features](#features) | 57 | #12 |
 | [ai](#ai) | 138 | #13 |
 | [pathfinding](#pathfinding) | 149 | #14 |
-| [weapons](#weapons) | 123 | #15 |
+| [weapons](#weapons) | 126 | #15 |
 | [targeting](#targeting) | 15 | #16 |
-| [los_radar](#los_radar) | 115 | #17 |
+| [los_radar](#los_radar) | 119 | #17 |
 | [orders](#orders) | 253 | #18 |
 | [units](#the-remaining-subsystems) | 153 | none yet |
 | [players](#the-remaining-subsystems) | 154 | none yet |
@@ -36,7 +36,7 @@ The subsystems and the issue each maps to:
 | [network](#the-remaining-subsystems) | 343 | none yet |
 | [game](#the-remaining-subsystems) | 468 | none yet |
 | [harness](#the-remaining-subsystems) | 1576 | none yet |
-| [presentation](#the-remaining-subsystems) | 1432 | none yet |
+| [presentation](#the-remaining-subsystems) | 1438 | none yet |
 | [platform](#the-remaining-subsystems) | 1690 | none yet |
 | [seams](#the-remaining-subsystems) | 227 | none yet |
 | [files](#the-remaining-subsystems) | 169 | none yet |
@@ -322,7 +322,7 @@ The HPA* demo of `src/ai/pathfind_hpa.cpp` (#930) is counted apart, with the rea
 
 ## weapons
 
-Issue #15. 123 functions. `UpdateProjectiles`, `UpdateExplosions`, `UpdateUnitWeapons`, ballistics, damage and the weapon definitions (`src/weapons/*.cpp`).
+Issue #15. 126 functions. `UpdateProjectiles`, `UpdateExplosions`, `UpdateUnitWeapons`, ballistics, damage and the weapon definitions (`src/weapons/*.cpp`).
 
 Coverage: 91.7% of functions (110 of 120), 92.2% of lines, 77.2% of branches; 10 live functions no scenario enters, and 19 more are dead (data/coverage.csv).
 
@@ -337,13 +337,13 @@ Coverage: 91.7% of functions (110 of 120), 92.2% of lines, 77.2% of branches; 10
 
 **Entry points.** Phase roots: `UpdateProjectiles` and `UpdateExplosions`, which the scheduler calls (`SchedProjectilesPhase` and `SchedExplosionsPhase`, game). `UpdateUnitWeapons` is not a root: the scheduler's units phase (`SchedUnitsPhase`, game) calls it between `UpdateUnitHead` and `UpdateUnitBody` (units).
 
-20 functions are called from other subsystems. The most called, with their callers:
+22 functions are called from other subsystems. The most called, with their callers:
 
 - `WeaponCanReachUnit` (6 from orders, 1 from seams, 1 from targeting)
 - `FindWeaponByName` (1 from seams, 1 from wind_meteors)
 - `Release` (6 from platform)
 - `AllocWeaponArray` (1 from game)
-- By calling subsystem (functions called): game 9, seams 4, network 2, presentation 2, ai 1, harness 1, orders 1, platform 1, targeting 1, wind_meteors 1
+- By calling subsystem (functions called): game 9, presentation 4, seams 4, network 2, ai 1, harness 1, orders 1, platform 1, targeting 1, wind_meteors 1
 
 **Imports.** 87 functions of 8 subsystems, by target, each with the number of functions it calls there:
 
@@ -365,7 +365,7 @@ Coverage: 91.7% of functions (110 of 120), 92.2% of lines, 77.2% of branches; 10
 
 **Draft interface.**
 
-- Exports: 20 functions (the two roots, `UpdateUnitWeapons`, `WeaponsApply` and `WeaponsWriteState`, `WeaponCanReachUnit`, `FindWeaponByName`, `FindTargetableProjectile`, `GetWeaponRange` and the set-up and net packet handlers `ApplyWeaponFirePacket` and `ApplyProjectileHitPacket`).
+- Exports: 22 functions (the two roots, `UpdateUnitWeapons`, `WeaponsApply` and `WeaponsWriteState`, `WeaponCanReachUnit`, `FindWeaponByName`, `FindTargetableProjectile`, `GetWeaponRange` and the set-up and net packet handlers `ApplyWeaponFirePacket` and `ApplyProjectileHitPacket`).
 - Needs from seams: 87 functions in platform, game, seams, presentation, network, los_radar, files, map.
 - Owns: 147 named sim items that only this subsystem writes, for example `Game::projectiles`, `WeaponDef::index`, `Game::projectileCount`, `WeaponDef::speed`, `WeaponFirePacket::aimOrVel`.
 - Shares: 25 named sim items that other subsystems also write, for example `Game::cameraSnapTicks`, `Unit::flags`, `g_explodedPieces`, `Game::count`, `Game::cameraFollowTrackObj`.
@@ -429,7 +429,7 @@ Coverage: 100.0% of functions (21 of 21), 96.2% of lines, 79.1% of branches; 0 l
 
 ## los_radar
 
-Issue #17. 115 functions. Line of sight, radar and sonar, the LOS tables, the map cell accessor and the TNT loader (`src/map/line_of_sight*.cpp`, `los_tables*.cpp`, `radar.cpp`, and two `src/game/players_46*.cpp` files).
+Issue #17. 119 functions. Line of sight, radar and sonar, the LOS tables, the map cell accessor and the TNT loader (`src/map/line_of_sight*.cpp`, `los_tables*.cpp`, `radar.cpp`, and two `src/game/players_46*.cpp` files).
 
 Coverage: 98.0% of functions (97 of 99), 94.4% of lines, 80.0% of branches; 2 live functions no scenario enters, and 22 more are dead (data/coverage.csv).
 
@@ -441,14 +441,14 @@ Coverage: 98.0% of functions (97 of 99), 94.4% of lines, 80.0% of branches; 2 li
 
 **Entry points.** Phase roots: none. `UpdatePlayers` (players) calls `RecalculateLineOfSight`, `UpdateUnitLineOfSight` and `UpdateSensorRadarAndCloak`, so LOS runs inside the players phase.
 
-31 functions are called from other subsystems. The most called, with their callers:
+33 functions are called from other subsystems. The most called, with their callers:
 
 - `GetMapCell` (14 from features, 1 from ai, 1 from map, 1 from network, 1 from presentation, 1 from seams, 1 from units, 1 from weapons)
 - `GetMapCellAtPosition` (3 from weapons, 2 from orders, 1 from game, 1 from map, 1 from presentation)
 - `IsUnitVisibleToPlayer` (4 from presentation, 1 from ai, 1 from scripts)
 - `RecalculateLineOfSight` (1 from presentation)
 - `UpdateUnitLineOfSight` (1 from game)
-- By calling subsystem (functions called): game 15, presentation 7, ai 4, players 4, orders 3, platform 3, map 2, seams 2, units 2, weapons 2, features 1, network 1, scripts 1, targeting 1
+- By calling subsystem (functions called): game 15, presentation 9, ai 4, players 4, orders 3, platform 3, map 2, seams 2, units 2, weapons 2, features 1, network 1, scripts 1, targeting 1
 
 **Imports.** 49 functions of 8 subsystems, by target, each with the number of functions it calls there:
 
@@ -461,7 +461,7 @@ Coverage: 98.0% of functions (97 of 99), 94.4% of lines, 80.0% of branches; 2 li
 - seams (2): `GetNameSlotNative`, `GetMissionParamsNative`
 - network (1): `BroadcastPlayerInfo`
 
-**Sim writes.** 118 items in all, 113 after leaving out the shared value types (Vec3, Point, Point16, Fixed) and per-file copies of a struct (names ending in an address). The most used:
+**Sim writes.** 105 items in all, 100 after leaving out the shared value types (Vec3, Point, Point16, Fixed) and per-file copies of a struct (names ending in an address). The most used:
 
 `Game::count_14277` (mixed); `SightQuery::cacheCell` (mixed); `SightQuery::eyeHeight` (mixed); `SightQuery::frameIdx` (mixed); `SightQuery::player` (mixed); `SightQuery::pos` (mixed); `SightQuery::sightDistance` (mixed); `Unit::flags` (mixed); `Eye::expires` (mixed); `Eye::flagA` (mixed); `Eye::flagPtr` (mixed); `Eye::player` (mixed)
 
@@ -471,10 +471,10 @@ Coverage: 98.0% of functions (97 of 99), 94.4% of lines, 80.0% of branches; 2 li
 
 **Draft interface.**
 
-- Exports: 31 functions (the three players-phase calls, `GetMapCell` and `GetMapCellAtPosition`, `IsUnitVisibleToPlayer`, `RevealNewUnit`, `ShareMapping` and `ShareRadar` (economy), and the load, free and console calls).
+- Exports: 33 functions (the three players-phase calls, `GetMapCell` and `GetMapCellAtPosition`, `IsUnitVisibleToPlayer`, `RevealNewUnit`, `ShareMapping` and `ShareRadar` (economy), and the load, free and console calls).
 - Needs from seams: 49 functions in platform, game, files, features, map, presentation, seams, network.
-- Owns: 102 named sim items that only this subsystem writes, for example `SightQuery::sightDistance`, `Game::heightMap`, `SightQuery::cacheCell`, `SightQuery::frameIdx`, `Game::visibilityMask`.
-- Shares: 11 named sim items that other subsystems also write, for example `Grid::height`, `Grid::width`, `GafFrame::xOffset`, `GafFrame::yOffset`, `Grid::cells`.
+- Owns: 90 named sim items that only this subsystem writes, for example `SightQuery::sightDistance`, `Game::heightMap`, `SightQuery::cacheCell`, `SightQuery::frameIdx`, `Game::visibilityMask`.
+- Shares: 10 named sim items that other subsystems also write, for example `Grid::height`, `Grid::width`, `GafFrame::xOffset`, `GafFrame::yOffset`, `Grid::cells`.
 - Its presentation imports are the GAF frame reader and the TED radar frame builder (`BuildTedRadarFrame`); the radar picture and minimap drawing (`DrawRadarUnits`, `UpdateRadarMapped`, `ResizeRadarPicture`, `FreeRadar`) is presentation (src/ingame/radar.cpp). The line of sight code and the players phase record a snapshot of what the minimap shows through the `RecordRadarUnits` and `RecordRadarMapped` slots (src/map/radar_capture.cpp), and presentation draws from the snapshot at the drain (#647). This is the boundary #17 asks to keep clear.
 - The result is `Game::visibilityMask`, which ai, economy, map, orders, pathfinding and presentation read. `Player::explored` is read here and written elsewhere.
 
@@ -616,7 +616,7 @@ Each has no module issue yet. Entry points and couplings come from the same tool
 - WASM modules only (1): `SyncMirror` (`src/state/load_data.cpp`). It copies the load data region into its mirror when a module's own data is read, and the mirror exists only once the module loader has asked for it (`LoadDataMirror`); the coverage run plays the modules as native code, so no region is attached.
 - Entered by the console scenarios (#445): `SendShareEnergy`, `SendShareMetal`, `SendPacketToPlayer`, `FindSlotByDpidInSendPacketToPlayer`, `PlayerReady` and `Player::SetType`, which the console commands `Give` and `AI` reach.
 
-**game** (468 functions). Phase root `StepAllGafSequences`. Start-up, load, save and shutdown code, and the main loop: `MainLoopTick`, `RunGameSteps` (which calls every phase root), `UpdateFramePacing`, `BattleFrame`, `EndGameFrame`, `MainFrameTick`, `RunEndGameState` and `UpdateBattleRoom` (the last two pump `HandleNetPackets`) are set to game by `override`, because what drives the step is not presentation. 289 functions are called from outside, by platform (107 distinct functions) and presentation (44); the busiest are `SetCursorMode` (19), `SimAllocTagged` (21), `AllocSite::~AllocSite` (12). It imports 637 functions, the most of any subsystem, 220 of them from presentation, then platform 106, network 31, files 23 and units 25.
+**game** (468 functions). Phase root `StepAllGafSequences`. Start-up, load, save and shutdown code, and the main loop: `MainLoopTick`, `RunGameSteps` (which calls every phase root), `UpdateFramePacing`, `BattleFrame`, `EndGameFrame`, `MainFrameTick`, `RunEndGameState` and `UpdateBattleRoom` (the last two pump `HandleNetPackets`) are set to game by `override`, because what drives the step is not presentation. 289 functions are called from outside, by platform (107 distinct functions) and presentation (44); the busiest are `SetCursorMode` (19), `SimAllocTagged` (21), `AllocSite::~AllocSite` (12). It imports 642 functions, the most of any subsystem, 225 of them from presentation, then platform 106, network 31, files 23 and units 25.
 
 **game, functions no scenario enters** (92 of 477 after `save-midgame` (#422) and `allied-victory` (#432), and `load-midgame` (#442), and `mission-defeat`, `mission-victory` and `mission-radius` (#444), and the six `console-` scenarios (#445); 385 are entered, 80.7%), by reason:
 
@@ -656,9 +656,9 @@ Each has no module issue yet. Entry points and couplings come from the same tool
 
 **harness** (1576 functions). The test harness of #3 (`src/harness`). No phase root. 174 functions are called from outside; the busiest are `HarnessViewRand` (21), `HarnessCrtSeed` (2). It imports 159 functions (game 44, platform 44).
 
-**presentation** (1432 functions). Rendering, UI and sound (`src/graphics`, `src/gui`, `src/frontend`, `src/ingame`, `src/sound`), except what a phase walk reaches, the main loop and frame handlers (game), and the timer, window and environment code of `src/graphics/display.cpp` (platform). No phase root, and none of its functions calls one (a test checks this). 300 functions are called from outside, mostly by game (220 distinct functions); the busiest are `PlaySoundByName` (7), `GetDisplay` (20), `GetGafFrame` (13). It imports 407 functions: platform 160, network 54, files 32, game 44, map 4. The reverse direction is the one to remove: the nine module subsystems import from presentation, weapons, los_radar and features most of all. Its coverage varies between runs in the functions that follow. `UpdateCdCategoryByActivity` samples the sim's CD-activity counts on a wall-clock timer (`GetTicks`, which reads `host_time_ms`), so which of its branches run depends on how fast the run went. `Lock` (a static copy in each of `src/graphics/palette.cpp`, `pcx.cpp` and `surface.cpp`) and `LockMain` (`src/gui/mouse.cpp`) are the main thread's side of the blit lock: they wait on its event only when the cursor thread holds the lock at that instant, so their wait lines and branches run in some runs and not others (one wait in `LockMain` is 3 lines and 2 branch sides, which the run behind the baseline of b80c7cc40 counted and the next nightly did not, #1563). `OnCdFadeTimer` and `OnNextTrackTimer` (`src/sound/cd_audio.cpp`) are the wall-clock timer callbacks of the CD fade. `Sound::SetTrackCategory`, which many callers use, adds `OnCdFadeTimer` on a change from a category other than 4, with no fade running, when the playback order is 4 or the new category is 2 or 3; the end of a fade into category 0 adds `OnNextTrackTimer`. `frontend-endgame` and `frontend-skirmish` enter `OnCdFadeTimer` and run its fade steps; the end of the fade and `OnNextTrackTimer` are reached only by long scenarios (`skirmish4-long`, `long-great-divide-2p`, `long-greenhaven-8p`), and not in every run (#1563). Leaving both functions out also drops the entry and fade steps that the two frontend scenarios cover. `data/coverage.csv` marks each of them, every copy of `Lock` included, with an `unstable:` row and `tools/coverage.py` leaves them out of the presentation counts; `FindGafEntry` also read as varying because a lost counter update makes llvm-cov report a saturated count, which the tool now ignores.
+**presentation** (1438 functions). Rendering, UI and sound (`src/graphics`, `src/gui`, `src/frontend`, `src/ingame`, `src/sound`), except what a phase walk reaches, the main loop and frame handlers (game), and the timer, window and environment code of `src/graphics/display.cpp` (platform). No phase root, and none of its functions calls one (a test checks this). 305 functions are called from outside, mostly by game (225 distinct functions); the busiest are `PlaySoundByName` (7), `GetDisplay` (20), `GetGafFrame` (13). It imports 411 functions: platform 160, network 54, files 32, game 44, map 4. The reverse direction is the one to remove: the nine module subsystems import from presentation, weapons, los_radar and features most of all. Its coverage varies between runs in the functions that follow. `UpdateCdCategoryByActivity` samples the sim's CD-activity counts on a wall-clock timer (`GetTicks`, which reads `host_time_ms`), so which of its branches run depends on how fast the run went. `Lock` (a static copy in each of `src/graphics/palette.cpp`, `pcx.cpp` and `surface.cpp`) and `LockMain` (`src/gui/mouse.cpp`) are the main thread's side of the blit lock: they wait on its event only when the cursor thread holds the lock at that instant, so their wait lines and branches run in some runs and not others (one wait in `LockMain` is 3 lines and 2 branch sides, which the run behind the baseline of b80c7cc40 counted and the next nightly did not, #1563). `OnCdFadeTimer` and `OnNextTrackTimer` (`src/sound/cd_audio.cpp`) are the wall-clock timer callbacks of the CD fade. `Sound::SetTrackCategory`, which many callers use, adds `OnCdFadeTimer` on a change from a category other than 4, with no fade running, when the playback order is 4 or the new category is 2 or 3; the end of a fade into category 0 adds `OnNextTrackTimer`. `frontend-endgame` and `frontend-skirmish` enter `OnCdFadeTimer` and run its fade steps; the end of the fade and `OnNextTrackTimer` are reached only by long scenarios (`skirmish4-long`, `long-great-divide-2p`, `long-greenhaven-8p`), and not in every run (#1563). Leaving both functions out also drops the entry and fade steps that the two frontend scenarios cover. `data/coverage.csv` marks each of them, every copy of `Lock` included, with an `unstable:` row and `tools/coverage.py` leaves them out of the presentation counts; `FindGafEntry` also read as varying because a lost counter update makes llvm-cov report a saturated count, which the tool now ignores.
 
-**platform** (1690 functions). Devices, files, memory, the TDF and `HapiBank` readers, the console and the C library, and the timers (`GetTicks`, `GetMilliseconds`), window and environment code of `src/graphics/display.cpp` (set by `override`). No phase root. 315 functions are called from outside, by presentation (160 distinct functions), game (106), network (52) and units (48); the busiest are `GameFreeThunk` (165), `operator new` (127), `operator delete` (83), then `Translate` (77) and `GameAllocIgnoreTag` (79). It imports 304 functions: game 107, presentation 46.
+**platform** (1690 functions). Devices, files, memory, the TDF and `HapiBank` readers, the console and the C library, and the timers (`GetTicks`, `GetMilliseconds`), window and environment code of `src/graphics/display.cpp` (set by `override`). No phase root. 315 functions are called from outside, by presentation (160 distinct functions), game (106), network (52) and units (48); the busiest are `GameFreeThunk` (168), `operator new` (127), `operator delete` (84), then `Translate` (77) and `GameAllocIgnoreTag` (81). It imports 304 functions: game 107, presentation 46.
 
 **seams** (227 functions). No phase root. The native side of the seam function tables of #8 (`src/seams`). 192 functions are called from outside. It imports 148 functions.
 

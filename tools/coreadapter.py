@@ -10,7 +10,7 @@ It is the in-repo engine as one program: `hash` is tools/tracerehash.py, `comman
 the order the harness delivers them, `rand` and `events` are build/modern/core_state_adapter.exe, `loader` and `fuel`
 build/modern/core_wasm_adapter.exe, `host` the WASM replay of build/modern/replay_native_test.exe (and its
 `presentation` calls the presentation host in build/modern/core_presentation_adapter.exe), `files`
-build/modern/files_adapter.exe, `console` the game's console code in build/modern/core_console_adapter.exe, `engine_setup` the scenario reading of build/modern/TotalA.exe (the game's libraries come from BT_GAME_DIR, else the install playtest.py finds), and `runtime`
+build/modern/files_adapter.exe, `console` the game's console code in build/modern/core_console_adapter.exe, `map_setup` the map module's setup slots in build/modern/core_map_adapter.exe, `engine_setup` the scenario reading of build/modern/TotalA.exe (the game's libraries come from BT_GAME_DIR, else the install playtest.py finds), and `runtime`
 lib/bitexact and LIBCMT in build/modern/core_runtime_adapter.exe, each under Wine. The console adapter writes each
 event's kind as a number, and this program names it from data/trace_schema.json; the runtime adapter reads and writes
 binary records, and this program turns the calls into them and the results back. BT_CORE_BUILD names another build
@@ -27,7 +27,7 @@ writes (trace.txt, the digest of events.txt, display.txt, sound.txt, ui.txt, com
 BT_CORE_FAULT injects one fault for the negative tests of tools/test_coregate.py: `hash_step` (the word step of the hash
 multiplies by another prime), `commands_swap` (the first two deliveries of a tick change places), and the faults of the
 adapters (`rand_skip`, `events_continuation`, `loader_class`, `fuel_budget`, `host_write`, `host_seal`), which the exes read,
-`setup_line` (the line a refused scenario names is one too far), `console_byte` (a player argument of 256 or more is read as a player that does not exist, as by a core that does not cut
+`map_bucket` (the first bucket of an allocation is written with another flag word, which the map adapter reads), `setup_line` (the line a refused scenario names is one too far), `console_byte` (a player argument of 256 or more is read as a player that does not exist, as by a core that does not cut
 it to a byte) and `runtime:ENTRY` (the first result of that runtime entry is wrong).
 """
 
@@ -348,6 +348,8 @@ def main(argv: list[str]) -> int:
         return answer_console(build, argv[1], argv[2])
     if group == "engine_setup":
         return answer_engine_setup(build, argv[1], argv[2])
+    if group == "map_setup":
+        return wine(build / "core_map_adapter.exe", argv)
     if group == "runtime":
         return answer_runtime(build, argv[1], argv[2])
     if group in ("raster", coregate.MADE):

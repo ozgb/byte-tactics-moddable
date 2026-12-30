@@ -1,8 +1,8 @@
 # Checking a new engine against the reference traces
 
-The git tag `reference-traces-v130` is the fixed target for anyone writing a new
+The git tag `reference-traces-v132` is the fixed target for anyone writing a new
 engine. Check your engine's game state against it, or take the deterministic
-code as a base. This page names the current tag: **`reference-traces-v130`**.
+code as a base. This page names the current tag: **`reference-traces-v132`**.
 
 ## What the tag holds
 
@@ -22,7 +22,7 @@ code as a base. This page names the current tag: **`reference-traces-v130`**.
 Check the tag out to get all four:
 
 ```sh
-git checkout reference-traces-v130
+git checkout reference-traces-v132
 ```
 
 A tag is never moved. Read this page at the tag you target.
@@ -209,7 +209,7 @@ What the code shows about the players fields (the player loader and saver):
 A tag is never moved. A later change to the trace format, the scenario list or
 the digests that should become a target gets a new tag (`reference-traces-v54`
 and so on), and this page is updated to name it. The current tag is
-`reference-traces-v130`. The oracle kit (`tools/oraclekit.py export`) takes the `interfaces-v*` tag on the commit it is
+`reference-traces-v132`. The oracle kit (`tools/oraclekit.py export`) takes the `interfaces-v*` tag on the commit it is
 exported from and pairs it with the highest `reference-traces-v*` tag merged into that commit, so the two need not be on
 the same commit: the kits at `interfaces-v55` and `interfaces-v56` pair with `reference-traces-v51`, and the kit at
 `interfaces-v57`, on the commit of `reference-traces-v52`, pairs with it, the kits at `interfaces-v58` to
@@ -269,7 +269,8 @@ the kits from `interfaces-v264` (on the commit of `reference-traces-v126`) to `i
 the kit at `interfaces-v266` (on the commit of `reference-traces-v127`) pairs with `reference-traces-v127`,
 the kits from `interfaces-v267` (on the commit of `reference-traces-v128`) to `interfaces-v269` pair with `reference-traces-v128`,
 the kits from `interfaces-v270` (on the commit of `reference-traces-v129`) to `interfaces-v271` pair with `reference-traces-v129`,
-and the kits from `interfaces-v272` (on the commit of `reference-traces-v130`) pair with `reference-traces-v130`, until the next `reference-traces` tag.
+the kits from `interfaces-v272` (on the commit of `reference-traces-v130`) to `interfaces-v274` pair with `reference-traces-v130`,
+and the kits from `interfaces-v275` (on the commit of `reference-traces-v132`) pair with `reference-traces-v132`, until the next `reference-traces` tag.
 
 - `reference-traces-v1`: the map, line of sight and pathfinder, and the
   per-unit heap objects.
@@ -657,6 +658,7 @@ and the kits from `interfaces-v272` (on the commit of `reference-traces-v130`) p
 - `reference-traces-v128` (#1971): the 178 scenarios of v127 and their stored data unchanged, and the core gate's vectors of v127 with 12 added and none changed, for the world view answers of the engine module that a module of the reference reads (`docs/core-gate.md`, "host", "The world view vectors"; `docs/module-abi.md`, section 19, "What no vector judges"). The `host` group has 123 vectors. Added: five on the fixture `economy_world.wasm` (`world_scalars`, `world_players`, `world_unit_info`, `world_type_info` and `world_cell_metal`) and seven on `pathfinding_world.wasm` (`path_scalars`, `path_search_steps`, `path_is_playing`, `path_seen`, `path_unit_state`, `path_pass` and `path_walk`), each a hand-written world in `r` lines and a query for each answer. Once a recording's lines have run out the core answers every world view call but six: the three the host keeps (`Emit`, `BeginSearch` and `EndSearch`) and the three `pathworld` calls no vector judges (`MoveClass`, `LineOfSight` and `TerrainPass`, for which it gives 0 and is no oracle), a core-answered `pathworld` import names its unit and movement class arguments by slot and number (`Unit#3`, `MovementClass#2`), an import with no argument is its name alone, `r` lines may set block fields outside the slot's read set, and the `replay` call takes a fifth argument, the search steps word (`-` for no files directory before it). Its kits are the `interfaces` tags from v267.
 - `reference-traces-v129` (#1999): the 178 scenarios of v128 and their stored data unchanged, and the core gate's vectors of v128 with one added and none changed, for the record selection by index that the engine module answers (`docs/core-gate.md`, "host"; `docs/module-abi.md`, section 8.1 and "The parsers in the engine module"). The `host` group has 124 vectors. Added: `tdf_select_at` (`TdfFile_SelectRecordAt`: the child of the current record at an index, of the root when none is current, and none for an index past the last child or below 0). Its kits are the `interfaces` tags from v270.
 - `reference-traces-v130` (#2007): the 178 scenarios of v129 and their stored data unchanged, and the core gate's vectors of v129 with one group added and none changed, for the scenario text that the engine module's `Setup` slot reads and checks (`docs/core-gate.md`, "engine_setup"; `docs/module-abi.md`, section 19, "Setup"; `docs/scenario-format.md`, section 1). The `engine_setup` group has 25 vectors and 350 `parse` calls: the 178 stored scenarios (twelve vectors) and 172 files that the group stores, in vectors by kind of file (`parse_accepted`, `parse_keys`, `parse_duplicates`, `parse_whole`, `parse_checks` and `parse_script`, the kinds with many files in numbered vectors), each call judged by whether the file is accepted, the line the refusal names (0 for an error the whole file decides) and, for a file that sets up the match, the local player. Its kits are the `interfaces` tags from v272.
+- `reference-traces-v132` (#1988): the 178 scenarios of v130 and their stored data unchanged, and the core gate's vectors of v130 with one group added and none changed, for the map module's bucket slots on made maps (`docs/core-gate.md`, "map_setup"; `docs/module-abi.md`, section 18.9). The `map_setup` group has 24 vectors: grids of one to many buckets, the padding records, the sea level floor, the flags of the edges, the highest neighbour value and its zero in a grid one bucket wide or high, the allocations in order, a second allocation, and `FreeBuckets` once, twice and without buckets. The tag number is the maintainer's: v131 is #2019's.
 
 The reference's save of `save-midgame` is stored in `reference/saves/save-midgame.sav` (#623), beside the
 traces and the sound logs, and `tools/reference.py --check` compares each scenario's `harness.sav` with it

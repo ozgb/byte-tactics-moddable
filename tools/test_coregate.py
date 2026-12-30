@@ -32,7 +32,7 @@ import reference
 import test_oraclekit
 
 BUILD = coregate.ROOT / "build" / "modern"
-ENGINE = all((BUILD / n).exists() for n in ("core_state_adapter.exe", "core_wasm_adapter.exe", "core_console_adapter.exe",
+ENGINE = all((BUILD / n).exists() for n in ("core_state_adapter.exe", "core_wasm_adapter.exe", "core_console_adapter.exe", "core_map_adapter.exe",
                                             "core_runtime_adapter.exe", "replay_native_test.exe", "files_adapter.exe",
                                             "core_presentation_adapter.exe", "wind_meteors.wasm"))
 FAKE = """
@@ -446,7 +446,7 @@ class Engine(unittest.TestCase):
     def test_faults(self) -> None:
         faults = {"hash": "hash_step", "rand": "rand_skip", "events": "events_continuation",
                   "commands": "commands_swap", "loader": "loader_class", "fuel": "fuel_budget", "host": "host_write",
-                  "console": "console_byte", "engine_setup": "setup_line"}
+                  "console": "console_byte", "engine_setup": "setup_line", "map_setup": "map_bucket"}
         for group, fault in faults.items():
             result = self.judge((group,), fault)
             self.assertEqual(result["groups"][group]["status"], "differs", fault)

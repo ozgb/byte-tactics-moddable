@@ -2085,7 +2085,8 @@ harness,platform,call,host_mutex_create,2
 harness,platform,call,host_mutex_lock,5
 harness,platform,call,host_mutex_unlock,5
 harness,platform,call,host_thread_id,5
-harness,platform,call,host_time_counter,1
+harness,platform,call,host_time_counter,6
+harness,platform,call,host_time_ms,2
 harness,platform,call,host_wall_seconds,1
 harness,platform,call,operator delete,3
 harness,platform,call,operator new,10

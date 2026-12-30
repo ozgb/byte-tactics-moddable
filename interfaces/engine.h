@@ -17,7 +17,7 @@ struct Projectile;
 // Major version of the engine interface and of its engine_host calls, changed when a slot or a call is removed or its signature changes.
 #define ENGINE_VERSION_MAJOR 1
 // Minor version of the engine interface and of its engine_host calls, changed when a slot or a call is added.
-#define ENGINE_VERSION_MINOR 2
+#define ENGINE_VERSION_MINOR 3
 
 // The bracket of the load that LoadBegin opens and LoadEnd closes (docs/module-abi.md, section 18.4).
 enum EngineLoadKind {
@@ -171,6 +171,8 @@ struct EngineEntries {
     int (__stdcall* StepGafSequence)(Handle* player);
     // Answers services.GetGafSequenceFrame: the frame a sequence cursor shows. Hooks: none.
     GafFrame* (__stdcall* GetGafSequenceFrame)(Handle* player);
+    // Answers services.TdfFile_SelectRecordAt: selects the child at an index of the current record, or of the root when none is current. Hooks: none.
+    int (__stdcall* TdfFile_SelectRecordAt)(TdfFileLayout* file, int index);
 };
 
 // The calls of the engine_host import group; besides them the engine module imports only LengthByName and ReadAt of the files group (files.h), its memory and its table.

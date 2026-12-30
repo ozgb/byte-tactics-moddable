@@ -215,7 +215,8 @@
       "GetGafFrame": [["linear", "int"], "linear"],
       "InitGafSequence": [["linear", "linear", "int"], "void"],
       "StepGafSequence": [["linear"], "int"],
-      "GetGafSequenceFrame": [["linear"], "linear"]
+      "GetGafSequenceFrame": [["linear"], "linear"],
+      "TdfFile_SelectRecordAt": [["linear", "int"], "int"]
     },
     "engine_host": {
       "Fail": [["linear", "int"], "void"],
@@ -507,6 +508,7 @@
       "InitGafSequence": [["linear", "linear", "int"], "void"],
       "StepGafSequence": [["linear"], "int"],
       "GetGafSequenceFrame": [["linear"], "linear"],
+      "TdfFile_SelectRecordAt": [["linear", "int"], "int"],
       "GetCobChecksum": [["linear"], "int"],
       "GetSlotDpid": [["int"], "int"],
       "FindSlotByDpid": [["int"], "int"],
@@ -618,7 +620,7 @@
                   "PlayerCount", "IsPlaying", "UnitsPerPlayer", "UnitState", "MoveClass", "InBounds", "Pass", "SeenSize", "Seen",
                   "LineOfSight", "TerrainPass", "BuildDataPath", "TdfFile_Construct", "TdfFile_Destruct", "TdfFile_LoadFile",
                   "TdfFile_SelectRecord", "TdfRecord_GetFieldInt", "TdfRecord_GetFieldDouble", "TdfRecord_GetFieldString",
-                  "GetGafFrame", "InitGafSequence", "StepGafSequence", "GetGafSequenceFrame"],
+                  "GetGafFrame", "InitGafSequence", "StepGafSequence", "GetGafSequenceFrame", "TdfFile_SelectRecordAt"],
       "data": ["g_game", "g_simGlobals", "g_blockBase"],
       "slots": {
         "GameRand": [["int"], "int"],
@@ -690,7 +692,8 @@
         "GetGafFrame": [["linear", "int"], "linear"],
         "InitGafSequence": [["linear", "linear", "int"], "void"],
         "StepGafSequence": [["linear"], "int"],
-        "GetGafSequenceFrame": [["linear"], "linear"]
+        "GetGafSequenceFrame": [["linear"], "linear"],
+        "TdfFile_SelectRecordAt": [["linear", "int"], "int"]
       },
       "imports": {
         "engine_host": {
@@ -1884,7 +1887,7 @@
         "services": 4
       },
       "layout": 1,
-      "fuel_budget": 88930,
+      "fuel_budget": 4000000,
       "size_budget": 7000,
       "data_base": 655360,
       "table_base": 496,
@@ -1938,8 +1941,10 @@
           "TdfFile_Destruct": [["linear"], "void"],
           "TdfFile_LoadFile": [["linear", "linear"], "int"],
           "TdfFile_SelectRecord": [["linear", "linear"], "int"],
+          "TdfRecord_GetFieldString": [["handle", "linear", "linear", "int", "linear"], "int"],
           "SimAlloc": [["int"], "linear"],
           "SimFree": [["linear"], "void"],
+          "TdfFile_SelectRecordAt": [["linear", "int"], "int"],
           "Emit": [["linear", "int"], "void"]
         }
       },

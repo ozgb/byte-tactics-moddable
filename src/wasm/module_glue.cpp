@@ -32,9 +32,13 @@ char s_error[700];
 const unsigned kHandleCapacity = 32;
 const unsigned kNestingCap = 16;
 
+const unsigned kHandleKeptCapacity = 8;
+
 struct HandleTable {
     void* handles[kHandleCapacity];
     unsigned count;
+    TdfFile* kept[kHandleKeptCapacity];
+    unsigned keptCount;
 };
 
 struct CallFrame {
@@ -100,7 +104,12 @@ void ReleaseRecords(TdfRecord* record)
         ReleaseRecords(*child);
 }
 
-const char* FileToNative(const char* import, TdfFile* file)
+bool KeptFile(const TdfFile* file)
+{
+    return SimOwns(file);
+}
+
+const char* FileWordsToNative(const char* import, TdfFile* file)
 {
     void* root;
     void* current;
@@ -114,10 +123,46 @@ const char* FileToNative(const char* import, TdfFile* file)
     return nullptr;
 }
 
-void FileToHandles(TdfFile* file)
+void FileWordsToHandles(TdfFile* file)
 {
     file->root = (TdfRecord*)GlueHandleOf(file->root);
     file->current = (TdfRecord*)GlueHandleOf(file->current);
+}
+
+bool KeptTouched(const TdfFile* file)
+{
+    for (unsigned i = 0; i < s_table->keptCount; i++)
+        if (s_table->kept[i] == file)
+            return true;
+    return false;
+}
+
+const char* FileToNative(const char* import, TdfFile* file)
+{
+    if (KeptFile(file) && !KeptTouched(file))
+        return nullptr;
+    return FileWordsToNative(import, file);
+}
+
+const char* FileToHandles(const char* import, TdfFile* file)
+{
+    if (KeptFile(file) && !KeptTouched(file)) {
+        if (s_table->keptCount == kHandleKeptCapacity)
+            return GlueImportError(import, "more than 8 files in the block in one call");
+        s_table->kept[s_table->keptCount++] = file;
+    }
+    FileWordsToHandles(file);
+    return nullptr;
+}
+
+void RestoreKept(HandleTable* table)
+{
+    for (unsigned i = 0; i < table->keptCount; i++) {
+        const char* error = FileWordsToNative("a file in the block", table->kept[i]);
+        if (error != nullptr)
+            RecordFatal(error);
+    }
+    table->keptCount = 0;
 }
 
 const char* BufferError(const char* import, unsigned p, int size)
@@ -220,10 +265,14 @@ IMPORT(TdfFileDestructImport)
     const char* error = FileToNative("TdfFile_Destruct", file);
     if (error != nullptr)
         return error;
-    ReleaseRecords(file->root);
-    ReleaseHandle(file->current);
+    if (!KeptFile(file)) {
+        ReleaseRecords(file->root);
+        ReleaseHandle(file->current);
+    }
     file->~TdfFile();
-    FileToHandles(file);
+    error = FileToHandles("TdfFile", file);
+    if (error != nullptr)
+        return error;
     return nullptr;
 }
 
@@ -237,7 +286,9 @@ IMPORT(TdfFileLoadFileImport)
     if (error != nullptr)
         return error;
     a[0].i32 = file->LoadFile((char*)GlueLinear(a[1].i32));
-    FileToHandles(file);
+    error = FileToHandles("TdfFile", file);
+    if (error != nullptr)
+        return error;
     return nullptr;
 }
 
@@ -251,7 +302,23 @@ IMPORT(TdfFileSelectRecordImport)
     if (error != nullptr)
         return error;
     a[0].i32 = file->SelectRecord((char*)GlueLinear(a[1].i32));
-    FileToHandles(file);
+    error = FileToHandles("TdfFile", file);
+    if (error != nullptr)
+        return error;
+    return nullptr;
+}
+
+IMPORT(TdfFileSelectRecordAtImport)
+{
+    NEED("TdfFile_SelectRecordAt", 0);
+    TdfFile* file = (TdfFile*)GlueLinear(a[0].i32);
+    const char* error = FileToNative("TdfFile_SelectRecordAt", file);
+    if (error != nullptr)
+        return error;
+    a[0].i32 = file->SelectRecordAt(a[1].i32);
+    error = FileToHandles("TdfFile", file);
+    if (error != nullptr)
+        return error;
     return nullptr;
 }
 
@@ -573,6 +640,7 @@ const GlueImport kServiceImports[] = {
     {"services", "TdfFile_Destruct", "i>", TdfFileDestructImport},
     {"services", "TdfFile_LoadFile", "ii>i", TdfFileLoadFileImport},
     {"services", "TdfFile_SelectRecord", "ii>i", TdfFileSelectRecordImport},
+    {"services", "TdfFile_SelectRecordAt", "ii>i", TdfFileSelectRecordAtImport},
     {"services", "TdfRecord_GetFieldInt", "iii>i", TdfRecordGetFieldIntImport},
     {"services", "TdfRecord_GetFieldDouble", "iid>d", TdfRecordGetFieldDoubleImport},
     {"services", "TdfRecord_GetFieldString", "iiiii>i", TdfRecordGetFieldStringImport},
@@ -853,6 +921,7 @@ void PrepareTable(GlueModule* glue)
     if (s_preparedFresh) {
         own = &s_tables[s_slotDepth];
         own->count = 0;
+        own->keptCount = 0;
     }
     s_preparedOuter = s_table;
     s_prepared = own;
@@ -1042,8 +1111,10 @@ void GlueCall(GlueModule* glue, unsigned slot, wasmtime_val_raw_t* a, size_t cou
     unsigned long long callEnd = s_timing ? host_time_counter() : 0;
     --s_slotDepth;
     s_active = outer;
-    if (fresh)
+    if (fresh) {
+        RestoreKept(own);
         own->count = 0;
+    }
     s_table = outerTable;
     if (s_fatalPending && s_slotDepth == 0) {
         char text[200];

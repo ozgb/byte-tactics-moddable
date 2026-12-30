@@ -780,6 +780,21 @@ class BlockVectorLayoutTest(unittest.TestCase):
         self.assertEqual(field["size"], records["BlockVector"]["size"])
 
 
+class SkirmishOptionsLayoutTest(unittest.TestCase):
+    """The skirmish options table that Game.options points to is in layout.json (#2002), with the size and offsets the engine's code reads."""
+
+    def test_the_table_and_its_entry_are_records_of_the_layout(self):
+        self.assertIn("SkirmishOptionsTable", oraclekit.EXTRA_RECORDS)
+        self.assertIn("SkirmishPlayer", oraclekit.EXTRA_RECORDS)
+        self.assertIn("src/game/settings.h", oraclekit.ROLE_HEADERS)
+
+    def test_the_header_fixes_the_size_and_the_entry_count(self):
+        text = (oraclekit.ROOT / "src/game/settings.h").read_text()
+        self.assertIn("static_assert(sizeof(SkirmishOptionsTable) == 0x22c", text)
+        self.assertIn("SkirmishPlayer players[11];", text)
+        self.assertEqual(len(re.findall(r"^    int \w+;$", text.split("struct SkirmishOptionsTable")[0].split("struct SkirmishPlayer")[1], re.M)), 6)
+
+
 class SimEventKitTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

@@ -713,6 +713,13 @@
   "results": [
    ["replay", [["i services.TdfFile_Construct file#1", "i services.TdfFile_LoadFile file#1 \"gamedata\\\\walk.tdf\"", "i services.TdfFile_SelectRecord file#1 \"Meteor\"", "i services.TdfFile_SelectRecord file#1 \"INNER\"", "i services.TdfRecord_GetFieldDouble rec#3 \"Duration\" f64:0xbff0000000000000", "i services.TdfRecord_GetFieldString rec#3 \"Label\" 32 null", "i services.TdfFile_SelectRecord file#1 \"Missing\"", "i services.TdfFile_SelectRecord file#1 \"Other\"", "i services.TdfRecord_GetFieldInt rec#5 \"Radius\" -1", "i services.TdfFile_SelectRecord file#1 \"Meteor\"", "i services.TdfFile_SelectRecord file#1 \"Meteor\"", "i services.TdfRecord_GetFieldInt rec#1 \"Radius\" -1", "o params.weapon \"inner text\"", "o params.radius 110101", "o params.density f32:0x40e80000", "o params.duration f32:0x40400000", "o params.interval f32:0xbf800000"]]]
   ]},
+ {"name": "tdf_select_at",
+  "calls": [
+   ["replay", "host/tdf_select_at.txt", "host/wind_meteors_tdf_select_at.wasm", "0", "host/tdf"]
+  ],
+  "results": [
+   ["replay", [["i services.TdfFile_Construct file#1", "i services.TdfFile_LoadFile file#1 \"gamedata\\\\walk.tdf\"", "i services.TdfFile_SelectRecord file#1 \"Meteor\"", "i services.TdfFile_SelectRecordAt file#1 0", "i services.TdfRecord_GetFieldString rec#3 \"Label\" 32 null", "i services.TdfFile_SelectRecordAt file#1 5", "i services.TdfFile_SelectRecord file#1 \"Meteor\"", "i services.TdfFile_SelectRecordAt file#1 1", "i services.TdfRecord_GetFieldDouble rec#4 \"Duration\" f64:0xbff0000000000000", "i services.TdfFile_SelectRecordAt file#1 0", "i services.TdfFile_SelectRecordAt file#1 1", "i services.TdfRecord_GetFieldInt rec#5 \"Radius\" -1", "i services.TdfFile_SelectRecordAt file#1 -1", "i services.TdfFile_SelectRecordAt file#1 0", "i services.TdfRecord_GetFieldInt rec#2 \"Radius\" -1", "o params.weapon \"inner text\"", "o params.radius 110110101", "o params.density f32:0x41100000", "o params.duration f32:0x40400000", "o params.interval f32:0x437a0000"]]]
+  ]},
  {"name": "tdf_not_read",
   "calls": [
    ["replay", "host/tdf_not_read.txt", "host/wind_meteors_tdf_not_read.wasm", "0", "host/tdf"]

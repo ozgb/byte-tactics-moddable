@@ -702,6 +702,14 @@ one byte of the record's layout; it is not an argument kind.
   add the block base: the value of the data word `g_blockBase` (section 8), which equals
   `block_base`. To store one, subtract the base. A record that stores a pointer has a field of this
   kind (a `Ref`); the record layout says which fields.
+- **A raw pointer field of the block is a linear address.** A field that is a plain pointer (not a `Ref`) holds the address
+  the engine's own code stored in it, which is an address in the shared memory, 0 for null: it is not a block offset, and
+  this section's offset rule is for `Ref` fields only. A module follows it with the load data or `Game` reads this
+  section names and never writes it. The mission module reads two this way: `Game.options`, the skirmish options table (a
+  `SkirmishOptionsTable` of `layout.json`: 11 entries of 24 bytes, six 32-bit ints each (`SkirmishPlayer`: the controller,
+  the side, the ally group, the metal, the energy and the colour), then the mission option flags, the fixed locations flag,
+  the map name, the gadget count, the current entry and the difficulty, 0x22c bytes in all), and `Mission.mapList`, the
+  map list of the `Mission` record.
 - **A pointer argument is a linear address.** Every pointer given to a slot or to an import, and
   every pointer returned, is an address in the shared memory, never an offset and never a native
   address.
@@ -861,7 +869,7 @@ a TDF record, a bank of saved-game items (`HapiBank`).
 - It is valid **only until the outermost slot call returns**: the call of the module that is not made while the same module is
   on the call stack. A call made while an import runs of a module that is not on the stack has a table of its own, released when that
   call returns, and one of a module that is on the stack shares its outermost call's table (section 9.3). The host clears the table then, so a
-  handle kept in the block, in a static or in a `TdfFile` that outlives the call is garbage later,
+  handle kept in the block, in a static or in a `TdfFile` of the module's own memory that outlives the call is garbage later,
   and a later call may give the same number to something else.
 - Within one outermost call, the same engine object always has the same handle. The table holds 32
   handles; more than 32 live at once in one call is a fatal error. `TdfFile_Destruct` releases the
@@ -878,6 +886,19 @@ a TDF record, a bank of saved-game items (`HapiBank`).
 - A `TdfFile` object (three 32-bit words: root record handle, current record handle, flags) lives
   in the module's own memory, usually on its stack, and the TDF imports write the two handles into
   it. A module therefore constructs, uses and destroys a `TdfFile` inside one slot call.
+- **A file the engine keeps.** A `TdfFile` that lies in the sim block (the campaign file in `Mission::list`, offset 2568 of
+  the 3780-byte `Mission`) is the engine's own, and a module that loads it (`TdfFile_LoadFile`) leaves it there: when the
+  outermost call returns, the host turns the file's `root` and `current` words back into the engine's records and keeps the
+  records, so the engine's own slots (`CountMissions`, `MissionExists`, `GetCampaignMissionName`, `AdvanceMission`) read the
+  file at a later tick or call. A module never reads those words in a later call, and a handle it holds of the file's records is
+  garbage then, like every handle. At its next call a module that wants the file reads the engine's current words as
+  handles again through any TDF import given the file's address (they come back as new handles of that call), or loads it
+  again. `TdfFile_Destruct` of a file in the block frees its records and leaves it empty. A handle the module does not hold
+  at the next call is no handle: using it is the trap of an unknown handle.
+- **A file the caller parsed.** A module may write 0, or a handle it holds of a record of that file, into the `current` word
+  of a `TdfFile` the caller built (the engine's key reads of `SelectSchema` do): the host checks the handle names a record of
+  that file and turns it into the record, as for any import. 0 leaves no record current, and a handle makes that record
+  the current one. `TdfFile_SelectRecordAt` walks the children of the current record by index.
 
 ### 8.2 The loader data words
 
@@ -1012,6 +1033,7 @@ the parser's text (`Parse error in .TDF File! ...`) as `FatalError` does (sectio
 | `TdfFile_Destruct` | `[linear] -> void` | unloads the file and frees the engine's records |
 | `TdfFile_LoadFile` | `[linear, linear] -> int` | loads and parses the file at a path; returns 1 when the file was read, with the new root as `root`, no current record and the old records freed, and 0, changing nothing, when no file has the path or it is empty; a parse error ends the game with the parser's text (section 13) |
 | `TdfFile_SelectRecord` | `[linear, linear] -> int` | selects the first child of the given name, compared without case, of the current record (of the root when none is current) as the current one, and returns 1; when it has none, no record is current and it returns 0 |
+| `TdfFile_SelectRecordAt` | `[linear, int] -> int` | selects the child at an index (from 0, in file order) of the current record (of the root when none is current) as the current one and returns 1; when there is none (an index below 0 or past the last child) no record is current and it returns 0 |
 | `TdfRecord_GetFieldInt` | `[handle, linear, int] -> int` | reads an integer field, or the default (third argument) when it is missing; the field is the one a lookup of the key returns and its text reads as the integer of `docs/files-gate.md`, "The TDF reading" (a C `atoi`: `0x10` reads 0, `42abc` 42) |
 | `TdfRecord_GetFieldDouble` | `[handle, linear, f64] -> f64` | reads a double field, or the default; the text reads as the double of `docs/files-gate.md`, "The TDF reading" (`42abc` reads 42, a word 0) |
 | `TdfRecord_GetFieldString` | `[handle, linear, linear, int, linear] -> int` | copies a field's text into a buffer (arguments: record, destination, key, size, default), cut to `size - 1` bytes and a NUL, and returns 1; when the field is missing it copies the default whole (nothing when it is null) and returns 0 |
@@ -1207,7 +1229,7 @@ value and its size), and the gate judges an effect through what its subscribers 
 `data/replay_schema.json`) is not the module's import list, which is `imports.services` of its manifest entry:
 targeting's names `RandomInt` and `Emit`, and its recordings carry `i services.Emit` lines.
 
-The services interface is at major 4 and minor 8 in the header (`SERVICES_VERSION_MAJOR`, `SERVICES_VERSION_MINOR` of
+The services interface is at major 4 and minor 9 in the header (`SERVICES_VERSION_MAJOR`, `SERVICES_VERSION_MINOR` of
 `interfaces/services.h`). The 1.x line added the scheduler's services one minor at a time; major 2 gave every recorder
 of the dump's events and wind_meteors' publishing import the payload's size, and 2.1 and 2.2 added the recorders of orders, movement,
 units and scripts. Major 3 splits the header: `interfaces/services.h` keeps the imports above, the TDF and bank
@@ -1342,7 +1364,10 @@ A module's budget belongs to that build.
   is metered as one window under the same budget, and `fuel.txt` records it as an entry of its own, apart from
   the busiest tick (`tools/reference.py` reports both, the load as `load`). The budget covers the larger of the two.
   A blocked entry has them too: ten times the larger window (and 1.3 times the size) of the clean-room module the game ran in the tier,
-  provisional where that run stopped early. The oracle gate does not judge them (above). The reference's `statics` run checks its stubbed run against the same budget.
+  provisional where that run stopped early. The oracle gate does not judge them (above).
+  The budget of a module that parses a game file is sized by its largest file, not by the scenarios: mission's load parses a
+  campaign map's `.ota` (the largest of the game's is 214 KB, and a 173 KB one burns about 0.73 million fuel in a plain TDF
+  parser, 4.2 fuel a byte), so its `fuel_budget` is 4000000, over twice the largest file's fuel, until its clean-room module is measured. The reference's `statics` run checks its stubbed run against the same budget.
 - `size_budget` is the most bytes the module's `.wasm` may be, judged on the file as it ships, wrapped (section 3.3)
   and metered; the reference's `check` fails above it.
 
@@ -2135,8 +2160,8 @@ other services itself (section 9.3, "Who answers a service"): `FatalError`, the 
 
 **The entry.** It is named `engine` and its `interface` is `engine` (`interfaces/engine.h`, `ENGINE_VERSION_MAJOR` 1). It is
 the first entry of the manifest, `data_base` 0x28000 and `table_base` 16: the window and range just below wind_meteors', so no
-other entry, the scratch area or `table_size` moved for it. Its `exports` are the 70 slots of `EngineEntries` in the header's
-order (`ENGINE_VERSION_MINOR` 2). The first 32 fill its table range, and the 38 slots after them get no table entry (section 2.3):
+other entry, the scratch area or `table_size` moved for it. Its `exports` are the 71 slots of `EngineEntries` in the header's
+order (`ENGINE_VERSION_MINOR` 3). The first 32 fill its table range, and the 39 slots after them get no table entry (section 2.3):
 
 - `GameRand`, `RandomInt`, `SimAlloc`, `SimFree`, `SimRealloc`, `LoadAlloc`, `RecordSimEvent` and `SimCaptureAlloc`, each with
   the kinds of the service it answers (section 9.3);
@@ -2150,9 +2175,9 @@ order (`ENGINE_VERSION_MINOR` 2). The first 32 fill its table range, and the 38 
   the same behaviour in both headers, so each is one slot, which answers both groups' import of its name, as `SimAlloc`
   answers `SimAllocTagged` too (section 9.3). A later major of either header that changes one of the four splits its slot
   into one for each group, so the sharing is never silent;
-- the 12 parser slots, in `services.h`'s order: `BuildDataPath`, `TdfFile_Construct`, `TdfFile_Destruct`,
+- the 13 parser slots, in `services.h`'s order: `BuildDataPath`, `TdfFile_Construct`, `TdfFile_Destruct`,
   `TdfFile_LoadFile`, `TdfFile_SelectRecord`, `TdfRecord_GetFieldInt`, `TdfRecord_GetFieldDouble`,
-  `TdfRecord_GetFieldString`, `GetGafFrame`, `InitGafSequence`, `StepGafSequence` and `GetGafSequenceFrame`, each with the
+  `TdfRecord_GetFieldString`, `GetGafFrame`, `InitGafSequence`, `StepGafSequence`, `GetGafSequenceFrame` and `TdfFile_SelectRecordAt`, each with the
   kinds of the service it answers, but that the first argument of the three `TdfRecord_*` slots is `linear` where the
   import's is `handle`: the host turns the handle into the record's address (section 9.3, "The parsers in the engine
   module").

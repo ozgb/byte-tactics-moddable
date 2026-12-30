@@ -276,6 +276,8 @@ int TdfFile::SelectRecordAt(int index)
     Space(t);
     t.AddInt((int)index);
     const char* result = Enter(t);
+    if (CoreAnswersService())
+        return CoreTdfSelectRecordAt(this, index);
     const char* currentText = OutValue(".current");
     if (currentText != nullptr)
         current = ParseRecord(currentText);

@@ -11,6 +11,8 @@
     uv run tools/wasm_modules.py fatal     # make an import end the game, and check the exit comes after the call
     uv run tools/wasm_modules.py glue-fatal [--exe EXE] [--game-dir DIR]   # the same through the real glue, under Wine
     uv run tools/wasm_modules.py write-check [--exe EXE] [--game-dir DIR]  # a module writing a GAF frame ends the game, under Wine
+    uv run tools/wasm_modules.py kept-file [--exe EXE] [--game-dir DIR]  # a TdfFile kept in the sim block outlives the call that loaded it
+    uv run tools/wasm_modules.py kept-file [--exe EXE] [--game-dir DIR]  # a TdfFile kept in the sim block outlives the call that loaded it, under Wine
     uv run tools/wasm_modules.py statics-bracket [--exe EXE] [--game-dir DIR]  # a static changed in a reload bracket is retaken, one changed in a tick ends the game, under Wine
 
 Both fixtures use the fixed-base convention (#562): each imports env.memory and
@@ -1691,6 +1693,29 @@ def run_statics_bracket(exe, game_dir):
     return 0
 
 
+KEPT_MESSAGE = "kept file:"
+
+
+def run_kept_file(exe, game_dir):
+    """Run the exe with a wind_meteors variant (BT_KEPT_FILE) that loads a TdfFile kept in the sim block in one tick and selects a record of it in the next: the game must end at its stored tick, as it only does when the host leaves the file's records alive between slot calls."""
+    exe = os.path.abspath(exe)
+    if not os.path.exists(exe):
+        print(f"FAIL: {exe} is missing: build it first")
+        return 1
+    for name in ("wasmtime_host.dll", "modules.json", "wind_meteors.wasm"):
+        if not os.path.exists(os.path.join(os.path.dirname(exe), name)):
+            print(f"FAIL: {name} is missing next to {exe}: cmake --build build/modern --target wasm_runtime")
+            return 1
+    codes, log, run, session, scratch = play_variant(exe, game_dir, "wind_meteors", ["BT_KEPT_FILE=1"], "wind_meteors_kept_file")
+    if codes != [0] or KEPT_MESSAGE in log:
+        print(f"FAIL: a file kept in the block: exit codes {codes}, expected [0] and no {KEPT_MESSAGE!r} (kept: {run})")
+        return 1
+    shutil.rmtree(session)
+    shutil.rmtree(scratch)
+    print("kept-file: a TdfFile kept in the sim block is selected in the tick after its load, ok")
+    return 0
+
+
 def run_under_wasmtime(command):
     try:
         import wasmtime
@@ -1729,7 +1754,7 @@ def check():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("command", choices=["build", "build-variant", "check", "check-module", "imports", "statics", "adapters", "fatal", "glue-fatal", "write-check", "statics-bracket", "runtime"])
+    parser.add_argument("command", choices=["build", "build-variant", "check", "check-module", "imports", "statics", "adapters", "fatal", "glue-fatal", "write-check", "statics-bracket", "kept-file", "runtime"])
     parser.add_argument("module", nargs="?", help="check-module: the .wasm file to check; runtime: the directory to copy into")
     parser.add_argument("--exe", default=os.path.join(ROOT, "build", "modern", "TotalA.exe"), help="glue-fatal: the exe to run")
     parser.add_argument("--define", action="append", default=[], help="build-variant: NAME=VALUE for the wind_meteors compile")
@@ -1744,6 +1769,8 @@ def main():
         return run_write_check(args.exe, args.game_dir)
     if args.command == "statics-bracket":
         return run_statics_bracket(args.exe, args.game_dir)
+    if args.command == "kept-file":
+        return run_kept_file(args.exe, args.game_dir)
     if args.command == "check-module":
         if not args.module or not args.name:
             print("check-module: needs a .wasm file and --name SUBSYSTEM", file=sys.stderr)

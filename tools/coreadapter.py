@@ -253,14 +253,44 @@ def parse_scenario(game: Path, path: str) -> dict:
     raise SystemExit("coreadapter: parse %s: exit %d: %s" % (path, run.returncode, run.stdout[-300:]))
 
 
+NUMBER_OUT = re.compile(r"^(fscan|ftol) (-?\d+)(?: ([0-9a-f]{8}))?\s*$", re.M)
+
+
+def read_numbers(game: Path, calls: list[list[str]]) -> list:
+    """The values of `fscan` and `ftol` calls: one run of the in-repo exe's -testnumbers hook, which calls the C runtime's sscanf `%f` and the compiler's _ftol on each."""
+    env = {**os.environ, "WINEDEBUG": "-all"}
+    with tempfile.TemporaryDirectory(prefix="coreadapter-") as tmp:
+        path = Path(tmp) / "numbers.txt"
+        path.write_text("".join("%s %s\n" % (c[0], c[1]) for c in calls), newline="")
+        command = ["wine", str(game / "TotalA.exe"), "-modules=native", "-testmode", str(path), "-testnumbers"]
+        for attempt in range(3):
+            try:
+                run = subprocess.run(command, cwd=game, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                     env=env, encoding="latin-1", timeout=120)
+                break
+            except subprocess.TimeoutExpired:
+                if attempt == 2:
+                    raise SystemExit("coreadapter: numbers: the exe did not stop in 120 seconds, three times")
+    found = NUMBER_OUT.findall(run.stdout)
+    if run.returncode != 0 or len(found) != len(calls) or any(f[0] != c[0] for f, c in zip(found, calls)):
+        raise SystemExit("coreadapter: numbers: exit %d, %d of %d answers: %s" % (run.returncode, len(found), len(calls), run.stdout[-300:]))
+    values = []
+    for (kind, number, bits), call in zip(found, calls):
+        if kind == "ftol":
+            values.append(int(number))
+        else:
+            values.append({"n": int(number), **({"bits": bits} if number == "1" else {})})
+    return values
+
+
 def answer_engine_setup(build: Path, calls_path: str, out_path: str) -> int:
-    """The engine_setup group: each `parse FILE` is the in-repo exe's reading of the scenario file, run beside the game's libraries."""
+    """The engine_setup group: each `parse FILE` is the in-repo exe's reading of the scenario file, run beside the game's libraries, and `fscan HEX` and `ftol HEX` are its C runtime's number routines."""
     import concurrent.futures
     import playtest
 
     calls = read_calls(calls_path)
     for call in calls:
-        if call[0] != "parse" or len(call) != 2:
+        if call[0] not in ("parse", "fscan", "ftol") or len(call) != 2:
             print("coreadapter: no call %s in group engine_setup" % " ".join(call), file=sys.stderr)
             return 2
     source = playtest.find_game_dir(os.environ.get("BT_GAME_DIR"))
@@ -270,10 +300,13 @@ def answer_engine_setup(build: Path, calls_path: str, out_path: str) -> int:
             (game / dll.name).symlink_to(dll.resolve())
         shutil.copyfile(build / "TotalA.exe", game / "TotalA.exe")
         with concurrent.futures.ThreadPoolExecutor(3) as pool:
-            values = list(pool.map(lambda c: parse_scenario(game, c[1]), calls))
+            values = list(pool.map(lambda c: parse_scenario(game, c[1]) if c[0] == "parse" else None, calls))
+        numbers = [c for c in calls if c[0] != "parse"]
+        answers = iter(read_numbers(game, numbers) if numbers else [])
+        values = [v if call[0] == "parse" else next(answers) for call, v in zip(calls, values)]
     with open(out_path, "w", encoding="latin-1", newline="\n") as out:
         for call, value in zip(calls, values):
-            out.write("parse\t%s\n" % json.dumps(value))
+            out.write("%s\t%s\n" % (call[0], json.dumps(value)))
     return 0
 
 

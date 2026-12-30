@@ -46394,6 +46394,11 @@ address,function,file,kind,target
 ,DebrisFaceSrc,src/harness/view_fill.cpp,field_read,ViewReportFace::flags
 ,DebrisFaceSrc,src/harness/view_fill.cpp,field_read,ViewReportFace::src
 ,DebrisFaceSrc,src/harness/view_fill.cpp,function,
+,DecodeHex,src/harness/harness.cpp,call,HexDigit
+,DecodeHex,src/harness/harness.cpp,call,strlen
+,DecodeHex,src/harness/harness.cpp,deref_read,*char
+,DecodeHex,src/harness/harness.cpp,deref_write,*unsigned char
+,DecodeHex,src/harness/harness.cpp,function,
 ,DecodeQuoted,src/harness/replay_objects.cpp,deref_read,*char
 ,DecodeQuoted,src/harness/replay_objects.cpp,deref_write,*unsigned char
 ,DecodeQuoted,src/harness/replay_objects.cpp,function,
@@ -57770,6 +57775,7 @@ address,function,file,kind,target
 ,HarnessInit,src/harness/harness.cpp,call,ParseTestCommands
 ,HarnessInit,src/harness/harness.cpp,call,ParseTestDisplay
 ,HarnessInit,src/harness/harness.cpp,call,ParseTestDump
+,HarnessInit,src/harness/harness.cpp,call,ParseTestNumbers
 ,HarnessInit,src/harness/harness.cpp,call,ParseTestParse
 ,HarnessInit,src/harness/harness.cpp,call,ParseTestReplay
 ,HarnessInit,src/harness/harness.cpp,call,PathfindingHpaSeam
@@ -57777,6 +57783,7 @@ address,function,file,kind,target
 ,HarnessInit,src/harness/harness.cpp,call,ReadScenario
 ,HarnessInit,src/harness/harness.cpp,call,ReplayInstall
 ,HarnessInit,src/harness/harness.cpp,call,ResolveQuirks
+,HarnessInit,src/harness/harness.cpp,call,RunNumbers
 ,HarnessInit,src/harness/harness.cpp,call,_control87
 ,HarnessInit,src/harness/harness.cpp,call,_strnicmp
 ,HarnessInit,src/harness/harness.cpp,call,host_exit
@@ -57803,6 +57810,7 @@ address,function,file,kind,target
 ,HarnessInit,src/harness/harness.cpp,global_read,s_localPlayer@src/harness/harness.cpp
 ,HarnessInit,src/harness/harness.cpp,global_read,s_matchSetup@src/harness/harness.cpp
 ,HarnessInit,src/harness/harness.cpp,global_read,s_modulePath@src/harness/harness.cpp
+,HarnessInit,src/harness/harness.cpp,global_read,s_numbersOnly@src/harness/harness.cpp
 ,HarnessInit,src/harness/harness.cpp,global_read,s_parseOnly@src/harness/harness.cpp
 ,HarnessInit,src/harness/harness.cpp,global_read,s_pathfinderHpa@src/harness/harness.cpp
 ,HarnessInit,src/harness/harness.cpp,global_read,s_presentPath@src/harness/harness.cpp
@@ -58539,6 +58547,7 @@ address,function,file,kind,target
 ,HeuristicOf,src/ai/pathfind_hpa.cpp,field_read,PathRequest::goal
 ,HeuristicOf,src/ai/pathfind_hpa.cpp,function,
 ,Hex,src/harness/display_replay.cpp,function,
+,HexDigit,src/harness/harness.cpp,function,
 ,HexDigit,src/harness/replay_objects.cpp,function,
 ,HexFloat,src/harness/display_replay.cpp,call,HexWord
 ,HexFloat,src/harness/display_replay.cpp,call,memcpy
@@ -65491,6 +65500,12 @@ address,function,file,kind,target
 ,ParseTestDump,src/harness/harness.cpp,function,
 ,ParseTestDump,src/harness/harness.cpp,global_write,s_dumpEnabled@src/harness/harness.cpp
 ,ParseTestDump,src/harness/harness.cpp,global_write,s_dumpTick@src/harness/harness.cpp
+,ParseTestNumbers,src/harness/harness.cpp,call,_strnicmp
+,ParseTestNumbers,src/harness/harness.cpp,call,isspace
+,ParseTestNumbers,src/harness/harness.cpp,call,memset
+,ParseTestNumbers,src/harness/harness.cpp,deref_read,*char
+,ParseTestNumbers,src/harness/harness.cpp,function,
+,ParseTestNumbers,src/harness/harness.cpp,global_write,s_numbersOnly@src/harness/harness.cpp
 ,ParseTestParse,src/harness/harness.cpp,call,_strnicmp
 ,ParseTestParse,src/harness/harness.cpp,call,isspace
 ,ParseTestParse,src/harness/harness.cpp,call,memset
@@ -75474,6 +75489,22 @@ address,function,file,kind,target
 ,RunLine,src/harness/display_replay.cpp,global_write,s_pendingCount@src/harness/display_replay.cpp
 ,RunLine,src/harness/display_replay.cpp,global_write,s_replayFrames@src/harness/display_replay.cpp
 ,RunLine,src/harness/display_replay.cpp,global_write,s_replayWritten@src/harness/display_replay.cpp
+,RunNumbers,src/harness/harness.cpp,call,DecodeHex
+,RunNumbers,src/harness/harness.cpp,call,Fail
+,RunNumbers,src/harness/harness.cpp,call,bx_ftol
+,RunNumbers,src/harness/harness.cpp,call,bx_sscanf
+,RunNumbers,src/harness/harness.cpp,call,fclose
+,RunNumbers,src/harness/harness.cpp,call,fgets
+,RunNumbers,src/harness/harness.cpp,call,fopen
+,RunNumbers,src/harness/harness.cpp,call,host_exit
+,RunNumbers,src/harness/harness.cpp,call,host_log
+,RunNumbers,src/harness/harness.cpp,call,memcpy
+,RunNumbers,src/harness/harness.cpp,call,sprintf
+,RunNumbers,src/harness/harness.cpp,call,strchr
+,RunNumbers,src/harness/harness.cpp,call,strcmp
+,RunNumbers,src/harness/harness.cpp,call,strlen
+,RunNumbers,src/harness/harness.cpp,deref_write,*char
+,RunNumbers,src/harness/harness.cpp,function,
 ,RunProfileLine,src/ai/ai_player.cpp,call,CommandArgs::GetArg
 ,RunProfileLine,src/ai/ai_player.cpp,call,CommandArgs::GetFloatArg
 ,RunProfileLine,src/ai/ai_player.cpp,call,CommandArgs::GetIntArg

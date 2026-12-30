@@ -8,6 +8,7 @@
 #include <stdarg.h>
 #include "../../interfaces/host.h"
 #include "../util/engine_services.h"
+#include "../util/ftol.h"
 #include "../game/cd_check.h"
 #include "../../interfaces/economy.h"
 #include "../../interfaces/orders.h"
@@ -1754,6 +1755,94 @@ static void ParseTestParse(char* cmdLine)
     }
 }
 
+static int s_numbersOnly = 0;
+
+extern "C" int __cdecl bx_sscanf(const char* buf, const char* fmt, ...);
+
+static void ParseTestNumbers(char* cmdLine)
+{
+    for (char* p = cmdLine; *p != '\0'; p++) {
+        if ((p[0] == '-' || p[0] == '/') && _strnicmp(p + 1, "testnumbers", 11) == 0
+            && (p[12] == '\0' || isspace((unsigned char)p[12])) && (p == cmdLine || isspace((unsigned char)p[-1]))) {
+            s_numbersOnly = 1;
+            memset(p, ' ', 12);
+            return;
+        }
+    }
+}
+
+static int HexDigit(int c)
+{
+    if (c >= '0' && c <= '9')
+        return c - '0';
+    if (c >= 'a' && c <= 'f')
+        return c - 'a' + 10;
+    return -1;
+}
+
+static int DecodeHex(const char* hex, unsigned char* out, size_t cap)
+{
+    size_t n = strlen(hex);
+    if (n % 2 != 0 || n / 2 > cap)
+        return -1;
+    for (size_t i = 0; i < n / 2; i++) {
+        int hi = HexDigit(hex[2 * i]);
+        int lo = HexDigit(hex[2 * i + 1]);
+        if (hi < 0 || lo < 0)
+            return -1;
+        out[i] = (unsigned char)(hi * 16 + lo);
+    }
+    return (int)(n / 2);
+}
+
+static void RunNumbers(const char* path)
+{
+    FILE* f = fopen(path, "rb");
+    if (f == nullptr) {
+        char msg[700];
+        sprintf(msg, "testmode: cannot read numbers file %s\n", path);
+        Fail(msg);
+    }
+    char line[8192];
+    int lineNo = 0;
+    while (fgets(line, sizeof line, f) != nullptr) {
+        lineNo++;
+        size_t length = strlen(line);
+        while (length > 0 && (line[length - 1] == '\n' || line[length - 1] == '\r'))
+            line[--length] = '\0';
+        char* space = strchr(line, ' ');
+        unsigned char bytes[4100];
+        int count = space == nullptr ? -1 : DecodeHex(space + 1, bytes, 4096);
+        if (count < 0) {
+            char msg[100];
+            sprintf(msg, "testmode: numbers line %d: not a call and its hex bytes\n", lineNo);
+            Fail(msg);
+        }
+        bytes[count] = 0;
+        char said[64];
+        *space = '\0';
+        if (strcmp(line, "fscan") == 0) {
+            float value = 0.0f;
+            unsigned bits = 0x5a5a5a5au;
+            memcpy(&value, &bits, sizeof bits);
+            int stored = bx_sscanf((const char*)bytes, "%f", &value);
+            memcpy(&bits, &value, sizeof bits);
+            sprintf(said, "fscan %d %08x\n", stored, bits);
+        } else if (strcmp(line, "ftol") == 0 && count == 8) {
+            double value;
+            memcpy(&value, bytes, sizeof value);
+            sprintf(said, "ftol %d\n", (int)bx_ftol(value));
+        } else {
+            char msg[100];
+            sprintf(msg, "testmode: numbers line %d: not fscan or ftol with 8 bytes\n", lineNo);
+            Fail(msg);
+        }
+        host_log(said);
+    }
+    fclose(f);
+    host_exit(0);
+}
+
 static void ParseTestDisplay(char* cmdLine)
 {
     for (char* p = cmdLine; *p != '\0'; p++) {
@@ -2100,6 +2189,7 @@ void HarnessInit(char* cmdLine)
     }
     ParseTestDump(cmdLine);
     ParseTestParse(cmdLine);
+    ParseTestNumbers(cmdLine);
     ParseTestDisplay(cmdLine);
     ParseTestReplay(cmdLine);
     s_record = PrParseSwitch(cmdLine);
@@ -2138,6 +2228,8 @@ void HarnessInit(char* cmdLine)
     memset(flag, ' ', q - flag);
 
     EnterHarnessTestMode();
+    if (s_numbersOnly)
+        RunNumbers(path);
     ReadScenario(path);
     if (s_parseOnly) {
         char said[96];

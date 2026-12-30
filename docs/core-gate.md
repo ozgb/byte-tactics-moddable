@@ -789,7 +789,7 @@ The file is a path in the inputs directory: `engine_setup/stored/NAME.txt` is a 
 
 `local` is present for a file that sets up the match itself, one with `frontend 0` (or no `frontend` line) and no `load` line: the player the seat of -1 gives, the `local_player` line when the file has one and otherwise the lowest-numbered slot that is a human and not remote, or 0 when there is none. A file with `frontend 1` or a `load` line leaves the local player to the menus or the saved game, so the call has no `local`.
 
-The 178 stored scenarios are accepted, and are six vectors (`stored_1` to `stored_6`). The group stores 172 more files in `reference/core/engine_setup/`, in six vectors by what they show:
+The 178 stored scenarios are accepted, and are twelve vectors (`stored_1` to `stored_12`, of 13 to 15 calls). The group stores 172 more files in `reference/core/engine_setup/`, in vectors by what they show (a kind with many files is split into numbered vectors of at most 16 calls, `parse_keys_1` to `parse_keys_4`, `parse_checks_1` and `parse_checks_2`, and `parse_script_1` to `parse_script_4`):
 
 | Vector | Files |
 | --- | --- |
@@ -807,7 +807,7 @@ parse	engine_setup/keys.txt
 parse	{"status": 2, "line": 5}
 ```
 
-The vectors were made by reading each file with the in-repo engine, twice, and the two runs agree.
+The vectors were made by reading each file with the in-repo engine, twice, and the two runs agree. A run of the in-repo engine through the gate (`--trusted`) judges the group only with `--game-dir`, since the engine reads the files beside the game's libraries; a default run without it reports the group `not_judged`.
 
 ### runtime
 

@@ -27,7 +27,7 @@ writes (trace.txt, the digest of events.txt, display.txt, sound.txt, ui.txt, com
 BT_CORE_FAULT injects one fault for the negative tests of tools/test_coregate.py: `hash_step` (the word step of the hash
 multiplies by another prime), `commands_swap` (the first two deliveries of a tick change places), and the faults of the
 adapters (`rand_skip`, `events_continuation`, `loader_class`, `fuel_budget`, `host_write`, `host_seal`), which the exes read,
-`console_byte` (a player argument of 256 or more is read as a player that does not exist, as by a core that does not cut
+`setup_line` (the line a refused scenario names is one too far), `console_byte` (a player argument of 256 or more is read as a player that does not exist, as by a core that does not cut
 it to a byte) and `runtime:ENTRY` (the first result of that runtime entry is wrong).
 """
 
@@ -241,7 +241,7 @@ def parse_scenario(game: Path, path: str) -> dict:
         raise SystemExit("coreadapter: parse %s: the file is not there" % path)
     refused = SETUP_REFUSED.search(run.stdout)
     if run.returncode == 2 and refused:
-        return {"status": 2, "line": int(refused.group(1))}
+        return {"status": 2, "line": int(refused.group(1)) + (fault() == "setup_line")}
     if run.returncode == 2 and SETUP_WHOLE_FILE.search(run.stdout):
         return {"status": 2, "line": 0}
     raise SystemExit("coreadapter: parse %s: exit %d: %s" % (path, run.returncode, run.stdout[-300:]))

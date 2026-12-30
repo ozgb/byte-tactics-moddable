@@ -33,7 +33,10 @@ After the session the proxy log is checked against the allowlist, and the result
 SESSION/check-log.txt, ending `check-log: pass` or `check-log: fail`; a failure makes the exit status 5
 when the agent's was 0.
 
-Refusals, each exit status 2 before any VM exists: a mount that is, contains or sits inside this
+Refusals, each exit status 2 before any VM exists: a data kit whose MANIFEST.json version (interfaces and reference_traces tags)
+this checkout does not carry, or whose reference/ differs from the traces tag or whose coregate.py and corecases/ differ from the
+interfaces tag (the broker gates with this checkout's files, so a session would be judged on other vectors than its kit); a missing
+build/modern gate binary (the message names the builds to run); a mount that is, contains or sits inside this
 repository (except under build/scratch), another worktree of it, ~/.claude*, $CLAUDE_CONFIG_DIR, ~/.ta, ~/.ssh,
 ~/.config/gh, ~/.config/bt-cleanroom, ~/.gnupg or ~/source/repos; a tree without its own .git, or one whose git config names
 byte-tactics; overlapping mounts, the session directory included; a session directory that is, contains or sits
@@ -93,6 +96,7 @@ GUEST_HOME = "/home/agent"
 CANARY_DIR = "/opt/canary"
 FORBIDDEN_FLAGS = ("--net", "--ssh-agent", "--allow-system-mounts", "--allow-host-loopback", "--docker-config", "--nested")
 EXIT_REFUSED = 2
+KIT_TAGS = {"interfaces": ("tools/coregate.py", "tools/corecases/"), "reference_traces": ("reference/",)}
 NANOLATHE_PIN = "9e8daaf1bc9429d55157a7f5abf2a1e35ecd5e46"
 NANOLATHE_GUEST = "third_party/nanolathe"
 NANOLATHE_RESEARCH = ("README", "hpi", "tdf", "fbi", "cob", "gaf", "3do", "tnt", "ota", "pcx", "pal", "fnt", "gui", "wav")
@@ -518,13 +522,15 @@ def guest_env(proxy_url="http://127.0.0.1:3128"):
     ]
 
 
-def record_launch(session, image, data_mount):
-    """Write SESSION/launch.json: the image and the /data directory, which headbuild.py --core builds a head's core with."""
+def record_launch(session, image, data_mount, kit=None):
+    """Write SESSION/launch.json: the image, the /data directory (which headbuild.py --core builds a head's core with) and the kit version the gate judges."""
     digest = hashlib.sha256()
     with open(image, "rb") as f:
         for piece in iter(lambda: f.read(1 << 20), b""):
             digest.update(piece)
     record = {"image": str(image), "sha256": digest.hexdigest(), "datakit": str(data_mount)}
+    if kit:
+        record["kit"] = kit
     (Path(session) / "launch.json").write_text(json.dumps(record, indent=2) + "\n")
     return record
 
@@ -627,7 +633,41 @@ def check_host_build(build):
     """Refuse, before the VM starts, when the build the broker gates from lacks the replayer or the wasmtime DLL."""
     for name in ("replay_native_test.exe", "wasmtime_host.dll"):
         if not (build / name).is_file():
-            raise Refusal(f"{build / name} does not exist: build it with `cmake --build build/modern --target replay_native_test wasm_runtime`")
+            raise Refusal(f"{build / name} does not exist: build the gate binaries in {build.parent.parent} with `cmake --build build/modern`, "
+                          "then `RUSTUP_TOOLCHAIN=1.100.1 PATH=/usr/bin:$PATH cmake --build build/modern --target wasm_runtime`")
+
+
+def check_kit_version(datakit, repo=None):
+    """Return the data kit's version ({"interfaces": tag, "reference_traces": tag}), or raise Refusal when the checkout is not the one the kit was cut from.
+
+    The broker runs tools/coregate.py and the reference/ of its own checkout, so the checkout must carry both tags of the kit's
+    MANIFEST.json, with reference/ equal to the traces tag (README files aside) and the gate tools equal to the interfaces tag.
+    """
+    repo = Path(repo or REPO)
+    try:
+        version = json.loads((Path(datakit) / "MANIFEST.json").read_text()).get("version")
+    except (OSError, ValueError, AttributeError) as err:
+        raise Refusal(f"data kit {datakit} has no readable MANIFEST.json: {err}") from err
+    if not isinstance(version, dict) or not all(isinstance(version.get(k), str) for k in KIT_TAGS):
+        raise Refusal(f"data kit {datakit} has no version (an untagged export): the gate cannot say what it judged")
+
+    def run_git(*args):
+        env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+        return subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True, env=env)
+
+    kit = ", ".join(f"{k} {version[k]}" for k in KIT_TAGS)
+    for key, paths in KIT_TAGS.items():
+        tag = version[key]
+        if run_git("rev-parse", "--verify", "--quiet", f"refs/tags/{tag}^{{commit}}").returncode:
+            raise Refusal(f"data kit is {kit}, but the checkout {repo} has no tag {tag}: fetch the tags and launch from a checkout at the kit's commit")
+        diff = run_git("diff", "--name-only", f"refs/tags/{tag}", "--", *paths)
+        if diff.returncode:
+            raise Refusal(f"data kit is {kit}: git diff against {tag} failed in {repo}: {diff.stderr.strip()}")
+        changed = [n for n in diff.stdout.splitlines() if not n.endswith(".md")]
+        if changed:
+            raise Refusal(f"data kit is {kit}, but the checkout {repo} differs from {tag} in {', '.join(changed[:5])}"
+                          f"{' and more' if len(changed) > 5 else ''}: the gate would judge other vectors than the session's kit holds")
+    return {k: version[k] for k in KIT_TAGS}
 
 
 def check_options(args):
@@ -658,6 +698,7 @@ def start_session(args):
     if not image.is_file():
         raise Refusal(f"image {image} does not exist: build it as docs/cleanroom.md says")
     check_host_build(REPO / "build" / "modern")
+    kit = check_kit_version(datakit)
     if not SMOLVM.exists():
         raise Refusal(f"{SMOLVM} is not installed")
     if not os.access("/dev/kvm", os.R_OK | os.W_OK):
@@ -675,7 +716,7 @@ def start_session(args):
     if nanolathe:
         data_mount = build_data_dir(datakit, nanolathe, session / "data")
         check_scan_clean(manifest, data_mount)
-    record_launch(session, image, data_mount)
+    record_launch(session, image, data_mount, kit)
 
     name = f"cr-{os.getpid()}"
     sockdir = Path(tempfile.mkdtemp(prefix="cr-"))

@@ -6001,8 +6001,10 @@ static void TimingRow(unsigned __int64 kind, unsigned __int64 tick, unsigned __i
     if (s_timingCount + 3 > s_timingCapacity) {
         unsigned capacity = s_timingCapacity == 0 ? (s_ticks + 16) * 6 : s_timingCapacity * 2;
         unsigned __int64* rows = (unsigned __int64*)realloc(s_timingRows, capacity * sizeof *rows);
-        if (rows == NULL)
+        if (rows == NULL) {
             Fail("testmode: no memory for the timing rows\n");
+            return;
+        }
         s_timingRows = rows;
         s_timingCapacity = capacity;
     }
@@ -6041,8 +6043,10 @@ static void TimingWrite()
     LARGE_INTEGER hz;
     unsigned i;
     FILE* f = fopen("timing.txt", "wb");
-    if (f == NULL)
+    if (f == NULL) {
         Fail("testmode: cannot write timing.txt\n");
+        return;
+    }
     QueryPerformanceFrequency(&hz);
     fprintf(f, "bt-timing 1\ncounter_hz %I64u\nload %I64u\nwall_counter %I64u\nwall_ms %u\n", (unsigned __int64)hz.QuadPart, s_timingLoad,
             TimingNow() - (unsigned __int64)s_timingInit.QuadPart, GetTickCount() - s_timingStartMs);

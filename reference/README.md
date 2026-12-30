@@ -300,6 +300,23 @@ the pointer IDs (`unit:12`, `heap`, `null`, and so on) are in
 A field that differs between two builds is the same `<tick> <phase> <path>`
 with another `<value>`.
 
+## Timing
+
+A `timing.on` file in the game directory (`tools/playtest.py --put timing.on FILE`) turns on the timing mode of a `-testmode` run. It writes no trace, hashes, logs or presentation files (`-testdump`, `-testrecord`, `-testcommands`, `-testreplay` and `-testpresent` are refused with it), so the run measures the game and not the harness, and writes `timing.txt` when it ends:
+
+```
+bt-timing 1
+load <counter units from the harness start to the start of tick 1>
+wall_counter <counter units of the whole run>
+wall_ms <milliseconds of the whole run>
+tick <tick> <counter units from the start of the tick to its end>
+frame <tick> <counter units from the end of the last tick or frame to the frame being drawn into the screen surface>
+```
+
+A `counter_hz <rate>` line, when the exe writes it (the reference build does), is the counter's rate; without it the rate is `wall_counter` over `wall_ms`, which `tools/perfcompare.py` snaps to a round rate. The tick figure is the game's step with its phases; the frame figure is the game's drawing into its surface, apart from the present. A timing run changes nothing the game computes: a run with the hashes on plays the same match, and the gate's traces are those of that run.
+
+`uv run tools/perfcompare.py` runs two or more builds (and the clean-room core) on the same scenarios, refuses to time them unless their end-of-tick hashes are equal, and alternates the timed runs; the scenarios it is made for are in `tools/perfscenarios/` (btm's `duel`, `battle`, `air-battle` and `brawl150`, and `growth`, whose unit count grows in steps). A scenario takes at most 256 `spawn` lines, so `growth` reaches large counts with two computer players that build. It is a report, not a gate. Wine is a confounder: a headline number comes from Windows.
+
 ## Comparing two builds
 
 ```sh

@@ -148,6 +148,18 @@ static int s_blockScan = 0;
 static char s_commit[64] = "-";
 static char s_scenarioPath[512];
 static FILE* s_trace = NULL;
+static int s_timing = 0;
+static void TimingStepBegin();
+static void TimingStepEnd(unsigned tick);
+static void TimingFrame(unsigned tick);
+static void TimingWrite();
+static unsigned long long s_timingInit = 0;
+static unsigned s_timingStartMs = 0;
+static unsigned long long s_timingMark = 0;
+static unsigned long long s_timingLoad = 0;
+static unsigned long long* s_timingRows = nullptr;
+static unsigned s_timingCount = 0;
+static unsigned s_timingCapacity = 0;
 static FILE* s_commands = nullptr;
 static unsigned s_lastTick = 0;
 static bool s_interfaceOpen = false;
@@ -2123,6 +2135,13 @@ void HarnessInit(char* cmdLine)
     memset(flag, ' ', q - flag);
 
     EnterHarnessTestMode();
+    s_timingInit = host_time_counter();
+    s_timingStartMs = host_time_ms();
+    FILE* timingOn = fopen("timing.on", "rb");
+    if (timingOn != nullptr) {
+        fclose(timingOn);
+        s_timing = 1;
+    }
     ReadScenario(path);
     MatchSetupRequest(s_matchSetup);
     ResolveQuirks();
@@ -2402,6 +2421,8 @@ static void FinishRun(bool early, const char* last)
     s_ui = nullptr;
     DlClose();
     PrClose();
+    if (s_timing)
+        TimingWrite();
     if (!early && s_displayTickLine != 0 && !s_displayTickDone) {
         sprintf(msg, "testmode: no frame was drawn at tick %u\n", s_displayTick);
         Fail(msg);
@@ -2544,6 +2565,8 @@ void HarnessAfterStep()
 #endif
     if (HarnessTestMode())
         s_lastTick = (unsigned)g_game->ticks;
+    if (HarnessTestMode() && s_timing)
+        TimingStepEnd((unsigned)g_game->ticks);
     if (HarnessTestMode() && s_trace != nullptr) {
         VisitSharePackets();
         WriteTickRow();
@@ -4833,6 +4856,8 @@ static void CommandBegin()
 static void CommandEndAs(unsigned tick, const char* key, const char* line)
 {
     s_commandOpen = false;
+    if (s_commands == nullptr)
+        return;
     fprintf(s_commands, "%u %s %s %u%s\n", tick, key, line, s_commandEvents, s_commandText);
 }
 
@@ -4945,6 +4970,8 @@ void HarnessBeforeStep()
 {
     if (!HarnessTestMode())
         return;
+    if (s_timing)
+        TimingStepBegin();
     s_recordPhase = 0;
     s_interfaceOpen = false;
     if (s_matchOver) {
@@ -5246,6 +5273,8 @@ void __stdcall HarnessSoundEvent(const char* kind, int index, const char* file, 
 
 void __stdcall HarnessFrameDrawn(const unsigned char* pixels, int pitch, int width, int height, const tagPALETTEENTRY* entries)
 {
+    if (HarnessTestMode() && s_timing)
+        TimingFrame(GameU32(GAME_TICK));
     if (!HarnessTestMode() || s_frameNext >= s_frameCount)
         return;
     unsigned tick = GameU32(GAME_TICK);
@@ -6112,6 +6141,58 @@ static void WriteViewRow()
     }
 }
 
+static void TimingRow(unsigned long long kind, unsigned long long tick, unsigned long long ticks)
+{
+    if (s_timingCount + 3 > s_timingCapacity) {
+        unsigned capacity = s_timingCapacity == 0 ? (s_ticks + 16) * 6 : s_timingCapacity * 2;
+        unsigned long long* rows = (unsigned long long*)realloc(s_timingRows, capacity * sizeof *rows);
+        if (rows == nullptr)
+            Fail("testmode: no memory for the timing rows\n");
+        s_timingRows = rows;
+        s_timingCapacity = capacity;
+    }
+    s_timingRows[s_timingCount++] = kind;
+    s_timingRows[s_timingCount++] = tick;
+    s_timingRows[s_timingCount++] = ticks;
+}
+
+static void TimingStepBegin()
+{
+    if (s_timingLoad == 0) {
+        s_timingLoad = host_time_counter() - s_timingInit;
+        if (s_timingLoad == 0)
+            s_timingLoad = 1;
+    }
+    s_timingMark = host_time_counter();
+}
+
+static void TimingStepEnd(unsigned tick)
+{
+    unsigned long long now = host_time_counter();
+    TimingRow(0, tick, now - s_timingMark);
+    s_timingMark = host_time_counter();
+}
+
+static void TimingFrame(unsigned tick)
+{
+    unsigned long long now = host_time_counter();
+    if (s_timingLoad != 0)
+        TimingRow(1, tick, now - s_timingMark);
+    s_timingMark = host_time_counter();
+}
+
+static void TimingWrite()
+{
+    FILE* f = fopen("timing.txt", "wb");
+    if (f == nullptr)
+        Fail("testmode: cannot write timing.txt\n");
+    unsigned long long total = host_time_counter() - s_timingInit;
+    fprintf(f, "bt-timing 1\nload %I64u\nwall_counter %I64u\nwall_ms %u\n", s_timingLoad, total, host_time_ms() - s_timingStartMs);
+    for (unsigned i = 0; i + 2 < s_timingCount; i += 3)
+        fprintf(f, "%s %I64u %I64u\n", s_timingRows[i] == 0 ? "tick" : "frame", s_timingRows[i + 1], s_timingRows[i + 2]);
+    fclose(f);
+}
+
 static void OpenTrace(unsigned controlWord)
 {
     char commit[64];
@@ -6139,6 +6220,11 @@ static void OpenTrace(unsigned controlWord)
     }
 
     strcpy(s_commit, commit);
+    if (s_timing) {
+        if (s_dumpEnabled || s_record != 0 || s_replay != nullptr || s_presentPath[0] != '\0' || s_replayPath[0] != '\0')
+            Fail("testmode: timing.on cannot be used with -testdump, -testrecord, -testcommands, -testreplay or -testpresent\n");
+        return;
+    }
     s_trace = fopen("trace.txt", "wb");
     if (s_trace == NULL)
         Fail("testmode: cannot write trace.txt\n");

@@ -1,0 +1,3 @@
+ticks 10
+load other
+difficulty 1

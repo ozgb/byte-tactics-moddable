@@ -1,0 +1,14 @@
+ticks 10
+map The Pass
+player0.controller human
+player1.controller ai
+order 2 0:all move 100 100
+order 3 0:armcom:1 attack 1:corcom:1
+order 4 0:all +stop
+order 5 0:all cloak on
+order 6 0:all movestate 1
+order 7 0:armcom:1 build armsolr 200 200
+order 8 0:all qbuild armsolr 3
+spawn 2 0 armcom 100 100
+console 3 +give 0 100
+input 4 key down a

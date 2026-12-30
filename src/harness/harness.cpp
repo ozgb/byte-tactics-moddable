@@ -1740,6 +1740,20 @@ static void ParseTestDump(char* cmdLine)
     }
 }
 
+static int s_parseOnly = 0;
+
+static void ParseTestParse(char* cmdLine)
+{
+    for (char* p = cmdLine; *p != '\0'; p++) {
+        if ((p[0] == '-' || p[0] == '/') && _strnicmp(p + 1, "testparse", 9) == 0
+            && (p[10] == '\0' || isspace((unsigned char)p[10])) && (p == cmdLine || isspace((unsigned char)p[-1]))) {
+            s_parseOnly = 1;
+            memset(p, ' ', 10);
+            return;
+        }
+    }
+}
+
 static void ParseTestDisplay(char* cmdLine)
 {
     for (char* p = cmdLine; *p != '\0'; p++) {
@@ -2085,6 +2099,7 @@ void HarnessInit(char* cmdLine)
         return;
     }
     ParseTestDump(cmdLine);
+    ParseTestParse(cmdLine);
     ParseTestDisplay(cmdLine);
     ParseTestReplay(cmdLine);
     s_record = PrParseSwitch(cmdLine);
@@ -2124,6 +2139,15 @@ void HarnessInit(char* cmdLine)
 
     EnterHarnessTestMode();
     ReadScenario(path);
+    if (s_parseOnly) {
+        char said[96];
+        if (s_frontend || s_loadLine != 0)
+            strcpy(said, "testmode: scenario accepted\n");
+        else
+            sprintf(said, "testmode: scenario accepted, local_player %d\n", s_localPlayer >= 0 ? s_localPlayer : DefaultLocalPlayer());
+        host_log(said);
+        host_exit(0);
+    }
     MatchSetupRequest(s_matchSetup);
     ResolveQuirks();
     if (s_pathfinderHpa)

@@ -1,2 +1,3 @@
 # Store text files with LF line endings, whatever the contributor's platform.
 * text=auto eol=lf
+reference/core/engine_setup/ok_comments_blank_crlf.txt -text

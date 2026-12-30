@@ -32,12 +32,12 @@ char s_error[700];
 const unsigned kHandleCapacity = 32;
 const unsigned kNestingCap = 16;
 
-const unsigned kKeptCapacity = 8;
+const unsigned kHandleKeptCapacity = 8;
 
 struct HandleTable {
     void* handles[kHandleCapacity];
     unsigned count;
-    TdfFile* kept[kKeptCapacity];
+    TdfFile* kept[kHandleKeptCapacity];
     unsigned keptCount;
 };
 
@@ -147,7 +147,7 @@ const char* FileToNative(const char* import, TdfFile* file)
 const char* FileToHandles(const char* import, TdfFile* file)
 {
     if (KeptFile(file) && !KeptTouched(file)) {
-        if (s_table->keptCount == kKeptCapacity)
+        if (s_table->keptCount == kHandleKeptCapacity)
             return GlueImportError(import, "more than 8 files in the block in one call");
         s_table->kept[s_table->keptCount++] = file;
     }

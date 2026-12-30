@@ -49429,7 +49429,7 @@ address,function,file,kind,target
 ,FileToHandles,src/wasm/module_glue.cpp,field_write,HandleTable::kept
 ,FileToHandles,src/wasm/module_glue.cpp,field_write,HandleTable::keptCount
 ,FileToHandles,src/wasm/module_glue.cpp,function,
-,FileToHandles,src/wasm/module_glue.cpp,global_read,kKeptCapacity
+,FileToHandles,src/wasm/module_glue.cpp,global_read,kHandleKeptCapacity
 ,FileToHandles,src/wasm/module_glue.cpp,global_read,s_table
 ,FileToNative,src/wasm/module_glue.cpp,call,FileWordsToNative
 ,FileToNative,src/wasm/module_glue.cpp,call,KeptFile

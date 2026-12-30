@@ -242,8 +242,8 @@ ROLES = {
     "vec3": "Vec3",
     "weapon": "WeaponDef",
 }
-ROLE_HEADERS = ["src/state/sim_globals.h", "src/map/meteors.h", "src/state/sim_events.h"]
-EXTRA_RECORDS = ["UnitWeaponSlot", "SimEvent", "SimEventQueue"]
+ROLE_HEADERS = ["src/state/sim_globals.h", "src/map/meteors.h", "src/state/sim_events.h", "src/game/settings.h"]
+EXTRA_RECORDS = ["UnitWeaponSlot", "SimEvent", "SimEventQueue", "SkirmishOptionsTable", "SkirmishPlayer"]
 
 
 class Refusal(Exception):

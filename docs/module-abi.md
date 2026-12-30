@@ -702,6 +702,14 @@ one byte of the record's layout; it is not an argument kind.
   add the block base: the value of the data word `g_blockBase` (section 8), which equals
   `block_base`. To store one, subtract the base. A record that stores a pointer has a field of this
   kind (a `Ref`); the record layout says which fields.
+- **A raw pointer field of the block is a linear address.** A field that is a plain pointer (not a `Ref`) holds the address
+  the engine's own code stored in it, which is an address in the shared memory, 0 for null: it is not a block offset, and
+  this section's offset rule is for `Ref` fields only. A module follows it with the load data or `Game` reads this
+  section names and never writes it. The mission module reads two this way: `Game.options`, the skirmish options table (a
+  `SkirmishOptionsTable` of `layout.json`: 11 entries of 24 bytes, six 32-bit ints each (`SkirmishPlayer`: the controller,
+  the side, the ally group, the metal, the energy and the colour), then the mission option flags, the fixed locations flag,
+  the map name, the gadget count, the current entry and the difficulty, 0x22c bytes in all), and `Mission.mapList`, the
+  map list of the `Mission` record.
 - **A pointer argument is a linear address.** Every pointer given to a slot or to an import, and
   every pointer returned, is an address in the shared memory, never an offset and never a native
   address.
@@ -889,8 +897,8 @@ a TDF record, a bank of saved-game items (`HapiBank`).
   at the next call is no handle: using it is the trap of an unknown handle.
 - **A file the caller parsed.** A module may write 0, or a handle it holds of a record of that file, into the `current` word
   of a `TdfFile` the caller built (the engine's key reads of `SelectSchema` do): the host checks the handle names a record of
-  that file and turns it into the record, as for any import. 0 is `ResetCurrentRecord` and a handle is
-  `SetCurrentRecord`. `TdfFile_SelectRecordAt` walks the children of the current record by index.
+  that file and turns it into the record, as for any import. 0 leaves no record current, and a handle makes that record
+  the current one. `TdfFile_SelectRecordAt` walks the children of the current record by index.
 
 ### 8.2 The loader data words
 

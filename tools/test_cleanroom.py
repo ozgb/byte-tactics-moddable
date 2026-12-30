@@ -470,6 +470,67 @@ class LaunchRefusalTests(unittest.TestCase):
             ln.main(["--tree", "/t", "--datakit", "/d", "--image", "/i", "--review", "--review-report", "/r", "--", "true"])
 
 
+class KitVersionTests(unittest.TestCase):
+    def setUp(self):
+        self.dir = Path(tempfile.mkdtemp(prefix="kitver-"))
+        self.addCleanup(shutil.rmtree, self.dir, ignore_errors=True)
+        self.repo = self.dir / "repo"
+        self.kit = self.dir / "kit"
+        self.kit.mkdir()
+        (self.repo / "reference").mkdir(parents=True)
+        (self.repo / "tools" / "corecases").mkdir(parents=True)
+        (self.repo / "tools" / "coregate.py").write_text("one\n")
+        (self.repo / "reference" / "a.csv").write_text("a\n")
+        self.git("init", "-q")
+        self.git("add", "-A")
+        self.git("-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", "commit", "-q", "-m", "x")
+        self.git("tag", "interfaces-v1")
+        self.git("tag", "reference-traces-v1")
+        self.manifest({"interfaces": "interfaces-v1", "reference_traces": "reference-traces-v1"})
+
+    def git(self, *args):
+        subprocess.run(["git", "-C", str(self.repo), *args], check=True, capture_output=True)
+
+    def manifest(self, version):
+        (self.kit / "MANIFEST.json").write_text(json.dumps({"version": version}))
+
+    def test_a_matching_kit_passes(self):
+        self.assertEqual(ln.check_kit_version(self.kit, self.repo),
+                         {"interfaces": "interfaces-v1", "reference_traces": "reference-traces-v1"})
+
+    def test_a_kit_of_a_tag_the_checkout_lacks_is_refused_naming_both(self):
+        self.manifest({"interfaces": "interfaces-v2", "reference_traces": "reference-traces-v1"})
+        with self.assertRaises(ln.Refusal) as caught:
+            ln.check_kit_version(self.kit, self.repo)
+        self.assertIn("interfaces-v2", str(caught.exception))
+        self.assertIn("reference-traces-v1", str(caught.exception))
+
+    def test_a_checkout_whose_reference_or_gate_differs_is_refused(self):
+        (self.repo / "reference" / "a.csv").write_text("b\n")
+        with self.assertRaises(ln.Refusal) as caught:
+            ln.check_kit_version(self.kit, self.repo)
+        self.assertIn("reference/a.csv", str(caught.exception))
+        (self.repo / "reference" / "a.csv").write_text("a\n")
+        (self.repo / "tools" / "coregate.py").write_text("two\n")
+        with self.assertRaises(ln.Refusal):
+            ln.check_kit_version(self.kit, self.repo)
+
+    def test_an_untagged_or_missing_manifest_is_refused(self):
+        self.manifest(None)
+        with self.assertRaises(ln.Refusal):
+            ln.check_kit_version(self.kit, self.repo)
+        (self.kit / "MANIFEST.json").unlink()
+        with self.assertRaises(ln.Refusal):
+            ln.check_kit_version(self.kit, self.repo)
+
+    def test_the_broker_names_the_kit_in_each_result(self):
+        session = self.dir / "session"
+        (session / "inbox").mkdir(parents=True)
+        self.assertIsNone(bk.gate_kit(session))
+        ln.record_launch(session, self.kit / "MANIFEST.json", self.kit, {"interfaces": "interfaces-v1", "reference_traces": "reference-traces-v1"})
+        self.assertEqual(bk.gate_kit(session)["interfaces"], "interfaces-v1")
+
+
 class NanolatheMountTests(unittest.TestCase):
     ALLOWED = (
         list(ln.NANOLATHE_FILES)
@@ -734,6 +795,7 @@ class NanolatheMountTests(unittest.TestCase):
                 mock.patch.object(subprocess, "Popen", fake_popen),
                 mock.patch.object(ln, "repo_roots", return_value=[base / "unrelated-repo"]),
                 mock.patch.object(ln, "check_host_build"),
+                mock.patch.object(ln, "check_kit_version", return_value=None),
                 mock.patch.object(ln, "wait_for", return_value=True),
                 mock.patch.object(ln, "drop_network"),
                 mock.patch.object(ln.broker, "GATE_LOCK", base / "sandbox-gate.lock"),

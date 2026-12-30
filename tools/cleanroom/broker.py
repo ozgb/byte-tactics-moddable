@@ -50,6 +50,10 @@ is one of the forms the kit documents (a frame too big for the scratch area, `th
 `the game exited with code N`) and a fixed text otherwise, the others judged as usual. A run in which no scenario ran to
 its end and the module refused none answers with an error and the reason `no-run`.
 
+Every result that crosses, as `inbox/ID.json`, carries `"kit"`: the data kit version (`interfaces` and `reference_traces` tags)
+that `launch.py` recorded in `SESSION/launch.json` after checking this checkout against it, left out when none was recorded, so a
+hand-over shows what a verdict judged.
+
 Review hand-over: with `--review` the broker serves a code review session. It pushes nothing, answers every gate
 request with an error (a reviewer never submits), and takes the report the session writes to `outbox/review.md`:
 it opens it as it opens a bundle, requires a regular file of at most 1 MiB in UTF-8, and copies it to
@@ -1053,6 +1057,15 @@ def oracle_refusal(result):
     return {**kept, "stage": "load", "reason": "unknown", "message": "the module was refused"}
 
 
+def gate_kit(session):
+    """Return the data kit version the launcher recorded in SESSION/launch.json (what a gate verdict judged), or None when it recorded none."""
+    try:
+        kit = json.loads((Path(session) / "launch.json").read_text()).get("kit")
+    except (OSError, ValueError, AttributeError):
+        return None
+    return kit if isinstance(kit, dict) else None
+
+
 def write_result(inbox, request_id, result):
     inbox = Path(inbox)
     tmp = inbox / f".{request_id}.tmp"
@@ -1104,7 +1117,8 @@ def process_mailbox(session, gate=None, core_gate=None, presentation_gate=None):
                     continue
             else:
                 log(session, f"gate request {request_id} {detail} answered")
-            write_result(session / "inbox", request_id, result)
+            kit = gate_kit(session)
+            write_result(session / "inbox", request_id, {**result, "kit": kit} if kit else result)
             answered.append(request_id)
     finally:
         os.close(outbox_fd)

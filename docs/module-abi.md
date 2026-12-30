@@ -2134,6 +2134,7 @@ the stored ones that enter the slot, and a scenario of the gate's tier is named 
 | `ai.LoadProfiles` | setup, inside `players.InitPlayers` (step 25), and a reload after `AI_RELOAD_PROFILES` (section 18.6) | tick 1 of every scenario (the computer players' weights and limits), and `console-sight` from tick 110 |
 | `ai.ParseDownloadableAiWeightScripts`, `ai.ReparseAiWeightScriptsIfLimitNotSticky` | inside `ai.LoadProfiles` | as `ai.LoadProfiles` |
 | `units.UnitTypeSetAddTypeOrCategory` | setup: a name lookup that `ai.LoadProfiles` and the console make | as `ai.LoadProfiles` |
+| `units.RefreshUnitInfo` | setup: builds the unit type table that `units.LoadUnitTypes` starts from, which every match needs; the engine's setup calls it through `Next` (#1973) | tick 1 of every scenario (the unit type table) |
 | `units.FindMissionUnit` | setup: units calls it while it places the units of a mission | the campaign scenarios |
 | `units.ReloadUnitType`, `units.KillUnitsOfType` | inside units' `Apply` of `UNITS_RELOAD_TYPE` (section 18.6) | `console-units` from tick 140 |
 | `units.KillAllUnits` | inside units' `Apply` of `UNITS_KILL_ALL` | `console-units` from tick 170 |
@@ -2158,20 +2159,17 @@ since `console-units` reaches it and the scale changes the searches that follow.
   `wind_meteors.LoadMeteorDefaults`, `SimAlloc`, `SimFree`, `FatalError`, and `Emit` of the three wind kinds of section
   18.3. It makes no `LoadAlloc` (section 18.2).
 
-**What stays in `engine`.** Four slots stay, though they are of the same kind:
+**What stays in `engine`.** Three slots stay, though they are of the same kind:
 
 - `ai.ResetAIPlayers` and `players.LoadDefaultAIScript` have no caller. `Apply` of `AI_RELOAD_PROFILES` and then
   `ai.LoadProfiles` do the first one's work, and the second one runs `ai.LoadProfiles` and nothing else.
 - `mission.AdvanceMission` moves a campaign on after a won mission, and no scenario reaches it. `frontend-endmission`
   wins a campaign mission and opens the next briefing through `SelectMission`.
-- `units.RefreshUnitInfo` is reached by every match: the menu frame builds the unit type table that
-  `units.LoadUnitTypes` starts from. It moves with the core's setup, a later step of the engine move (#1873).
-
-**The table.** Units' entry has 33 exports, one more than `table_slots`, so its last export has no table entry
-(section 2.3). The host calls it by its export name, as it calls every slot.
+**The table.** Units' entry has 34 exports, two more than `table_slots`, so its last two exports have no table entry
+(section 2.3). The host calls them by their export names, as it calls every slot.
 
 **Which kit a module is judged at.** An entry that lists setup exports refuses a module that does not export them, so
-the rule of section 18.8 applies. A module pinned at the last tag before #1966 stays there until its setup part lands.
+the rule of section 18.8 applies. A module pinned at the last tag before #1966 stays there until its setup part lands. A units module pinned before `units.RefreshUnitInfo` became an export (units 7.3) stays at its tag, and moves its pin when it exports the slot.
 
 ## 19. The engine module
 

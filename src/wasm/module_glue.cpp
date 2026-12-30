@@ -825,6 +825,11 @@ const char* GlueImportError(const char* import, const char* what)
     return s_error;
 }
 
+bool GlueRoomInMemory(unsigned address, unsigned size)
+{
+    return GlueInMemory(address) && size <= ModulesMemory()->size - address;
+}
+
 const char* GlueRangeError(const char* import, const char* what, unsigned address, unsigned size)
 {
     if (address == 0)

@@ -3967,6 +3967,50 @@ static int __stdcall CoreSeen(int player, int x, int y)
     return ((1 << player) & g_game->visibilityMask[y * (g_game->width >> 1) + x]) != 0;
 }
 
+static int __stdcall CoreLineOfSight(PathClass moveClass, int x0, int y0, int x1, int y1)
+{
+    int dx = x1 - x0;
+    int dy = y1 - y0;
+    int nx = dx < 0 ? -dx : dx;
+    int ny = dy < 0 ? -dy : dy;
+    int sx = dx < 0 ? -1 : 1;
+    int sy = dy < 0 ? -1 : 1;
+    int x = x0;
+    int y = y0;
+    int ix = 0;
+    int iy = 0;
+    for (;;) {
+        if (!CoreInBounds(moveClass, x, y) || CorePass(moveClass, x, y) < 1)
+            return 0;
+        if (ix >= nx && iy >= ny)
+            return 1;
+        int decision = (1 + 2 * ix) * ny - (1 + 2 * iy) * nx;
+        if (decision == 0) {
+            if (!CoreInBounds(moveClass, x + sx, y) || CorePass(moveClass, x + sx, y) < 1)
+                return 0;
+            if (!CoreInBounds(moveClass, x, y + sy) || CorePass(moveClass, x, y + sy) < 1)
+                return 0;
+            x += sx;
+            y += sy;
+            ix++;
+            iy++;
+        } else if (decision < 0) {
+            x += sx;
+            ix++;
+        } else {
+            y += sy;
+            iy++;
+        }
+    }
+}
+
+static int __stdcall CoreTerrainPass(PathClass moveClass, int x, int y)
+{
+    if (!CoreInBounds(moveClass, x, y))
+        return 0;
+    return (int)GetTerrainPassValue(CoreClassIndex(moveClass), x, y);
+}
+
 bool CoreAnswers()
 {
     return g_core && g_coreUnanswered;
@@ -3975,7 +4019,7 @@ bool CoreAnswers()
 EconomyWorldView g_coreEconworld = { CoreTick, CoreDifficulty, CoreSharingEnabled, CoreWind, CoreTide, CorePlayerInfo, CoreAllied, CoreFirstUnit,
     CoreLastUnit, CoreNextUnit, CoreUnitSlot, CoreUnitInfo, CoreTypeInfo, CoreCellMetal, nullptr };
 PathWorldView g_corePathworld = { CoreTick, CoreSearchStepLimit, CorePlayerCount, CoreIsPlaying, CoreUnitsPerPlayer, CoreFirstUnit, CoreLastUnit,
-    CoreNextUnit, CoreUnitState, nullptr, CoreInBounds, CorePass, CoreSeenSize, CoreSeen, nullptr, nullptr, nullptr, nullptr };
+    CoreNextUnit, CoreUnitState, nullptr, CoreInBounds, CorePass, CoreSeenSize, CoreSeen, CoreLineOfSight, CoreTerrainPass, nullptr, nullptr };
 
 #include "replay_slots.h"
 #include "replay_shapes.h"

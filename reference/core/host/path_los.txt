@@ -1,0 +1,57 @@
+bt-replay 2
+subsystem pathfinding 4.1
+call 0 Init
+  a map (16,8,2501,15)
+  a region 4185720
+  a size 16
+call 1 Poll
+  r PassMap#2.width 8
+  r PassMap#2.height 8
+  r PassMap#2.cells [32] 0:ffff0000fffd0000ffcf0000fcff00003fff00007ff30000dfff0000ffff0000
+  a size 0
+  a capacity 0
+call 1 Poll
+  a size 0
+  a capacity 1
+call 1 Poll
+  a size 0
+  a capacity 2
+call 1 Poll
+  a size 0
+  a capacity 3
+call 1 Poll
+  a size 0
+  a capacity 4
+call 1 Poll
+  a size 0
+  a capacity 5
+call 1 Poll
+  a size 0
+  a capacity 6
+call 1 Poll
+  a size 0
+  a capacity 7
+call 1 Poll
+  a size 0
+  a capacity 8
+call 1 Poll
+  a size 0
+  a capacity 9
+call 1 Poll
+  a size 0
+  a capacity 10
+call 1 Poll
+  a size 0
+  a capacity 11
+call 1 Poll
+  a size 0
+  a capacity 12
+call 1 Poll
+  a size 0
+  a capacity 13
+call 1 Poll
+  a size 0
+  a capacity 14
+call 1 Poll
+  a size 0
+  a capacity 15

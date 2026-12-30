@@ -1255,5 +1255,155 @@
     "host/pathfinding_world.wasm"
    ]
   ]
+ },
+ {
+  "name": "world_unset",
+  "calls": [
+   [
+    "replay",
+    "host/world_unset.txt",
+    "host/economy_world.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "world_pointer_player_info",
+  "calls": [
+   [
+    "replay",
+    "host/world_pointer_player_info.txt",
+    "host/economy_world_pointer.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "world_pointer_player_info_last",
+  "calls": [
+   [
+    "replay",
+    "host/world_pointer_player_info_last.txt",
+    "host/economy_world_pointer.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "world_pointer_unit_info",
+  "calls": [
+   [
+    "replay",
+    "host/world_pointer_unit_info.txt",
+    "host/economy_world_pointer.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "world_pointer_unit_info_last",
+  "calls": [
+   [
+    "replay",
+    "host/world_pointer_unit_info_last.txt",
+    "host/economy_world_pointer.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "world_pointer_type_info",
+  "calls": [
+   [
+    "replay",
+    "host/world_pointer_type_info.txt",
+    "host/economy_world_pointer.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "world_pointer_type_info_last",
+  "calls": [
+   [
+    "replay",
+    "host/world_pointer_type_info_last.txt",
+    "host/economy_world_pointer.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "path_pointer_unit_state",
+  "calls": [
+   [
+    "replay",
+    "host/path_pointer_unit_state.txt",
+    "host/pathfinding_world_pointer.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "path_pointer_unit_state_last",
+  "calls": [
+   [
+    "replay",
+    "host/path_pointer_unit_state_last.txt",
+    "host/pathfinding_world_pointer.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "path_pointer_seen_size_width",
+  "calls": [
+   [
+    "replay",
+    "host/path_pointer_seen_size_width.txt",
+    "host/pathfinding_world_pointer.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "path_pointer_seen_size_width_last",
+  "calls": [
+   [
+    "replay",
+    "host/path_pointer_seen_size_width_last.txt",
+    "host/pathfinding_world_pointer.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "path_pointer_seen_size_height",
+  "calls": [
+   [
+    "replay",
+    "host/path_pointer_seen_size_height.txt",
+    "host/pathfinding_world_pointer.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "path_pointer_seen_size_height_last",
+  "calls": [
+   [
+    "replay",
+    "host/path_pointer_seen_size_height_last.txt",
+    "host/pathfinding_world_pointer.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "path_los",
+  "calls": [
+   [
+    "replay",
+    "host/path_los.txt",
+    "host/pathfinding_terrain.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "path_terrain",
+  "calls": [
+   [
+    "replay",
+    "host/path_terrain.txt",
+    "host/pathfinding_terrain.wasm"
+   ]
+  ]
  }
 ]

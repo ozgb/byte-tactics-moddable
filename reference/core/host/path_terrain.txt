@@ -1,0 +1,253 @@
+bt-replay 2
+subsystem pathfinding 4.1
+call 0 Init
+  a map (16,8,2501,15)
+  a region 4185720
+  a size 16
+call 1 Poll
+  r Game.width 8
+  r Game.height 8
+  r Game.seaLevel 20
+  r Game.mapFlags 0
+  r PassMap#2.width 8
+  r PassMap#2.height 8
+  r PassMap#2.footprintX 2
+  r PassMap#2.footprintZ 2
+  r PassMap#2.maxWaterDepth 10
+  r PassMap#2.minWaterDepth -100
+  r PassMap#2.maxSlope 4
+  r PassMap#2.badSlope 2
+  r PassMap#2.maxWaterSlope 3
+  r PassMap#2.badWaterSlope 1
+  r PassMap#5.width 8
+  r PassMap#5.height 8
+  r PassMap#5.footprintX 1
+  r PassMap#5.footprintZ 1
+  r PassMap#5.maxWaterDepth 0
+  r PassMap#5.minWaterDepth -100
+  r PassMap#5.maxSlope 1
+  r PassMap#5.badSlope 0
+  r PassMap#5.maxWaterSlope 0
+  r PassMap#5.badWaterSlope 0
+  r Cell#0+64.feature 65535*64
+  r Cell#0+64.low 30*64
+  r Cell#0+64.high 30*64
+  r Cell#11.feature 0
+  r Cell#21.low 15
+  r Cell#21.high 15
+  r Cell#22.low 5
+  r Cell#22.high 5
+  r Cell#33.high 33
+  r Cell#34.high 36
+  r Cell#45.high 130
+  r Cell#53.low 18
+  r Cell#53.high 22
+  r Cell#20.low 19
+  r Cell#20.high 20
+  a size 0
+  a capacity 16
+call 1 Poll
+  a size 0
+  a capacity 17
+call 1 Poll
+  a size 0
+  a capacity 18
+call 1 Poll
+  a size 0
+  a capacity 19
+call 1 Poll
+  a size 0
+  a capacity 20
+call 1 Poll
+  a size 0
+  a capacity 21
+call 1 Poll
+  a size 0
+  a capacity 22
+call 1 Poll
+  a size 0
+  a capacity 23
+call 1 Poll
+  a size 0
+  a capacity 24
+call 1 Poll
+  a size 0
+  a capacity 25
+call 1 Poll
+  a size 0
+  a capacity 26
+call 1 Poll
+  a size 0
+  a capacity 27
+call 1 Poll
+  a size 0
+  a capacity 28
+call 1 Poll
+  a size 0
+  a capacity 29
+call 1 Poll
+  a size 0
+  a capacity 30
+call 1 Poll
+  a size 0
+  a capacity 31
+call 1 Poll
+  a size 0
+  a capacity 32
+call 1 Poll
+  a size 0
+  a capacity 33
+call 1 Poll
+  a size 0
+  a capacity 34
+call 1 Poll
+  a size 0
+  a capacity 35
+call 1 Poll
+  a size 0
+  a capacity 36
+call 1 Poll
+  a size 0
+  a capacity 37
+call 1 Poll
+  a size 0
+  a capacity 38
+call 2 Poll
+  r Game.mapFlags 65535
+  a size 0
+  a capacity 16
+call 2 Poll
+  a size 0
+  a capacity 17
+call 2 Poll
+  a size 0
+  a capacity 18
+call 2 Poll
+  a size 0
+  a capacity 19
+call 2 Poll
+  a size 0
+  a capacity 20
+call 2 Poll
+  a size 0
+  a capacity 21
+call 2 Poll
+  a size 0
+  a capacity 22
+call 2 Poll
+  a size 0
+  a capacity 23
+call 2 Poll
+  a size 0
+  a capacity 24
+call 2 Poll
+  a size 0
+  a capacity 25
+call 2 Poll
+  a size 0
+  a capacity 26
+call 2 Poll
+  a size 0
+  a capacity 27
+call 2 Poll
+  a size 0
+  a capacity 28
+call 2 Poll
+  a size 0
+  a capacity 29
+call 2 Poll
+  a size 0
+  a capacity 30
+call 2 Poll
+  a size 0
+  a capacity 31
+call 2 Poll
+  a size 0
+  a capacity 32
+call 2 Poll
+  a size 0
+  a capacity 33
+call 2 Poll
+  a size 0
+  a capacity 34
+call 2 Poll
+  a size 0
+  a capacity 35
+call 2 Poll
+  a size 0
+  a capacity 36
+call 2 Poll
+  a size 0
+  a capacity 37
+call 2 Poll
+  a size 0
+  a capacity 38
+call 3 Poll
+  a size 0
+  a capacity 39
+call 3 Poll
+  a size 0
+  a capacity 40
+call 3 Poll
+  a size 0
+  a capacity 41
+call 3 Poll
+  a size 0
+  a capacity 42
+call 3 Poll
+  a size 0
+  a capacity 43
+call 3 Poll
+  a size 0
+  a capacity 44
+call 3 Poll
+  a size 0
+  a capacity 45
+call 3 Poll
+  a size 0
+  a capacity 46
+call 3 Poll
+  a size 0
+  a capacity 47
+call 3 Poll
+  a size 0
+  a capacity 48
+call 3 Poll
+  a size 0
+  a capacity 49
+call 3 Poll
+  a size 0
+  a capacity 50
+call 3 Poll
+  a size 0
+  a capacity 51
+call 3 Poll
+  a size 0
+  a capacity 52
+call 3 Poll
+  a size 0
+  a capacity 53
+call 3 Poll
+  a size 0
+  a capacity 54
+call 3 Poll
+  a size 0
+  a capacity 55
+call 3 Poll
+  a size 0
+  a capacity 56
+call 3 Poll
+  a size 0
+  a capacity 57
+call 3 Poll
+  a size 0
+  a capacity 58
+call 3 Poll
+  a size 0
+  a capacity 59
+call 3 Poll
+  a size 0
+  a capacity 60
+call 3 Poll
+  a size 0
+  a capacity 61

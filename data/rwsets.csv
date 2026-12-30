@@ -81283,11 +81283,11 @@ address,function,file,kind,target
 ,VisitWeaponDefs,src/harness/harness.cpp,global_read,s_dumpNow@src/harness/harness.cpp
 ,VisitWeaponTable,src/harness/harness.cpp,call,FormatPath
 ,VisitWeaponTable,src/harness/harness.cpp,call,HashByte
-,VisitWeaponTable,src/harness/harness.cpp,call,LoadNativeIfLoadData
 ,VisitWeaponTable,src/harness/harness.cpp,call,ReadRefAt
 ,VisitWeaponTable,src/harness/harness.cpp,call,ReadU32At
 ,VisitWeaponTable,src/harness/harness.cpp,call,VisitString
 ,VisitWeaponTable,src/harness/harness.cpp,call,VisitU32
+,VisitWeaponTable,src/harness/harness.cpp,call,WeaponEntryName
 ,VisitWeaponTable,src/harness/harness.cpp,function,
 ,VisitWind,src/harness/harness.cpp,call,EndSection
 ,VisitWind,src/harness/harness.cpp,call,GameAt
@@ -81376,6 +81376,9 @@ address,function,file,kind,target
 ,WeaponBuildPercent,src/harness/view_fill.cpp,call,RI32
 ,WeaponBuildPercent,src/harness/view_fill.cpp,call,RRef
 ,WeaponBuildPercent,src/harness/view_fill.cpp,function,
+,WeaponEntryName,src/harness/harness.cpp,call,LoadNativeIfLoadData
+,WeaponEntryName,src/harness/harness.cpp,call,LoadNativeIfRegion
+,WeaponEntryName,src/harness/harness.cpp,function,
 ,WeaponSoundIndex,src/weapons/weapon_types.cpp,call,LoadSoundByName
 ,WeaponSoundIndex,src/weapons/weapon_types.cpp,call,SoundIndexOf
 ,WeaponSoundIndex,src/weapons/weapon_types.cpp,function,

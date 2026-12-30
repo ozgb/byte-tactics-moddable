@@ -1761,7 +1761,7 @@ harness,game,call,LoadDataRegisterBytes,1
 harness,game,call,LoadDataUnregister,1
 harness,game,call,LoadNative,7
 harness,game,call,LoadNativeIfLoadData,9
-harness,game,call,LoadNativeIfRegion,3
+harness,game,call,LoadNativeIfRegion,4
 harness,game,call,LoadNativeModel,1
 harness,game,call,LoadNativeOrOwn,1
 harness,game,call,MatchSetupBlockBytesValid,1

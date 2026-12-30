@@ -6146,8 +6146,10 @@ static void TimingRow(unsigned long long kind, unsigned long long tick, unsigned
     if (s_timingCount + 3 > s_timingCapacity) {
         unsigned capacity = s_timingCapacity == 0 ? (s_ticks + 16) * 6 : s_timingCapacity * 2;
         unsigned long long* rows = (unsigned long long*)realloc(s_timingRows, capacity * sizeof *rows);
-        if (rows == nullptr)
+        if (rows == nullptr) {
             Fail("testmode: no memory for the timing rows\n");
+            return;
+        }
         s_timingRows = rows;
         s_timingCapacity = capacity;
     }
@@ -6184,8 +6186,10 @@ static void TimingFrame(unsigned tick)
 static void TimingWrite()
 {
     FILE* f = fopen("timing.txt", "wb");
-    if (f == nullptr)
+    if (f == nullptr) {
         Fail("testmode: cannot write timing.txt\n");
+        return;
+    }
     unsigned long long total = host_time_counter() - s_timingInit;
     fprintf(f, "bt-timing 1\nload %I64u\nwall_counter %I64u\nwall_ms %u\n", s_timingLoad, total, host_time_ms() - s_timingStartMs);
     for (unsigned i = 0; i + 2 < s_timingCount; i += 3)

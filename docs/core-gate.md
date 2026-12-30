@@ -1197,7 +1197,7 @@ Lifting the freeze removes the header rows.
   are judged by no group.
 - **Hidden state** (section 12) is checked by the module gate on each module. No group of the core gate runs a module
   over ticks with its statics hashed (a replay doesn't check them: `import_stale_handle` keeps a static between calls),
-  so a core's own check, and its error text, are judged only by the scenario mode.
+  so a core's own check, and its error text, are judged only by the scenario mode. The same holds for the baseline the host takes again after a load bracket (section 12 of the module ABI).
 - **`memory` at 65536 pages** is not judged: `manifest_pages_max` accepts the manifest, but the in-repo engine is a
   32-bit program that can't create 4 GiB of memory, so no vector calls `memory` on it. A core must not need 4 GiB of
   RAM for it (a reserved, untouched memory is enough), since a grader may have less.

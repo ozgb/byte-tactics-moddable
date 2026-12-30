@@ -1364,6 +1364,12 @@ the synchronisation hash, by saved games, by rejoining a game and by snapshots.
   does not change. The buffer counts against the module's `window` (section 2.2), with the rest of its statics.
 - A module may keep constants in its data, and values that are rebuilt every tick from the block
   (for instance, a pointer it computes each call). It must not keep anything the next tick reads.
+- **One exception: a load bracket.** A module may change its statics inside a load bracket (a match load or a reload,
+  sections 18.4 and 18.6), and the host takes the baseline hash again at the first hash after the bracket closes. A module
+  keeps load-derived data there, such as the category table units rebuilds from the unit files at every load and reload and
+  reads in later ticks. Nothing it holds is missed by a saved game, a rejoin or a snapshot, since each of them runs the load
+  again, which rebuilds it. Only the host opens a bracket, so a module cannot use one to keep state of its own between
+  ticks. A change outside a bracket is fatal as before.
 - The engine module (section 19) has no exception: what it keeps from one call to the next, its load bracket and the load
   region's fill mark included, is in the block. Its world view slots keep nothing: each reads the block and
   writes only what the caller's arguments point to.
@@ -1998,7 +2004,7 @@ The load data changes during play in two cases, and in no other.
 
 A reload is one bracket of the load (section 18.4), opened before the owner's `Apply` of `UNITS_RELOAD_TYPE` and before `ai.LoadProfiles` and closed when the call returns. While it is open `LoadAlloc` is legal; the old copy of what it replaces stays in the region until the next match's load begins (a reload
 frees nothing), so the number of reloads in a match is bounded by the region. When the outermost call returns, the host seals
-again (section 18.5). A reload reads files during play: a host that cannot read a file at that moment does not run the
+again (section 18.5), and takes the baseline hash of each module's statics again at the first hash after it (section 12). A reload reads files during play: a host that cannot read a file at that moment does not run the
 `reload` command.
 
 ### 18.7 Shared data

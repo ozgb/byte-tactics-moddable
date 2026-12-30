@@ -562,8 +562,10 @@ void TimingTick(unsigned tick)
 
 namespace {
 
-void CheckStatics(Loaded& loaded, unsigned tick)
+void CheckStatics(Loaded& loaded, unsigned tick, int retake)
 {
+    if (retake)
+        loaded.haveBaseline = 0;
     unsigned skip[GLUE_WORD_COUNT];
     unsigned skipCount;
     GlueDataRanges(loaded.glue, skip, &skipCount);
@@ -647,6 +649,7 @@ void __stdcall ModulesCheckStatics(unsigned tick)
             ModulesFatal("testmode: cannot write fuel.txt");
         }
     }
+    int retake = LoadDataTakeBracketClosed();
     for (unsigned i = 0; i < s_loadedCount; i++)
-        CheckStatics(s_loaded[i], tick);
+        CheckStatics(s_loaded[i], tick, retake);
 }

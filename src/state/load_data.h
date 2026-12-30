@@ -57,6 +57,8 @@ int __cdecl LoadDataAllocationAt(unsigned index, unsigned* address, unsigned* si
 
 void __cdecl LoadDataCheck(unsigned tick);
 
+int __cdecl LoadDataTakeBracketClosed(void);
+
 void __cdecl LoadDataBegin(void);
 
 void __cdecl LoadDataMark(void);

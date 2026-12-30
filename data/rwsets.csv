@@ -61767,6 +61767,7 @@ address,function,file,kind,target
 ,LoadDataAttach,src/state/load_data.cpp,global_write,s_base
 ,LoadDataAttach,src/state/load_data.cpp,global_write,s_bindModel
 ,LoadDataAttach,src/state/load_data.cpp,global_write,s_boundCount
+,LoadDataAttach,src/state/load_data.cpp,global_write,s_bracketClosed
 ,LoadDataAttach,src/state/load_data.cpp,global_write,s_bump
 ,LoadDataAttach,src/state/load_data.cpp,global_write,s_classWordsSize
 ,LoadDataAttach,src/state/load_data.cpp,global_write,s_fatal
@@ -61831,6 +61832,7 @@ address,function,file,kind,target
 ,LoadDataEnd,src/state/load_data.cpp,global_read,s_loadDepth
 ,LoadDataEnd,src/state/load_data.cpp,global_read,s_region
 ,LoadDataEnd,src/state/load_data.cpp,global_write,s_allocationsSealed
+,LoadDataEnd,src/state/load_data.cpp,global_write,s_bracketClosed
 ,LoadDataEnd,src/state/load_data.cpp,global_write,s_loadDepth
 ,LoadDataFreeText,src/state/load_data.cpp,call,LoadDataUnregister
 ,LoadDataFreeText,src/state/load_data.cpp,call,LoadNative
@@ -61896,6 +61898,10 @@ address,function,file,kind,target
 ,LoadDataStoreByte,src/state/load_data.cpp,global_read,s_mapped
 ,LoadDataStoreByte,src/state/load_data.cpp,global_read,s_region
 ,LoadDataStoreByte,src/state/load_data.cpp,global_read,s_registered
+,LoadDataTakeBracketClosed,src/state/load_data.cpp,call,Locked::~Locked
+,LoadDataTakeBracketClosed,src/state/load_data.cpp,function,
+,LoadDataTakeBracketClosed,src/state/load_data.cpp,global_read,s_bracketClosed
+,LoadDataTakeBracketClosed,src/state/load_data.cpp,global_write,s_bracketClosed
 ,LoadDataUnregister,src/state/load_data.cpp,call,FindRegistered
 ,LoadDataUnregister,src/state/load_data.cpp,call,Locked::~Locked
 ,LoadDataUnregister,src/state/load_data.cpp,call,memmove
@@ -63562,6 +63568,7 @@ address,function,file,kind,target
 ,ModulesCheckStatics,src/wasm/modules.cpp,call,GlueFuelTakeLoad
 ,ModulesCheckStatics,src/wasm/modules.cpp,call,GlueNestingMax
 ,ModulesCheckStatics,src/wasm/modules.cpp,call,LoadDataCheck
+,ModulesCheckStatics,src/wasm/modules.cpp,call,LoadDataTakeBracketClosed
 ,ModulesCheckStatics,src/wasm/modules.cpp,call,ModulesFatal
 ,ModulesCheckStatics,src/wasm/modules.cpp,call,TimingTick
 ,ModulesCheckStatics,src/wasm/modules.cpp,call,WrapNativeForNesting

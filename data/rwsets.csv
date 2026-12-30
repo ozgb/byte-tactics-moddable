@@ -75508,8 +75508,8 @@ address,function,file,kind,target
 ,RunLine,src/harness/display_replay.cpp,global_write,s_replayWritten@src/harness/display_replay.cpp
 ,RunNumbers,src/harness/harness.cpp,call,DecodeHex
 ,RunNumbers,src/harness/harness.cpp,call,Fail
+,RunNumbers,src/harness/harness.cpp,call,ScanText
 ,RunNumbers,src/harness/harness.cpp,call,bx_ftol
-,RunNumbers,src/harness/harness.cpp,call,bx_sscanf
 ,RunNumbers,src/harness/harness.cpp,call,fclose
 ,RunNumbers,src/harness/harness.cpp,call,fgets
 ,RunNumbers,src/harness/harness.cpp,call,fopen

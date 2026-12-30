@@ -1769,7 +1769,7 @@ static void ParseTestParse(char* cmdLine)
 
 static int s_numbersOnly = 0;
 
-extern "C" int __cdecl bx_sscanf(const char* buf, const char* fmt, ...);
+extern "C" int __cdecl ScanText(const char* buf, const char* fmt, ...) asm("_bx_sscanf");
 
 static void ParseTestNumbers(char* cmdLine)
 {
@@ -1814,6 +1814,7 @@ static void RunNumbers(const char* path)
         char msg[700];
         sprintf(msg, "testmode: cannot read numbers file %s\n", path);
         Fail(msg);
+        return;
     }
     char line[8192];
     int lineNo = 0;
@@ -1829,6 +1830,7 @@ static void RunNumbers(const char* path)
             char msg[100];
             sprintf(msg, "testmode: numbers line %d: not a call and its hex bytes\n", lineNo);
             Fail(msg);
+            return;
         }
         bytes[count] = 0;
         char said[64];
@@ -1837,7 +1839,7 @@ static void RunNumbers(const char* path)
             float value = 0.0f;
             unsigned bits = 0x5a5a5a5au;
             memcpy(&value, &bits, sizeof bits);
-            int stored = bx_sscanf((const char*)bytes, "%f", &value);
+            int stored = ScanText((const char*)bytes, "%f", &value);
             memcpy(&bits, &value, sizeof bits);
             sprintf(said, "fscan %d %08x\n", stored, bits);
         } else if (strcmp(line, "ftol") == 0 && count == 8) {
@@ -1848,6 +1850,7 @@ static void RunNumbers(const char* path)
             char msg[100];
             sprintf(msg, "testmode: numbers line %d: not fscan or ftol with 8 bytes\n", lineNo);
             Fail(msg);
+            return;
         }
         host_log(said);
     }

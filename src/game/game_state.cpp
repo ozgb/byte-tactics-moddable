@@ -501,24 +501,39 @@ void LoadBattleAssets()
     SimCaptureClear();
     LoadTextureGafs();
     g_seams.features->LoadFeatureFileList();
+    HarnessPlan("[open 1] features.LoadFeatureFileList()");
     g_seams.units->InitUnitCategories();
+    HarnessPlan("units.InitUnitCategories()");
     g_seams.features->NopAfterFeatureEnum();
+    HarnessPlan("features.NopAfterFeatureEnum()");
     CreateParticleLists();
     g_seams.weapons->AllocWeaponArray();
+    HarnessPlan("weapons.AllocWeaponArray()");
     g_seams.weapons->LoadWeaponTypes();
+    HarnessPlan("weapons.LoadWeaponTypes()");
     g_seams.los_radar->LoadTntMap();
+    HarnessPlan("los_radar.LoadTntMap()");
     EnsureMapTileData();
     ResetCameraState();
     g_seams.units->LoadUnitTypes();
+    HarnessPlan("units.LoadUnitTypes()");
     g_seams.units->LoadDownloadMenus();
+    HarnessPlan("units.LoadDownloadMenus()");
     g_seams.units->AllocateUnitMemory();
+    HarnessPlan("units.AllocateUnitMemory()");
     g_seams.features->ResolveFeatureLinks();
+    HarnessPlan("features.ResolveFeatureLinks()");
     g_seams.features->FreeFeatureFileList();
+    HarnessPlan("features.FreeFeatureFileList()");
     MapMoveLimits limits[32];
     int classes = g_seams.units->GetMovementLimits(limits, 32);
+    HarnessPlan("units.GetMovementLimits(block limits, 32) = %d", classes);
     g_seams.map->BuildAllPassMaps(limits, classes);
+    HarnessPlan("map.BuildAllPassMaps(block limits, %d)", classes);
     PublishWindMeteors(WIND_METEORS_RESET, nullptr);
     SchedWindPhase(RAND_STREAM_LOAD);
+    HarnessPlan("wind_meteors.Apply(block event WIND_METEORS_RESET, %d)", (int)sizeof(WindMeteorsEventHeader));
+    HarnessPlan("wind_meteors.UpdateWind(%d)", (int)RAND_STREAM_LOAD);
     g_game->xform = GameAllocIgnoreTag("TEMP XFORM PTS", 0x960);
     g_game->projected = GameAllocIgnoreTag("TEMP PROJECTED PTS", 0x640);
     g_game->assemPoints = GameAllocIgnoreTag("ASSEM PTS", 0xa0);
@@ -530,7 +545,9 @@ void LoadBattleAssets()
     }
     g_game->carry = 0;
     g_seams.wind_meteors->InitMeteors();
+    HarnessPlan("wind_meteors.InitMeteors()");
     g_seams.los_radar->InitRadar();
+    HarnessPlan("los_radar.InitRadar()");
     EnsureRadarPicture();
     PathMapInfo mapInfo;
     mapInfo.width = g_game->width;
@@ -538,7 +555,9 @@ void LoadBattleAssets()
     mapInfo.unitSlots = g_game->poolCount;
     mapInfo.moveClassCount = 0;
     for (int i = 0; i < 32; i++) {
-        if (g_seams.pathworld->MoveClass(i) != 0)
+        int present = g_seams.pathworld->MoveClass(i) != 0;
+        HarnessPlan("engine.MoveClass(%d) = %d", i, present);
+        if (present)
             mapInfo.moveClassCount++;
     }
     LosRadarMapInfo losInfo;
@@ -547,14 +566,18 @@ void LoadBattleAssets()
     econInfo.unitSlots = g_game->poolCount;
     econInfo.playerCount = g_game->numPlayers;
     unsigned int pathRegionSize = g_seams.pathfinding->RegionSize(&mapInfo);
+    HarnessPlan("pathfinding.RegionSize(block PathMapInfo{%d,%d,%d,%d})", mapInfo.width, mapInfo.height, mapInfo.unitSlots, mapInfo.moveClassCount);
     unsigned int defaultRegionSize = DefaultPathfindingSeam()->RegionSize(&mapInfo);
     unsigned int econRegionSize = g_seams.economy->RegionSize(&econInfo);
+    HarnessPlan("economy.RegionSize(block EconMapInfo{%d,%d})", econInfo.unitSlots, econInfo.playerCount);
     unsigned int defaultEconRegionSize = DefaultEconomySeam()->RegionSize(&econInfo);
     PlayersMapInfo playersInfo;
     playersInfo.playerCount = g_game->numPlayers;
     unsigned int playersRegionSize = g_seams.players->RegionSize(&playersInfo);
+    HarnessPlan("players.RegionSize(block PlayersMapInfo{%d})", playersInfo.playerCount);
     unsigned int defaultPlayersRegionSize = DefaultPlayersSeam()->RegionSize(&playersInfo);
     unsigned int losRegionSize = g_seams.los_radar->RegionSize(&losInfo);
+    HarnessPlan("los_radar.RegionSize(block LosRadarMapInfo{%d})", losInfo.unitSlots);
     unsigned int defaultLosRegionSize = DefaultLosRadarSeam()->RegionSize(&losInfo);
     MatchSetupSizeBlock((pathRegionSize > defaultRegionSize ? pathRegionSize - defaultRegionSize : 0)
         + (econRegionSize > defaultEconRegionSize ? econRegionSize - defaultEconRegionSize : 0)
@@ -562,14 +585,20 @@ void LoadBattleAssets()
         + (playersRegionSize > defaultPlayersRegionSize ? playersRegionSize - defaultPlayersRegionSize : 0));
     void* econRegion = SimAllocRegion("Economy region", econRegionSize);
     g_seams.economy->Init(&econInfo, NativeEconomyWorld(), econRegion, econRegionSize);
+    HarnessPlan("economy.Init(block EconMapInfo, block region \"Economy region\", size)");
     void* losRegion = SimAllocRegion("LosRadar region", losRegionSize);
     g_seams.los_radar->Init(&losInfo, losRegion, losRegionSize);
+    HarnessPlan("los_radar.Init(block LosRadarMapInfo, block region \"LosRadar region\", size)");
     void* playersRegion = SimAllocRegion("Players region", playersRegionSize);
     g_seams.players->Init(&playersInfo, playersRegion, playersRegionSize);
+    HarnessPlan("players.Init(block PlayersMapInfo, block region \"Players region\", size)");
     g_seams.players->InitPlayers();
+    HarnessPlan("players.InitPlayers()");
     void* pathRegion = SimAllocRegion("AISearch region", pathRegionSize);
     g_seams.pathfinding->Init(&mapInfo, pathRegion, pathRegionSize);
+    HarnessPlan("pathfinding.Init(block PathMapInfo, block region \"AISearch region\", size)");
     g_seams.weapons->InitExplosions();
+    HarnessPlan("weapons.InitExplosions()");
     InitCommands();
     for (int i = 0; i < 10; i++)
         g_game->players[i].unitsCreated = 0;

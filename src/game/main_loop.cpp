@@ -198,6 +198,7 @@ void ReturnToMainMenuFrame()
 void MenuFrame()
 {
     g_seams.units->RefreshUnitInfo();
+    HarnessPlan("units.RefreshUnitInfo()");
     HarnessStartSkirmish();
     RunFrontendStateMachine();
     if (g_game->bits_2a44.bit2 && g_seams.mission->GetGameType() == 1) {

@@ -67,7 +67,7 @@ the wrong call, or a missing one, is `differs`.
 | `host` | hosting a module: the recordings of `tests/replay/wind_meteors/` replayed against a wind_meteors module, as `docs/replay-format.md` states ("Replaying"), the import refusals and the full handle table of `docs/module-abi.md` sections 8.1 and 13 on fixture modules, `LoadAlloc`'s legal window and size refusals, the seal and the region's reset between matches (sections 18.4 and 18.5) on fixture modules, and the class word table of section 7.1 on fixtures of players and movement, the order of `Send`'s refusals (section 17) on fixtures of the presentation module, the world views' unit walk (sections 9.2 and 19) on a fixture of economy, and the text and frame parsers of the engine module (sections 9.3 and 19) on fixtures of wind_meteors |
 | `files` | the files gate (`docs/files-gate.md`), with its own groups |
 | `console` | reading a console line (`docs/commands.md`, section 3) and the events of the commands of section 4.2 that need nothing but a stated match setup |
-| `engine_setup` | reading and checking a scenario text, as the engine module's `Setup` slot does (`docs/module-abi.md`, section 19): accepted or refused, the line a refusal names and the local player, and the `%f` scanner and `_ftol` conversion of the initial missions |
+| `engine_setup` | reading and checking a scenario text, as the engine module's `Setup` slot does (`docs/module-abi.md`, section 19): accepted or refused, the line a refusal names and the local player, the plan of the setup and the load that the module's `Next` slot hands the host, and the `%f` scanner and `_ftol` conversion of the initial missions |
 | `map_setup` | the map module's bucket slots on a made map: the grid, the records, the allocations in order, and the frees |
 | `runtime` | the results of the runtime calls of the game logic: the entries of the runtime vectors, one call per record |
 | `raster` | drawing the stored display lists (`docs/display-log.md`) with the retail game data into frames, judged by their hashes and, where they differ, the frame itself |
@@ -780,11 +780,13 @@ The first line is the call (`iwin`), the second what the core writes for it.
 
 ### engine_setup
 
-A vector is a list of `parse` calls, or of `fscan` calls, or of `ftol` calls. The core answers a `parse` call as the engine module's `Setup` slot would (`docs/module-abi.md`, section 19, "Setup"): it reads the scenario file, checks all of it as `docs/scenario-format.md`, section 1 states, and keeps only the match keys. Each call is judged alone: the file's text is the only input, and nothing carries from one call to the next.
+A vector is a list of `parse` calls, of `plan` and `plan-list` calls (below), of `fscan` calls, or of `ftol` calls. The core answers a `parse` call as the engine module's `Setup` slot would (`docs/module-abi.md`, section 19, "Setup"): it reads the scenario file, checks all of it as `docs/scenario-format.md`, section 1 states, and keeps only the match keys. Each call is judged alone: the file's text is the only input, and nothing carries from one call to the next.
 
 | Call | Arguments | Value |
 | --- | --- | --- |
 | `parse` | file | `{"status": 0}` or `{"status": 0, "local": N}` for a file the core accepts, `{"status": 2, "line": N}` for one it refuses |
+| `plan` | file, and optionally a seat | `{"calls": N, "digest": HEX}`: the number of lines of the plan and the SHA-256 of its lines, each followed by a line feed |
+| `plan-list` | file, and optionally a seat | `{"calls": N, "lines": [...]}`: the lines of the plan |
 | `fscan` | text, as lowercase hex | `{"n": 1, "bits": "3f800000"}` when the scanner stores a float, `{"n": N}` with N 0 or -1 when it stores none |
 | `ftol` | a double, as the 16 hex digits of its 8 bytes in memory order | the int `_ftol` returns |
 
@@ -809,6 +811,23 @@ For example, a file that gives `difficulty 3` on its fifth line gives
 parse	engine_setup/keys.txt
 parse	{"status": 2, "line": 5}
 ```
+
+**The plan.** A `plan` call is the file's `Next` slot (`docs/module-abi.md`, section 19, "Next"): the slot calls the core's setup and load of the match make, in order, from the first call the setup makes to the last one the load makes before tick 1. The value is made from the plan's lines, one for each call, written as the in-repo engine logs them, with the arguments normalised (a core states them from its records as below, and its own offsets, sizes and addresses never appear):
+
+| Line | Meaning |
+| --- | --- |
+| `slot(args)` or `slot(args) = R` | a record: `entry.Slot` with its arguments, and the result word the host hands back when a later record takes it or the line shows a count (`= R` for `mission.LoadMissionByName`, `units.GetMovementLimits` and `engine.MoveClass`; for `MoveClass` 1 for a class and 0 for none, for `LoadMissionByName` 1 or 0) |
+| `[open 1]` before a line, `[close 1]` after it | the bracket flag of the record (the match load, kind 1) |
+| an `int` argument | its decimal value (the game type, the class count, the random stream, an event size) |
+| `block text "T"` | a block offset of a NUL-terminated text, by the text |
+| `block NAME`, `block NAME{w,...}` | a block offset of a record, by its type and, for the map info records of the `RegionSize` calls, its words in decimal (the sizes of the map, the unit slots, the players, the movement classes); `block limits` is the output records of `units.GetMovementLimits`, and `block event WIND_METEORS_RESET` the wind event |
+| `block region "TAG"` and `size` | a block offset of the region a `RegionSize` result sized (by its tag), and the size the call took, which the plan never states, since it is the core's own |
+| `seat N` | the local player the setup wrote (not a record): the seat of the call, else the default of `parse` |
+| `start units` | where the start units come (not a record): the plan lists none of their calls (a later step moves them) |
+
+The `RegionSize` results are not in the lines: a core's regions are its own size (the engine takes the largest that a module needs), and the load's later calls depend on them only through the sizes of the regions, which the lines leave out. A file with `frontend 1` or a `load` line has no plan (`{"calls": 0, ...}`: its match comes from the menus). The seat is the call's optional second word, 0 to 7: it overrides the local player, and shows in the `seat` line only.
+
+The 178 stored scenarios give 178 `plan` calls, in 30 vectors of 6 (`plan_stored_1` to `plan_stored_30`), 15 of them with no plan. One scenario of each map and game type that sets up a match itself (43 scenarios) gives a `plan-list` call, in 15 vectors of 3 (`plan_lists_1` to `plan_lists_15`); `plan_seat` has two calls of `duel-great-divide` with the seat 1. The scenarios that share a map, a game type and their slots share a plan, so the lines of a list stand for them all, and a digest of each other scenario shows a call that is out of order, missing, repeated or given another argument.
 
 `fscan` is the initial missions' scanner: the `sscanf` conversion `%f` of the C runtime, applied to the text (hex stands for its bytes, which are never 0), the way the game scans a number of a mission command. `n` is what `sscanf` returns: 1 when a float was stored (`bits` is its 32-bit pattern, so a negative zero, an infinity and a denormal show), 0 when the text starts with no number, and -1 for an empty text or one of white space only. The scanner does not always give the correctly rounded float (`tests/runtime/vectors`, `float_text`), and the vectors show it with inputs that sit on or next to the middle of two floats, as the runtime vectors of the kit do. `ftol` is the conversion of a double to an int: the double truncated toward zero to a 64-bit integer, of which the result is the low 32 bits, and 0 for a NaN, an infinity and a magnitude of 2^63 or more. Each call is judged alone.
 

@@ -46,7 +46,7 @@ ENGINE_WORLD_HOST_CALLS = {"econworld": ["Emit"], "pathworld": ["BeginSearch", "
 ENGINE_PARSERS = ["BuildDataPath", "TdfFile_Construct", "TdfFile_Destruct", "TdfFile_LoadFile", "TdfFile_SelectRecord", "TdfRecord_GetFieldInt",
                   "TdfRecord_GetFieldDouble", "TdfRecord_GetFieldString", "GetGafFrame", "InitGafSequence", "StepGafSequence", "GetGafSequenceFrame",
                   "TdfFile_SelectRecordAt"]
-ENGINE_SETUP_SLOTS = ["Setup"]
+ENGINE_SETUP_SLOTS = ["Setup", "Next"]
 ENGINE_FILES = ["LengthByName", "ReadAt"]
 ENGINE_WORDS = ["g_game", "g_simGlobals", "g_blockBase"]
 FIRST_DATA_BASE = 0x30000

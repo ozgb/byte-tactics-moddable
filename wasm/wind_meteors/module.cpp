@@ -116,6 +116,14 @@ EXPORT("UpdateMeteors") void export_UpdateMeteors(void)
             service_FatalError("kept file: meteor.tdf did not load");
     } else if (tick == 3 && !service_TdfFile_SelectRecord(kept, "Default")) {
         service_FatalError("kept file: the Default record is gone");
+    } else if (tick == 4 && service_TdfFile_SelectRecord(kept, "Default")) {
+        service_FatalError("kept file: a select found Default inside Default");
+    } else if (tick == 5 && !service_TdfFile_SelectRecord(kept, "Default")) {
+        service_FatalError("kept file: the Default record is gone");
+    } else if (tick == 6) {
+        kept->current = 0;
+        if (!service_TdfFile_SelectRecord(kept, "Default"))
+            service_FatalError("kept file: a 0 written before the first import did not survive it");
     }
 #endif
 #ifdef BT_WRITE_CHECK

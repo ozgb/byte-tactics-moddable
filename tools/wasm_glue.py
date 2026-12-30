@@ -64,7 +64,8 @@ REGION_NOT_STATIC = {
     "pathfinding": "the native region lives in g_game->pathfinder, a word of the block, not in a file static set by the native Init",
 }
 NAMED_ONLY = ("TdfFile_SelectRecordAt",)
-QUIET_IMPORTED = {"weapons": ("BuildDataPath",), "players": ("TdfRecord_GetFieldInt", "TdfRecord_GetFieldString")}
+QUIET_IMPORTED = {"weapons": ("BuildDataPath",), "players": ("TdfRecord_GetFieldInt", "TdfRecord_GetFieldString"),
+                  "mission": ("TdfFile_Construct", "TdfFile_Destruct", "TdfFile_LoadFile", "TdfFile_SelectRecord", "TdfFile_SelectRecordAt", "TdfRecord_GetFieldString")}
 WORLD_VIEWS = {"econworld": ("economy", "EconomyWorldView"), "pathworld": ("pathfinding", "PathWorldView")}
 
 BLOCKED = {

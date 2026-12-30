@@ -1139,6 +1139,29 @@ class GlueManifestTests(unittest.TestCase):
         self.assertIn("RecordSimEvent", self.glue.module_imports("pathfinding", *args, sim_events={"pathfinding"}).get("services", []))
         self.assertNotIn("RecordSimEvent", self.glue.module_imports("pathfinding", *args, sim_events=set()).get("services", []))
 
+    def test_mission_setup_slots_may_call_the_tdf_services_of_the_three_files(self):
+        tdf = {"TdfFile_Construct", "TdfFile_Destruct", "TdfFile_LoadFile", "TdfFile_SelectRecord", "TdfFile_SelectRecordAt", "TdfRecord_GetFieldString"}
+        mission = next(m for m in self.game["modules"] if m["name"] == "mission")
+        self.assertTrue(tdf <= set(mission["imports"]["services"]))
+        self.assertEqual(set(self.glue.QUIET_IMPORTED["mission"]), tdf)
+        self.assertTrue(tdf <= self.schema.quiet_services())
+        args = (self.schema, self.seams, self.glue.service_names())
+        self.assertTrue(tdf <= set(self.glue.module_imports("mission", *args).get("services", [])))
+
+    def test_a_subsystem_with_a_load_slot_keeps_only_the_tdf_services_it_lists(self):
+        args = (self.schema, self.seams, self.glue.service_names())
+        saved = self.schema.data["annotations"]["subsystems"]["mission"]["slots"]["LoadCampaign"]
+        self.schema.data["annotations"]["subsystems"]["mission"]["slots"]["LoadCampaign"] = dict(saved, load=True)
+        try:
+            kept = set(self.glue.module_imports("mission", *args).get("services", []))
+        finally:
+            self.schema.data["annotations"]["subsystems"]["mission"]["slots"]["LoadCampaign"] = saved
+        self.assertIn("TdfFile_LoadFile", kept)
+        self.assertIn("TdfRecord_GetFieldString", kept)
+        players = set(self.glue.module_imports("players", *args).get("services", []))
+        self.assertTrue({"TdfRecord_GetFieldInt", "TdfRecord_GetFieldString"} <= players)
+        self.assertFalse(players & {"TdfFile_LoadFile", "TdfFile_SelectRecord"})
+
     def test_the_tables_and_manifest_are_current(self):
         manifest_text, tables_text = self.glue.build()
         self.assertEqual(manifest_text, open(wm.GAME_MODULES).read())

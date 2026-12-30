@@ -1495,8 +1495,8 @@ LOAD_CONTRACT = """\
   `LoadState` of weapons, `LoadPlayers` and the others of their class) are outside this contract: no scenario the core
   is judged on saves or loads. So a step takes the branch of no saved game: `los_radar.LoadTntMap` (which places the
   map's features) never reads `Game.pendingSaveStore`, the handle of the saved game that is loading, and a core leaves
-  the field 0. The engine's own match setup takes the same branch: `players.InitPlayerResources` (no step, an
-  `engine load` slot that runs after them) gives each player its starting metal and energy because no saved game is
+  the field 0. The engine's own match setup takes the same branch: `players.InitPlayerResources` (no step, a
+  setup slot of `docs/module-abi.md` 18.9 that runs after them) gives each player its starting metal and energy because no saved game is
   pending: the mission's under game type 1 (it runs once), the options' under game type 2 (it runs twice) and the host
   slot's under game type 3 (it runs once). `players.InitPlayers` reads nothing of it.
 - **Four inputs have no step of their own.** The names of the map's features are the map file's, read by

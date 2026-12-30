@@ -705,11 +705,15 @@ one byte of the record's layout; it is not an argument kind.
 - **A raw pointer field of the block is a linear address.** A field that is a plain pointer (not a `Ref`) holds the address
   the engine's own code stored in it, which is an address in the shared memory, 0 for null: it is not a block offset, and
   this section's offset rule is for `Ref` fields only. A module follows it with the load data or `Game` reads this
-  section names and never writes it. The mission module reads two this way: `Game.options`, the skirmish options table (a
+  section names and never writes a raw pointer field it did not allocate itself. The mission module reads one this way and
+  writes one: it reads `Game.options`, the skirmish options table (a
   `SkirmishOptionsTable` of `layout.json`: 11 entries of 24 bytes, six 32-bit ints each (`SkirmishPlayer`: the controller,
   the side, the ally group, the metal, the energy and the colour), then the mission option flags, the fixed locations flag,
-  the map name, the gadget count, the current entry and the difficulty, 0x22c bytes in all), and `Mission.mapList`, the
-  map list of the `Mission` record.
+  the map name, the gadget count, the current entry and the difficulty, 0x22c bytes in all), and never writes it; it writes
+  `Mission.mapList`, the map list of the `Mission` record, and `Mission.mapCount`, its length. `mapList` holds the address
+  `services.SimAlloc` gave for the buffer of the names (0 for none), which the engine frees by that address when the mission
+  is freed, so the module neither moves nor frees the buffer after it stored it, and a list it replaces it frees itself with
+  `services.SimFree` first.
 - **A pointer argument is a linear address.** Every pointer given to a slot or to an import, and
   every pointer returned, is an address in the shared memory, never an offset and never a native
   address.
@@ -894,7 +898,19 @@ a TDF record, a bank of saved-game items (`HapiBank`).
   garbage then, like every handle. At its next call a module that wants the file reads the engine's current words as
   handles again through any TDF import given the file's address (they come back as new handles of that call), or loads it
   again. `TdfFile_Destruct` of a file in the block frees its records and leaves it empty. A handle the module does not hold
-  at the next call is no handle: using it is the trap of an unknown handle.
+  at the next call is no handle: using it is the trap of an unknown handle. A write of 0 into the `current` word of the
+  file, before the first TDF import of the call that is given the file's address, survives that import: the host leaves a
+  word the module wrote before it as written, so no record is current and a select then looks in the root. (After that import
+  the word holds a handle, and 0 is the null handle, which also leaves no record current.) A module that reads a record of a
+  kept file after another select writes 0 there first, as the engine's own slots clear the current record before each select.
+- **How many handles a call takes.** Every record a call hands to a module takes one handle until the call ends, and the same
+  record takes the same handle. `TdfFile_LoadFile` takes one, for the root of the file it loaded, and leaves no record current
+  (the current word is 0). A select (`TdfFile_SelectRecord`, `TdfFile_SelectRecordAt`) that finds a record takes one for it, and
+  one that finds none takes none. So a walk over a kept file takes one for the root and one for each record it selects: n
+  records make n + 1, and the 32-handle limit is met at the 32nd handle of one call. Mission's `LoadMissionByName` of type 1 holds
+  the root of the campaign file (1), a handle for each of the n mission records it selects, and the root and the header record of
+  the mission file it parses for the conditions (2): n + 3. A campaign of at most 29 missions therefore fits; the game's largest
+  has 25.
 - **A file the caller parsed.** A module may write 0, or a handle it holds of a record of that file, into the `current` word
   of a `TdfFile` the caller built (the engine's key reads of `SelectSchema` do): the host checks the handle names a record of
   that file and turns it into the record, as for any import. 0 leaves no record current, and a handle makes that record
@@ -1941,16 +1957,24 @@ of Milestone 2: where it says a later milestone revisits a point, nothing here d
   entry's `fuel_budget`.
 - **The services a load cannot call:** a service that is silent in a load and that the replayer does not run there
   (`load_quiet` without `load_run` in `data/replay_schema.json`: `BuildDataPath`, `TdfFile_*`, `TdfRecord_*` and the
-  like) is a fault when a load slot calls it. A module reads a TDF file itself, with `files.LengthByName` and
+  like) is a fault when a load slot calls it, except for the files of the next item. A module reads any other TDF file itself, with `files.LengthByName` and
   `files.ReadAt` or the search calls, and parses it. A load module's entry lists such a service only when a recording of
   one of its slots outside the load shows it called (features' and weapons' GAF services, los_radar's `GetGafFrame`).
-- **The one file read through the TDF services:** the mission file that mission's load passes to
-  `players.RegisterConditions`, which reads the conditions of the mission from it as 3.1c does. That call is the only
-  exception to the rule above. `RegisterConditions` reads only the record its caller selected in the file its caller
-  passes, with `TdfRecord_GetFieldInt` and `TdfRecord_GetFieldString`, and calls no other TDF service; the call shares the
-  handle table of the mission call that passes the file (section 8.1), so that record's handle is valid in it. Mission's
-  load makes that file, and only that file, with the `TdfFile_*` services, and parses every other file it reads itself;
-  no other setup or load slot reads a file through the TDF services.
+- **The files read through the TDF services,** in a setup slot of mission or players (section 18.9) and nowhere else; they
+  are the exceptions to the rule above:
+  1. The mission file that mission's load passes to `players.RegisterConditions`, which reads the conditions of the mission
+     from it as 3.1c does. `RegisterConditions` reads only the record its caller selected in the file its caller passes,
+     with `TdfRecord_GetFieldInt` and `TdfRecord_GetFieldString`, and calls no other TDF service; the call shares the handle
+     table of the mission call that passes the file (section 8.1), so that record's handle is valid in it. Mission's load makes
+     that file with `TdfFile_Construct`, `TdfFile_LoadFile` and `TdfFile_Destruct`.
+  2. The campaign file the engine keeps (`Mission.list`, section 8.1, "A file the engine keeps"): mission's `LoadCampaign`
+     loads it with `TdfFile_LoadFile`, and `LoadCampaign`, `SelectMission` and `LoadMissionByName` read its mission records
+     with `TdfFile_SelectRecord` and `TdfRecord_GetFieldString`, so that the engine's own mission slots read it after the call.
+  3. The file that the caller of mission's `SelectSchema` parsed (section 8.1, "A file the caller parsed"): `SelectSchema`
+     walks its records with `TdfFile_SelectRecord` and `TdfFile_SelectRecordAt` and reads their keys with
+     `TdfRecord_GetFieldString`.
+
+  Mission's load parses every other file it reads itself; no other setup or load slot reads a file through the TDF services.
 - **The data language directory:** 3.1c reads some data files from `gamedata-<language>` first and then from `gamedata`
   (`BuildDataPath`). No import gives a module the player's language and no recording uses a language directory, so the
   language directory is outside the contract: a module reads the files of `gamedata` and the other fixed directories only.
@@ -2129,7 +2153,8 @@ since `console-units` reaches it and the scale changes the searches that follow.
 - units: `mission.CountMissionUnits` and `mission.GetMissionUnit`.
 - map: nothing new.
 - mission: the files calls (`LengthByName`, `ReadAt`, and `FindFirst`, `FindNext` and `FindClose` for the map list), the
-  four `TdfFile_*` calls for the file it passes to `players.RegisterConditions`, the three conditions slots of players,
+  the `TdfFile_*` calls (`TdfFile_Construct`, `TdfFile_Destruct`, `TdfFile_LoadFile`, `TdfFile_SelectRecord` and
+  `TdfFile_SelectRecordAt`) and `TdfRecord_GetFieldString` for the three files of section 18.3, the three conditions slots of players,
   `wind_meteors.LoadMeteorDefaults`, `SimAlloc`, `SimFree`, `FatalError`, and `Emit` of the three wind kinds of section
   18.3. It makes no `LoadAlloc` (section 18.2).
 

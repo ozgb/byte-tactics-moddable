@@ -58,6 +58,7 @@
   (func (export "UnitRefSetValue") (param i32) (param i32)
     nop)
   (func (export "AllocateUnitMemory"))
+  (func (export "RefreshUnitInfo"))
   (func (export "LoadUnitTypes"))
   (func (export "LoadDownloadMenus"))
   (func (export "InitUnitCategories"))

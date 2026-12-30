@@ -6720,7 +6720,7 @@ static const ReplaySubsystem kReplaySubsystems[] = {
     { "targeting", 4, 0, 1, 70, 7, RET_TARGETING, 0, 0, nullptr },
     { "los_radar", 5, 1, 1, 77, 24, RET_LOS_RADAR, 0, 0, nullptr },
     { "orders", 6, 2, 1, 101, 8, RET_ORDERS, 1, 1, nullptr },
-    { "units", 7, 2, 1, 109, 28, RET_UNITS, 1, 0, nullptr },
+    { "units", 7, 3, 1, 109, 28, RET_UNITS, 1, 0, nullptr },
     { "players", 5, 5, 1, 137, 12, RET_PLAYERS, 1, 0, "Player.unitCount Player.unitsCreated " },
     { "map", 9, 2, 1, 149, 14, RET_MAP, 0, 0, nullptr },
     { "scripts", 4, 0, 1, 163, 14, RET_SCRIPTS, 0, 0, nullptr },

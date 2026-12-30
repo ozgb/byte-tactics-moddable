@@ -16,7 +16,7 @@ class UnitTypeSet;
 // Major version of the units interface, changed when a slot is removed or its signature changes.
 #define UNITS_VERSION_MAJOR 7
 // Minor version of the units interface, changed when a slot is added.
-#define UNITS_VERSION_MINOR 2
+#define UNITS_VERSION_MINOR 3
 
 // The fields every units event starts with.
 struct UnitsEventHeader {

@@ -231,9 +231,15 @@ SETUP_WHOLE_FILE = re.compile(r"testmode: (?!scenario line)")
 def parse_scenario(game: Path, path: str) -> dict:
     """The value of a `parse` call: the in-repo exe reads and checks the scenario file and stops before any match is set up."""
     env = {**os.environ, "WINEDEBUG": "-all"}
-    run = subprocess.run(["wine", str(game / "TotalA.exe"), "-modules=native", "-testmode", str(Path(path).resolve()), "-testparse"],
-                         cwd=game, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=env,
-                         encoding="latin-1")
+    command = ["wine", str(game / "TotalA.exe"), "-modules=native", "-testmode", str(Path(path).resolve()), "-testparse"]
+    for attempt in range(3):
+        try:
+            run = subprocess.run(command, cwd=game, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=env,
+                                 encoding="latin-1", timeout=30)
+            break
+        except subprocess.TimeoutExpired:
+            if attempt == 2:
+                raise SystemExit("coreadapter: parse %s: the exe did not stop in 30 seconds, three times" % path)
     accepted = SETUP_ACCEPTED.search(run.stdout)
     if run.returncode == 0 and accepted:
         return {"status": 0, **({"local": int(accepted.group(1))} if accepted.group(1) else {})}
@@ -263,7 +269,7 @@ def answer_engine_setup(build: Path, calls_path: str, out_path: str) -> int:
         for dll in source.glob("*.dll"):
             (game / dll.name).symlink_to(dll.resolve())
         shutil.copyfile(build / "TotalA.exe", game / "TotalA.exe")
-        with concurrent.futures.ThreadPoolExecutor(8) as pool:
+        with concurrent.futures.ThreadPoolExecutor(3) as pool:
             values = list(pool.map(lambda c: parse_scenario(game, c[1]), calls))
     with open(out_path, "w", encoding="latin-1", newline="\n") as out:
         for call, value in zip(calls, values):

@@ -217,7 +217,8 @@
       "StepGafSequence": [["linear"], "int"],
       "GetGafSequenceFrame": [["linear"], "linear"],
       "TdfFile_SelectRecordAt": [["linear", "int"], "int"],
-      "Setup": [["linear", "int", "int"], "int"]
+      "Setup": [["linear", "int", "int"], "int"],
+      "Next": [["linear", "int"], "int"]
     },
     "engine_host": {
       "Fail": [["linear", "int"], "void"],
@@ -622,7 +623,8 @@
                   "PlayerCount", "IsPlaying", "UnitsPerPlayer", "UnitState", "MoveClass", "InBounds", "Pass", "SeenSize", "Seen",
                   "LineOfSight", "TerrainPass", "BuildDataPath", "TdfFile_Construct", "TdfFile_Destruct", "TdfFile_LoadFile",
                   "TdfFile_SelectRecord", "TdfRecord_GetFieldInt", "TdfRecord_GetFieldDouble", "TdfRecord_GetFieldString",
-                  "GetGafFrame", "InitGafSequence", "StepGafSequence", "GetGafSequenceFrame", "TdfFile_SelectRecordAt", "Setup"],
+                  "GetGafFrame", "InitGafSequence", "StepGafSequence", "GetGafSequenceFrame", "TdfFile_SelectRecordAt", "Setup",
+                  "Next"],
       "data": ["g_game", "g_simGlobals", "g_blockBase"],
       "slots": {
         "GameRand": [["int"], "int"],
@@ -696,7 +698,8 @@
         "StepGafSequence": [["linear"], "int"],
         "GetGafSequenceFrame": [["linear"], "linear"],
         "TdfFile_SelectRecordAt": [["linear", "int"], "int"],
-        "Setup": [["linear", "int", "int"], "int"]
+        "Setup": [["linear", "int", "int"], "int"],
+        "Next": [["linear", "int"], "int"]
       },
       "imports": {
         "engine_host": {

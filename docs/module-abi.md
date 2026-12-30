@@ -1913,7 +1913,7 @@ of Milestone 2: where it says a later milestone revisits a point, nothing here d
 | Lifetime | When | What runs |
 | --- | --- | --- |
 | process | once, before the first match | `orders.RegisterAllOrderTypes`, inside its own load bracket (section 18.4). It draws nothing and publishes nothing |
-| setup | before tick 1, outside any tick: before the first step and after the last | the setup slots of section 18.9: the mission's load, the player slots and the conditions before the steps, and the starting resources, the computer players' feature cells and the start units after them. Section 18.3 binds them as it binds a step, with one difference: the ones before the steps run from the menus and the match's setup, outside the load's bracket (section 18.4), whose reset at the match load would drop what they allocated, so a setup slot keeps what it keeps in the block (`SimAlloc`) and makes no `LoadAlloc` |
+| setup | before tick 1, outside any tick: before the first step and after the last | the setup slots of section 18.9 (the engine module plans their calls with `Next`, section 19): the mission's load, the player slots and the conditions before the steps, and the starting resources, the computer players' feature cells and the start units after them. Section 18.3 binds them as it binds a step, with one difference: the ones before the steps run from the menus and the match's setup, outside the load's bracket (section 18.4), whose reset at the match load would drop what they allocated, so a setup slot keeps what it keeps in the block (`SimAlloc`) and makes no `LoadAlloc` |
 | match load | before tick 1, outside any tick | the 27 steps, then the start units, then the players phase on the load stream (`docs/schedule.md`). What a step publishes with `Emit` is delivered at once |
 | reload | during play, between ticks | `UNITS_RELOAD_TYPE` in units' `Apply`, and `ai.LoadProfiles` after `AI_RELOAD_PROFILES` (section 18.6) |
 | match end | after the last tick | the two frees of section 18.9, `map.FreeBuckets` and `players.FreeConditions`, which no trace row sees. The engine drops the state block and leaves the load region as it is until the next match's load begins, which resets it (section 18.4); a host that loads the engine module keeps the three load words of the block's header through the drop (section 19, "The block's head"); the other `Free` slots stay the engine's, since no trace row sees what they do |
@@ -2183,8 +2183,8 @@ other services itself (section 9.3, "Who answers a service"): `FatalError`, the 
 
 **The entry.** It is named `engine` and its `interface` is `engine` (`interfaces/engine.h`, `ENGINE_VERSION_MAJOR` 1). It is
 the first entry of the manifest, `data_base` 0x28000 and `table_base` 16: the window and range just below wind_meteors', so no
-other entry, the scratch area or `table_size` moved for it. Its `exports` are the 72 slots of `EngineEntries` in the header's
-order (`ENGINE_VERSION_MINOR` 4). The first 32 fill its table range, and the 40 slots after them get no table entry (section 2.3):
+other entry, the scratch area or `table_size` moved for it. Its `exports` are the 73 slots of `EngineEntries` in the header's
+order (`ENGINE_VERSION_MINOR` 5). The first 32 fill its table range, and the 41 slots after them get no table entry (section 2.3):
 
 - `GameRand`, `RandomInt`, `SimAlloc`, `SimFree`, `SimRealloc`, `LoadAlloc`, `RecordSimEvent` and `SimCaptureAlloc`, each with
   the kinds of the service it answers (section 9.3);
@@ -2204,7 +2204,7 @@ order (`ENGINE_VERSION_MINOR` 4). The first 32 fill its table range, and the 40 
   kinds of the service it answers, but that the first argument of the three `TdfRecord_*` slots is `linear` where the
   import's is `handle`: the host turns the handle into the record's address (section 9.3, "The parsers in the engine
   module");
-- `Setup`, `[linear, int, int] -> int`, the last slot, which only the host calls ("Setup", below).
+- `Setup`, `[linear, int, int] -> int`, and `Next`, `[linear, int] -> int`, the last two slots, which only the host calls ("Setup" and "Next", below).
 
 Its `data` is `g_game`, `g_simGlobals` and `g_blockBase` (section 8.2): it builds no data path. Its `majors` name `engine` and
 `engine_host`, a group of its imports, whose major is the header's, `files`, the other group of its imports, with that
@@ -2279,6 +2279,33 @@ allocation, at the region's base. The seal stays the host's (section 18.5), whic
 - **What else it does.** Nothing: it draws no random number, allocates nothing, and calls no import other than `Fail` and `Log`. It changes the block only as above and in the match keys it keeps.
 
 No recording holds a call of `Setup`, and the game's own engine runs the same checks natively. The core gate's `engine_setup` group judges the result and the line (`docs/core-gate.md`, "engine_setup").
+
+**Next.** `Next(out, cap)` hands the host the plan of the setup and the load of a match that `Setup` accepted: the slot calls of the other modules (and of the engine module's own world view) that the host makes, in order, with the arguments the module gives. The module decides the order and the arguments from the match keys `Setup` kept; the host only makes the calls.
+
+- **When.** The host calls `Next` after `Setup` returned 0, until it returns 0, and never otherwise. For an accepted file that does not set up the match itself (`frontend 1`, or a `load` line) the first call returns 0: the match comes from the core's menus or the saved game, as today. `Next` draws no random number, calls no import other than `Fail` and `Log`, and changes the block only to keep how far the plan has gone.
+- **The buffer.** `out` is `cap` bytes at the base of the scratch area (section 2.1), which the module has finished reading the scenario from. `cap` is at least 44 and at most 327680. Every word is 32-bit little-endian. Word 0 of `out` is the **result word**: the host writes into it, before each call but the first of a load, the result of the last record of the batch before (the slot's integer result, or 0 for a slot that returns nothing), and the module reads it before it writes anything. The word is 0 before the first call.
+- **The batch.** The module writes records from byte 4 on, each 10 words (40 bytes), and returns how many. It ends a batch at a call whose result a later call takes (`units.GetMovementLimits`, the `MoveClass` calls, the `RegionSize` calls, `mission.LoadMissionByName`); the result word carries the result of the batch's last record only. A batch holds at most (`cap` - 4) / 40 records. It returns 0 when the load is done, with nothing written.
+- **A record.** Word 0 is the entry (its position in the manifest's `modules`, the engine's being 0) and word 1 the slot (its position in that entry's `exports`). Word 2 holds the flags: bit 0 asks the host to call `LoadBegin` before the call, bit 1 to call `LoadEnd` after it, and bits 4 to 5 are the `EngineLoadKind` of the bracket (section 18.4), 1 for the match load, which opens before `features.LoadFeatureFileList` and closes after `players.UpdatePlayersOnStream`. `LoadBegin`, `LoadEnd` and the host's own `LoadAlloc` for the class word table are host calls and never records. Word 3 holds the argument count in bits 0 to 3 (at most 6) and, from bit 4, two bits of kind for each argument in order: 0 `int`, a plain word; 1 `block offset`, an offset from the block's base that the host turns into the address (section 7.1); 2 `load offset`, an offset from the load region's base likewise; 3 is refused. Words 4 to 9 are the arguments, each unused word 0. A slot's own arguments that no kind covers are not in the record, and the host supplies them: the world view of `economy.Init`.
+- **What a record may call.** Only the slots of the table below, with the kinds it gives, which are the setup slots of section 18.9 and the 27 steps of `docs/schedule.md`, "The load", and the calls that sit between them. A block offset names a record or a text the module wrote in the block (a region it took with its own `SimAlloc`, a record of one call, the text of a name that `Setup` kept); the slot reads it, or writes it for an output argument (`units.GetMovementLimits`).
+
+| Slot | Arguments (kind) | Result |
+| --- | --- | --- |
+| `units.RefreshUnitInfo`, `features.LoadFeatureFileList`, `units.InitUnitCategories`, `features.NopAfterFeatureEnum`, `weapons.AllocWeaponArray`, `weapons.LoadWeaponTypes`, `los_radar.LoadTntMap`, `units.LoadUnitTypes`, `units.LoadDownloadMenus`, `units.AllocateUnitMemory`, `features.ResolveFeatureLinks`, `features.FreeFeatureFileList`, `wind_meteors.InitMeteors`, `los_radar.InitRadar`, `players.InitPlayers`, `weapons.InitExplosions`, `players.InitPlayerResources`, `players.RebuildAIFeatureCells` | none | none |
+| `mission.SetMissionType` | the game type (`int`) | none |
+| `mission.LoadCampaign` | the campaign name, NUL-terminated (`block offset`) | none |
+| `mission.LoadMissionByName` | the map or mission name, NUL-terminated (`block offset`) | 1 loaded, 0 not |
+| `units.GetMovementLimits` | the output records, room for 32 (`block offset`), 32 (`int`) | the class count |
+| `map.BuildAllPassMaps` | the records of the call before (`block offset`), the class count (`int`) | none |
+| `wind_meteors.Apply` | the event, a `WIND_METEORS_RESET` header (`block offset`), its size 4 (`int`) | none |
+| `wind_meteors.UpdateWind` | the random stream, 1 (`int`) | none |
+| `players.UpdatePlayersOnStream` | the random stream, 1 (`int`) | none |
+| `engine.MoveClass` | the class number (`int`) | 0 when the class has no movement class, else not 0 |
+| `pathfinding.RegionSize`, `economy.RegionSize`, `players.RegionSize`, `los_radar.RegionSize` | the map info record of the slot (`block offset`) | the region's size in bytes |
+| `economy.Init` | the map info (`block offset`), the region (`block offset`), its size (`int`) | none |
+| `los_radar.Init`, `players.Init`, `pathfinding.Init` | the map info (`block offset`), the region (`block offset`), its size (`int`) | none |
+
+- **Its refusals.** The host ends the run as `FatalError` does (section 13) with these texts, each with its full stop: `Next: called before Setup returned 0.`; `Next: called after the load is done.`; `Next: the batch is past cap.` (a count above (`cap` - 4) / 40, or below 0); `Next: unknown entry <E>.` and `Next: unknown slot <S> of entry <E>.` (numbers in decimal); `Next: <entry>.<slot> is not a slot of the plan.` for a slot outside the table, which is any slot of another lifetime (section 18.2: a tick slot, a match end slot, a reload slot); `Next: argument <K> of <entry>.<slot> is not a <kind>.` for a kind the table does not give (`<kind>` is `int`, `block offset` or `load offset`), a kind of 3, or an argument count other than the slot's; `Next: a block offset is past the block.` and `Next: a load offset is past the load region.` for an offset the block or the region does not hold; and `Next: the bracket of the record is not the match load's.` for a bracket kind other than 1 or a `LoadEnd` with no `LoadBegin` before it.
+- **What judges it.** The core gate's `engine_setup` group judges the plan: the sequence of the records, by the slot calls the reference makes and the arguments it gives each, normalised as `docs/core-gate.md`, "engine_setup", says. No recording holds a call of `Next`.
 
 **What no vector judges.** The core gate's `host` vectors judge every world view answer that a module of the reference reads
 (`docs/core-gate.md`, "host", the table of what judges each answer). No vector judges three slots and one field, and a

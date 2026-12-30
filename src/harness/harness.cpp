@@ -1579,6 +1579,7 @@ static void SetUpSkirmish()
     }
 
     BeginMission(s_gameType);
+    HarnessPlan("mission.SetMissionType(%d)", s_gameType);
     strcpy(t->mapName, s_map);
     t->difficulty = s_difficulty;
     t->commanderDeath = s_commanderDeath;
@@ -1593,13 +1594,16 @@ static void SetUpSkirmish()
     if (s_gameType == 1) {
         RegisterDataArchives();
         g_seams.mission->LoadCampaign(s_campaign);
+        HarnessPlan("mission.LoadCampaign(block text \"%s\")", s_campaign);
         if (g_seams.mission->GetCampaignName() == nullptr) {
             char msg[600];
             sprintf(msg, "testmode: scenario line %d: no campaign named \"%s\"\n", s_campaignLine, s_campaign);
             Fail(msg);
         }
     }
-    if (g_seams.mission->LoadMissionByName(t->mapName) == 0) {
+    int missionLoaded = g_seams.mission->LoadMissionByName(t->mapName);
+    HarnessPlan("mission.LoadMissionByName(block text \"%s\") = %d", t->mapName, missionLoaded != 0);
+    if (missionLoaded == 0) {
         char msg[600];
         sprintf(msg, "testmode: scenario line %d: no %s named \"%s\"\n", s_mapLine,
                 s_gameType == 1 ? "mission" : "map", t->mapName);
@@ -1632,6 +1636,7 @@ static void SetUpSkirmish()
     }
     g_game->localPlayer = (unsigned char)local;
     g_game->playerIndex = (unsigned char)local;
+    HarnessPlan("seat %d", local);
     if (s_gameType == 3)
         SeedNetworkHost(local);
 
@@ -1753,6 +1758,55 @@ static void ParseTestDump(char* cmdLine)
 }
 
 static int s_parseOnly = 0;
+static int s_planOnly = 0;
+static int s_planSeat = -1;
+static char s_planText[65536];
+static unsigned s_planUsed = 0;
+
+void HarnessPlan(const char* format, ...)
+{
+    if (!s_planOnly)
+        return;
+    char line[512];
+    va_list args;
+    va_start(args, format);
+    int n = _vsnprintf(line, sizeof line - 2, format, args);
+    va_end(args);
+    if (n < 0)
+        n = sizeof line - 2;
+    line[n++] = '\n';
+    if (s_planUsed + n < sizeof s_planText) {
+        memcpy(s_planText + s_planUsed, line, n);
+        s_planUsed += n;
+    }
+}
+
+static void ParseTestPlan(char* cmdLine)
+{
+    for (char* p = cmdLine; *p != '\0'; p++) {
+        if ((p[0] == '-' || p[0] == '/') && _strnicmp(p + 1, "testplan", 8) == 0
+            && (p[9] == '\0' || isspace((unsigned char)p[9])) && (p == cmdLine || isspace((unsigned char)p[-1]))) {
+            s_planOnly = 1;
+            memset(p, ' ', 9);
+            break;
+        }
+    }
+    for (char* p = cmdLine; *p != '\0'; p++) {
+        if ((p[0] == '-' || p[0] == '/') && _strnicmp(p + 1, "testseat", 8) == 0
+            && (p[9] == '\0' || isspace((unsigned char)p[9])) && (p == cmdLine || isspace((unsigned char)p[-1]))) {
+            char* q = p + 9;
+            while (*q == ' ' || *q == '\t')
+                q++;
+            char* end;
+            long seat = strtol(q, &end, 0);
+            if (end == q || seat < 0 || seat > 7)
+                Fail("testmode: -testseat needs a slot from 0 to 7\n");
+            s_planSeat = (int)seat;
+            memset(p, ' ', end - p);
+            return;
+        }
+    }
+}
 
 static void ParseTestParse(char* cmdLine)
 {
@@ -2112,6 +2166,7 @@ void HarnessInit(char* cmdLine)
     }
     ParseTestDump(cmdLine);
     ParseTestParse(cmdLine);
+    ParseTestPlan(cmdLine);
     ParseTestDisplay(cmdLine);
     ParseTestReplay(cmdLine);
     s_record = PrParseSwitch(cmdLine);
@@ -2158,6 +2213,8 @@ void HarnessInit(char* cmdLine)
         s_timing = 1;
     }
     ReadScenario(path);
+    if (s_planSeat >= 0)
+        s_localPlayer = s_planSeat;
     if (s_parseOnly) {
         char said[96];
         if (s_frontend || s_loadLine != 0)
@@ -2339,6 +2396,19 @@ void __stdcall HarnessLoadRadarEnd()
 
 void HarnessLoadEnded()
 {
+    if (s_planOnly) {
+        char* line = s_planText;
+        while (line < s_planText + s_planUsed) {
+            char* end = strchr(line, '\n');
+            *end = '\0';
+            char said[600];
+            sprintf(said, "plan: %s\n", line);
+            host_log(said);
+            line = end + 1;
+        }
+        host_log("plan: done\n");
+        host_exit(0);
+    }
     if (HarnessTestMode())
         DisplayLogOwnData();
     if (HarnessTestMode() && s_loadLine != 0)

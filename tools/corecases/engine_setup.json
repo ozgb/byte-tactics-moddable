@@ -398,5 +398,320 @@
   ["parse", "engine_setup/frontend_order_ignored_line.txt"],
   ["parse", "engine_setup/load_decided_key.txt"],
   ["parse", "engine_setup/load_ignores_player_keys.txt"]
+ ]},
+ {"name": "plan_stored_1", "calls": [
+  ["plan", "engine_setup/stored/ai-antinuke-intercept.txt"],
+  ["plan", "engine_setup/stored/ai-antinuke-pair.txt"],
+  ["plan", "engine_setup/stored/ai-react.txt"],
+  ["plan", "engine_setup/stored/ai-squads.txt"],
+  ["plan", "engine_setup/stored/allied-victory.txt"],
+  ["plan", "engine_setup/stored/combat-deaths.txt"]
+ ]},
+ {"name": "plan_stored_2", "calls": [
+  ["plan", "engine_setup/stored/commander-death.txt"],
+  ["plan", "engine_setup/stored/commander-respawn.txt"],
+  ["plan", "engine_setup/stored/conditions-dark-side.txt"],
+  ["plan", "engine_setup/stored/conditions-shore-to-shore.txt"],
+  ["plan", "engine_setup/stored/console-burnall-big-map.txt"],
+  ["plan", "engine_setup/stored/console-economy.txt"]
+ ]},
+ {"name": "plan_stored_3", "calls": [
+  ["plan", "engine_setup/stored/console-edge.txt"],
+  ["plan", "engine_setup/stored/console-features.txt"],
+  ["plan", "engine_setup/stored/console-ilose.txt"],
+  ["plan", "engine_setup/stored/console-iwin.txt"],
+  ["plan", "engine_setup/stored/console-sealevel-cursor.txt"],
+  ["plan", "engine_setup/stored/console-sight.txt"]
+ ]},
+ {"name": "plan_stored_4", "calls": [
+  ["plan", "engine_setup/stored/console-units.txt"],
+  ["plan", "engine_setup/stored/display-chat-dither.txt"],
+  ["plan", "engine_setup/stored/display-debug-overlay.txt"],
+  ["plan", "engine_setup/stored/display-tab-menu.txt"],
+  ["plan", "engine_setup/stored/duel-coast-to-coast.txt"],
+  ["plan", "engine_setup/stored/duel-great-divide.txt"]
+ ]},
+ {"name": "plan_stored_5", "calls": [
+  ["plan", "engine_setup/stored/duel-pass-dark.txt"],
+  ["plan", "engine_setup/stored/duel-shore-to-shore.txt"],
+  ["plan", "engine_setup/stored/edges-economy-targeting.txt"],
+  ["plan", "engine_setup/stored/edges-targeting-lead.txt"],
+  ["plan", "engine_setup/stored/eight-full-moon.txt"],
+  ["plan", "engine_setup/stored/eight-greenhaven.txt"]
+ ]},
+ {"name": "plan_stored_6", "calls": [
+  ["plan", "engine_setup/stored/eight-pincushion-teams.txt"],
+  ["plan", "engine_setup/stored/endgame-army.txt"],
+  ["plan", "engine_setup/stored/features-forest-fire.txt"],
+  ["plan", "engine_setup/stored/frontend-cc-mission.txt"],
+  ["plan", "engine_setup/stored/frontend-console-music.txt"],
+  ["plan", "engine_setup/stored/frontend-endgame.txt"]
+ ]},
+ {"name": "plan_stored_7", "calls": [
+  ["plan", "engine_setup/stored/frontend-endmission.txt"],
+  ["plan", "engine_setup/stored/frontend-krogoth-glamour.txt"],
+  ["plan", "engine_setup/stored/frontend-menu-settings.txt"],
+  ["plan", "engine_setup/stored/frontend-music-orders.txt"],
+  ["plan", "engine_setup/stored/frontend-music-undo.txt"],
+  ["plan", "engine_setup/stored/frontend-side0-after-core.txt"]
+ ]},
+ {"name": "plan_stored_8", "calls": [
+  ["plan", "engine_setup/stored/frontend-skirmish.txt"],
+  ["plan", "engine_setup/stored/frontend-still-mouse.txt"],
+  ["plan", "engine_setup/stored/hailstorm-los-off.txt"],
+  ["plan", "engine_setup/stored/load-camera.txt"],
+  ["plan", "engine_setup/stored/load-input.txt"],
+  ["plan", "engine_setup/stored/load-midgame.txt"]
+ ]},
+ {"name": "plan_stored_9", "calls": [
+  ["plan", "engine_setup/stored/load-targets.txt"],
+  ["plan", "engine_setup/stored/long-great-divide-2p.txt"],
+  ["plan", "engine_setup/stored/long-greenhaven-8p.txt"],
+  ["plan", "engine_setup/stored/los-off-mapped-ai.txt"],
+  ["plan", "engine_setup/stored/los-radar-cloak.txt"],
+  ["plan", "engine_setup/stored/meteors-earthquake.txt"]
+ ]},
+ {"name": "plan_stored_10", "calls": [
+  ["plan", "engine_setup/stored/meteors-hailstorm.txt"],
+  ["plan", "engine_setup/stored/mission-build-unit.txt"],
+  ["plan", "engine_setup/stored/mission-capture.txt"],
+  ["plan", "engine_setup/stored/mission-cc-skeeters.txt"],
+  ["plan", "engine_setup/stored/mission-cheats-locked.txt"],
+  ["plan", "engine_setup/stored/mission-core-tanks.txt"]
+ ]},
+ {"name": "plan_stored_11", "calls": [
+  ["plan", "engine_setup/stored/mission-defeat-all-units.txt"],
+  ["plan", "engine_setup/stored/mission-defeat-of-type.txt"],
+  ["plan", "engine_setup/stored/mission-defeat-passes-x.txt"],
+  ["plan", "engine_setup/stored/mission-defeat.txt"],
+  ["plan", "engine_setup/stored/mission-kill-mobile.txt"],
+  ["plan", "engine_setup/stored/mission-kill-of-type.txt"]
+ ]},
+ {"name": "plan_stored_12", "calls": [
+  ["plan", "engine_setup/stored/mission-passes-x.txt"],
+  ["plan", "engine_setup/stored/mission-passes-z.txt"],
+  ["plan", "engine_setup/stored/mission-radius.txt"],
+  ["plan", "engine_setup/stored/mission-timer.txt"],
+  ["plan", "engine_setup/stored/mission-victory.txt"],
+  ["plan", "engine_setup/stored/orders-air-fights.txt"]
+ ]},
+ {"name": "plan_stored_13", "calls": [
+  ["plan", "engine_setup/stored/orders-air-repair.txt"],
+  ["plan", "engine_setup/stored/orders-air.txt"],
+  ["plan", "engine_setup/stored/orders-attack-nomove-range.txt"],
+  ["plan", "engine_setup/stored/orders-attack-nomove.txt"],
+  ["plan", "engine_setup/stored/orders-build-patrol.txt"],
+  ["plan", "engine_setup/stored/orders-factory.txt"]
+ ]},
+ {"name": "plan_stored_14", "calls": [
+  ["plan", "engine_setup/stored/orders-guard-attacked.txt"],
+  ["plan", "engine_setup/stored/orders-guard-reclaim.txt"],
+  ["plan", "engine_setup/stored/orders-immediate.txt"],
+  ["plan", "engine_setup/stored/orders-move-attack.txt"],
+  ["plan", "engine_setup/stored/orders-reclaim-feature.txt"],
+  ["plan", "engine_setup/stored/orders-tier2-core.txt"]
+ ]},
+ {"name": "plan_stored_15", "calls": [
+  ["plan", "engine_setup/stored/orders-tier2-spider.txt"],
+  ["plan", "engine_setup/stored/orders-tier2-vader.txt"],
+  ["plan", "engine_setup/stored/orders-weapon-build.txt"],
+  ["plan", "engine_setup/stored/quad-fox-holes.txt"],
+  ["plan", "engine_setup/stored/quad-king-of-the-hill.txt"],
+  ["plan", "engine_setup/stored/quad-lava-highground.txt"]
+ ]},
+ {"name": "plan_stored_16", "calls": [
+  ["plan", "engine_setup/stored/quad-two-continents.txt"],
+  ["plan", "engine_setup/stored/save-camera.txt"],
+  ["plan", "engine_setup/stored/save-midgame.txt"],
+  ["plan", "engine_setup/stored/save-targets.txt"],
+  ["plan", "engine_setup/stored/screen-chat-1024.txt"],
+  ["plan", "engine_setup/stored/screen-hover-1600.txt"]
+ ]},
+ {"name": "plan_stored_17", "calls": [
+  ["plan", "engine_setup/stored/screen-options-1024.txt"],
+  ["plan", "engine_setup/stored/screen-options-1600.txt"],
+  ["plan", "engine_setup/stored/screen-panels-1024.txt"],
+  ["plan", "engine_setup/stored/sensors-floating-teeth-los-off.txt"],
+  ["plan", "engine_setup/stored/sensors-floating-teeth.txt"],
+  ["plan", "engine_setup/stored/sensors-los-off.txt"]
+ ]},
+ {"name": "plan_stored_18", "calls": [
+  ["plan", "engine_setup/stored/sensors-sonar-jam.txt"],
+  ["plan", "engine_setup/stored/share-all.txt"],
+  ["plan", "engine_setup/stored/share-energy.txt"],
+  ["plan", "engine_setup/stored/share-metal.txt"],
+  ["plan", "engine_setup/stored/six-hundred-isles.txt"],
+  ["plan", "engine_setup/stored/six-painted-desert.txt"]
+ ]},
+ {"name": "plan_stored_19", "calls": [
+  ["plan", "engine_setup/stored/six-yerrot-mountains.txt"],
+  ["plan", "engine_setup/stored/skirmish2.txt"],
+  ["plan", "engine_setup/stored/skirmish4-long.txt"],
+  ["plan", "engine_setup/stored/skirmish4.txt"],
+  ["plan", "engine_setup/stored/ten-lava-run.txt"],
+  ["plan", "engine_setup/stored/ten-ring-atoll.txt"]
+ ]},
+ {"name": "plan_stored_20", "calls": [
+  ["plan", "engine_setup/stored/trio-anteer-strait.txt"],
+  ["plan", "engine_setup/stored/trio-dark-side.txt"],
+  ["plan", "engine_setup/stored/trio-etorrep-glacier.txt"],
+  ["plan", "engine_setup/stored/ui-antinuke-range.txt"],
+  ["plan", "engine_setup/stored/ui-big-selection-b.txt"],
+  ["plan", "engine_setup/stored/ui-big-selection.txt"]
+ ]},
+ {"name": "plan_stored_21", "calls": [
+  ["plan", "engine_setup/stored/ui-build-menu.txt"],
+  ["plan", "engine_setup/stored/ui-build-place.txt"],
+  ["plan", "engine_setup/stored/ui-chat-right-click.txt"],
+  ["plan", "engine_setup/stored/ui-click-select.txt"],
+  ["plan", "engine_setup/stored/ui-console-unit-at-cursor.txt"],
+  ["plan", "engine_setup/stored/ui-console-wildcard-edge.txt"]
+ ]},
+ {"name": "plan_stored_22", "calls": [
+  ["plan", "engine_setup/stored/ui-ctrl-window.txt"],
+  ["plan", "engine_setup/stored/ui-debug-keys.txt"],
+  ["plan", "engine_setup/stored/ui-dialogs.txt"],
+  ["plan", "engine_setup/stored/ui-download-pages.txt"],
+  ["plan", "engine_setup/stored/ui-drag-select.txt"],
+  ["plan", "engine_setup/stored/ui-exit-to-menu.txt"]
+ ]},
+ {"name": "plan_stored_23", "calls": [
+  ["plan", "engine_setup/stored/ui-groups-switchalt.txt"],
+  ["plan", "engine_setup/stored/ui-groups.txt"],
+  ["plan", "engine_setup/stored/ui-held-timers.txt"],
+  ["plan", "engine_setup/stored/ui-keys.txt"],
+  ["plan", "engine_setup/stored/ui-left-click-orders.txt"],
+  ["plan", "engine_setup/stored/ui-message-keys.txt"]
+ ]},
+ {"name": "plan_stored_24", "calls": [
+  ["plan", "engine_setup/stored/ui-options-music-no-tracks.txt"],
+  ["plan", "engine_setup/stored/ui-options-music-page.txt"],
+  ["plan", "engine_setup/stored/ui-options-sound-pages.txt"],
+  ["plan", "engine_setup/stored/ui-options-speed-undo.txt"],
+  ["plan", "engine_setup/stored/ui-options-visual-restore.txt"],
+  ["plan", "engine_setup/stored/ui-pending-keys.txt"]
+ ]},
+ {"name": "plan_stored_25", "calls": [
+  ["plan", "engine_setup/stored/ui-restart-dialog.txt"],
+  ["plan", "engine_setup/stored/ui-right-click.txt"],
+  ["plan", "engine_setup/stored/ui-score-panel.txt"],
+  ["plan", "engine_setup/stored/ui-scroll-groups.txt"],
+  ["plan", "engine_setup/stored/ui-share-chat.txt"],
+  ["plan", "engine_setup/stored/ui-share-flag.txt"]
+ ]},
+ {"name": "plan_stored_26", "calls": [
+  ["plan", "engine_setup/stored/ui-unit-info-picture.txt"],
+  ["plan", "engine_setup/stored/ui-unit-info.txt"],
+  ["plan", "engine_setup/stored/ui-view-place.txt"],
+  ["plan", "engine_setup/stored/ui-watch-notice.txt"],
+  ["plan", "engine_setup/stored/ui-watch-prompt.txt"],
+  ["plan", "engine_setup/stored/ui-watch-speed.txt"]
+ ]},
+ {"name": "plan_stored_27", "calls": [
+  ["plan", "engine_setup/stored/units-transport-ship.txt"],
+  ["plan", "engine_setup/stored/units-transport.txt"],
+  ["plan", "engine_setup/stored/view-acid-plants.txt"],
+  ["plan", "engine_setup/stored/view-anti-alias-off.txt"],
+  ["plan", "engine_setup/stored/view-bars-builds.txt"],
+  ["plan", "engine_setup/stored/view-defeat.txt"]
+ ]},
+ {"name": "plan_stored_28", "calls": [
+  ["plan", "engine_setup/stored/view-fleet.txt"],
+  ["plan", "engine_setup/stored/view-fog-edges.txt"],
+  ["plan", "engine_setup/stored/view-follow-held-shot.txt"],
+  ["plan", "engine_setup/stored/view-follow-structure.txt"],
+  ["plan", "engine_setup/stored/view-los-off-shots.txt"],
+  ["plan", "engine_setup/stored/view-mars-burn.txt"]
+ ]},
+ {"name": "plan_stored_29", "calls": [
+  ["plan", "engine_setup/stored/view-overlays.txt"],
+  ["plan", "engine_setup/stored/view-pause-pieces.txt"],
+  ["plan", "engine_setup/stored/view-picture-again.txt"],
+  ["plan", "engine_setup/stored/view-shading-off.txt"],
+  ["plan", "engine_setup/stored/view-shadow-again.txt"],
+  ["plan", "engine_setup/stored/view-shadows-off.txt"]
+ ]},
+ {"name": "plan_stored_30", "calls": [
+  ["plan", "engine_setup/stored/view-speed.txt"],
+  ["plan", "engine_setup/stored/view-steps-pieces.txt"],
+  ["plan", "engine_setup/stored/view-steps.txt"],
+  ["plan", "engine_setup/stored/view-victory.txt"]
+ ]},
+ {"name": "plan_lists_1", "calls": [
+  ["plan-list", "engine_setup/stored/ai-antinuke-intercept.txt"],
+  ["plan-list", "engine_setup/stored/allied-victory.txt"],
+  ["plan-list", "engine_setup/stored/commander-respawn.txt"]
+ ]},
+ {"name": "plan_lists_2", "calls": [
+  ["plan-list", "engine_setup/stored/conditions-dark-side.txt"],
+  ["plan-list", "engine_setup/stored/conditions-shore-to-shore.txt"],
+  ["plan-list", "engine_setup/stored/console-burnall-big-map.txt"]
+ ]},
+ {"name": "plan_lists_3", "calls": [
+  ["plan-list", "engine_setup/stored/display-tab-menu.txt"],
+  ["plan-list", "engine_setup/stored/duel-coast-to-coast.txt"],
+  ["plan-list", "engine_setup/stored/duel-great-divide.txt"]
+ ]},
+ {"name": "plan_lists_4", "calls": [
+  ["plan-list", "engine_setup/stored/eight-full-moon.txt"],
+  ["plan-list", "engine_setup/stored/eight-greenhaven.txt"],
+  ["plan-list", "engine_setup/stored/eight-pincushion-teams.txt"]
+ ]},
+ {"name": "plan_lists_5", "calls": [
+  ["plan-list", "engine_setup/stored/features-forest-fire.txt"],
+  ["plan-list", "engine_setup/stored/hailstorm-los-off.txt"],
+  ["plan-list", "engine_setup/stored/meteors-earthquake.txt"]
+ ]},
+ {"name": "plan_lists_6", "calls": [
+  ["plan-list", "engine_setup/stored/mission-build-unit.txt"],
+  ["plan-list", "engine_setup/stored/mission-capture.txt"],
+  ["plan-list", "engine_setup/stored/mission-cc-skeeters.txt"]
+ ]},
+ {"name": "plan_lists_7", "calls": [
+  ["plan-list", "engine_setup/stored/mission-cheats-locked.txt"],
+  ["plan-list", "engine_setup/stored/mission-core-tanks.txt"],
+  ["plan-list", "engine_setup/stored/mission-defeat-all-units.txt"]
+ ]},
+ {"name": "plan_lists_8", "calls": [
+  ["plan-list", "engine_setup/stored/mission-defeat-passes-x.txt"],
+  ["plan-list", "engine_setup/stored/mission-kill-mobile.txt"],
+  ["plan-list", "engine_setup/stored/mission-kill-of-type.txt"]
+ ]},
+ {"name": "plan_lists_9", "calls": [
+  ["plan-list", "engine_setup/stored/mission-passes-x.txt"],
+  ["plan-list", "engine_setup/stored/mission-passes-z.txt"],
+  ["plan-list", "engine_setup/stored/mission-radius.txt"]
+ ]},
+ {"name": "plan_lists_10", "calls": [
+  ["plan-list", "engine_setup/stored/mission-timer.txt"],
+  ["plan-list", "engine_setup/stored/quad-fox-holes.txt"],
+  ["plan-list", "engine_setup/stored/quad-king-of-the-hill.txt"]
+ ]},
+ {"name": "plan_lists_11", "calls": [
+  ["plan-list", "engine_setup/stored/quad-lava-highground.txt"],
+  ["plan-list", "engine_setup/stored/quad-two-continents.txt"],
+  ["plan-list", "engine_setup/stored/sensors-floating-teeth-los-off.txt"]
+ ]},
+ {"name": "plan_lists_12", "calls": [
+  ["plan-list", "engine_setup/stored/six-painted-desert.txt"],
+  ["plan-list", "engine_setup/stored/six-yerrot-mountains.txt"],
+  ["plan-list", "engine_setup/stored/skirmish4-long.txt"]
+ ]},
+ {"name": "plan_lists_13", "calls": [
+  ["plan-list", "engine_setup/stored/ten-lava-run.txt"],
+  ["plan-list", "engine_setup/stored/ten-ring-atoll.txt"],
+  ["plan-list", "engine_setup/stored/trio-anteer-strait.txt"]
+ ]},
+ {"name": "plan_lists_14", "calls": [
+  ["plan-list", "engine_setup/stored/trio-etorrep-glacier.txt"],
+  ["plan-list", "engine_setup/stored/ui-held-timers.txt"],
+  ["plan-list", "engine_setup/stored/view-acid-plants.txt"]
+ ]},
+ {"name": "plan_lists_15", "calls": [
+  ["plan-list", "engine_setup/stored/view-mars-burn.txt"]
+ ]},
+ {"name": "plan_seat", "calls": [
+  ["plan-list", "engine_setup/stored/duel-great-divide.txt", "1"],
+  ["plan", "engine_setup/stored/duel-great-divide.txt", "1"]
  ]}
 ]

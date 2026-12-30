@@ -10,6 +10,7 @@ unsigned __stdcall HarnessGameSeed(unsigned live);
 unsigned __stdcall HarnessCrtSeed(unsigned live);
 int __stdcall HarnessViewRand();
 void __stdcall HarnessStartSkirmish();
+void HarnessPlan(const char* format, ...);
 void __stdcall HarnessLoadBegins();
 void __stdcall HarnessLoadEnded();
 int __stdcall HarnessLoadRadarBegin();

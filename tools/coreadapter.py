@@ -253,27 +253,85 @@ def parse_scenario(game: Path, path: str) -> dict:
     raise SystemExit("coreadapter: parse %s: exit %d: %s" % (path, run.returncode, run.stdout[-300:]))
 
 
+def plan_scenario(game: Path, path: str, seat: str | None, tmp: Path, env: dict[str, str]) -> list[str]:
+    """The lines of a `plan` call: the slot calls the in-repo exe makes to set up and load the match, as it prints them with -testplan."""
+    value = parse_scenario(game, path)
+    if "local" not in value:
+        if value["status"] != 0:
+            raise SystemExit("coreadapter: plan %s: the file is refused" % path)
+        return []
+    run_dir = Path(tempfile.mkdtemp(prefix="plan-", dir=tmp))
+    for entry in game.iterdir():
+        if entry.name != "TotalA.exe":
+            (run_dir / entry.name).symlink_to(entry.resolve())
+    shutil.copyfile(game / "TotalA.exe", run_dir / "TotalA.exe")
+    command = ["wine", "TotalA.exe", "-modules=native", "-testmode", str(Path(path).resolve()), "-testplan"]
+    if seat is not None:
+        command += ["-testseat", seat]
+    for attempt in range(3):
+        try:
+            run = subprocess.run(command, cwd=run_dir, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=env,
+                                 encoding="latin-1", timeout=120)
+        except subprocess.TimeoutExpired:
+            run = None
+        if run is not None and run.returncode == 0 and "plan: done" in run.stdout:
+            break
+        if attempt == 2:
+            raise SystemExit("coreadapter: plan %s: the exe did not print its plan: %s" % (path, run.stdout[-300:] if run else "timeout"))
+    shutil.rmtree(run_dir, ignore_errors=True)
+    return [line[len("plan: "):] for line in run.stdout.splitlines() if line.startswith("plan: ") and line != "plan: done"]
+
+
+def plan_value(call: list[str], game: Path, tmp: Path, prefixes) -> dict:
+    import hashlib
+    import playtest
+
+    prefix = prefixes.get()
+    try:
+        lines = plan_scenario(game, call[1], call[2] if len(call) > 2 else None, tmp, playtest.wine_env(prefix))
+    finally:
+        prefixes.put(prefix)
+    if call[0] == "plan-list":
+        return {"calls": len(lines), "lines": lines}
+    text = "".join(line + "\n" for line in lines)
+    return {"calls": len(lines), "digest": hashlib.sha256(text.encode("latin-1")).hexdigest()}
+
+
 def answer_engine_setup(build: Path, calls_path: str, out_path: str) -> int:
-    """The engine_setup group: each `parse FILE` is the in-repo exe's reading of the scenario file, run beside the game's libraries."""
+    """The engine_setup group: each `parse FILE` is the in-repo exe's reading of the scenario file, run beside the game's libraries,
+    and each `plan` or `plan-list` its load's slot calls."""
     import concurrent.futures
     import playtest
 
     calls = read_calls(calls_path)
     for call in calls:
-        if call[0] != "parse" or len(call) != 2:
+        if call[0] not in ("parse", "plan", "plan-list") or not 2 <= len(call) <= (2 if call[0] == "parse" else 3):
             print("coreadapter: no call %s in group engine_setup" % " ".join(call), file=sys.stderr)
             return 2
     source = playtest.find_game_dir(os.environ.get("BT_GAME_DIR"))
     with tempfile.TemporaryDirectory(prefix="coreadapter-") as tmp:
-        game = Path(tmp)
-        for dll in source.glob("*.dll"):
-            (game / dll.name).symlink_to(dll.resolve())
+        game = Path(tmp) / "game"
+        runs = Path(tmp) / "runs"
+        game.mkdir()
+        runs.mkdir()
+        for entry in source.iterdir():
+            if entry.name.lower() != "totala.exe":
+                (game / entry.name).symlink_to(entry.resolve())
         shutil.copyfile(build / "TotalA.exe", game / "TotalA.exe")
-        with concurrent.futures.ThreadPoolExecutor(3) as pool:
-            values = list(pool.map(lambda c: parse_scenario(game, c[1]), calls))
+        import queue
+
+        workers = 2
+        prefixes: queue.Queue = queue.Queue()
+        if any(call[0] != "parse" for call in calls):
+            template = playtest.template_prefix()
+            for n in range(workers):
+                playtest.link_prefix(template, Path(tmp) / ("prefix%d" % n))
+                prefixes.put(Path(tmp) / ("prefix%d" % n))
+        with concurrent.futures.ThreadPoolExecutor(workers) as pool:
+            values = list(pool.map(lambda c: parse_scenario(game, c[1]) if c[0] == "parse" else plan_value(c, game, runs, prefixes), calls))
     with open(out_path, "w", encoding="latin-1", newline="\n") as out:
         for call, value in zip(calls, values):
-            out.write("parse\t%s\n" % json.dumps(value))
+            out.write("%s\t%s\n" % (call[0], json.dumps(value)))
     return 0
 
 

@@ -293,6 +293,7 @@ void __cdecl LoadMatch(void*)
 
     LoadDataBeginMatch();
     LoadBattleAssets();
+    HarnessPlan("start units");
 
     if (g_seams.mission->GetGameType() != 1) {
         if (g_seams.mission->GetGameType() == 3) {
@@ -396,6 +397,7 @@ void __cdecl LoadMatch(void*)
                 }
             }
             g_seams.players->InitPlayerResources();
+            HarnessPlan("players.InitPlayerResources()");
         }
     }
 
@@ -432,8 +434,10 @@ tail:
     BroadcastPlayerInfo();
     UpdateNetGameInfo();
     g_seams.players->UpdatePlayersOnStream(RAND_STREAM_LOAD);
+    HarnessPlan("players.UpdatePlayersOnStream(%d) [close 1]", (int)RAND_STREAM_LOAD);
     LoadDataEnd();
     g_seams.players->InitPlayerResources();
+    HarnessPlan("players.InitPlayerResources()");
 
     HapiBank* mission = ((HapiBank*)g_game->pendingSaveStore);
     if (mission != 0) {
@@ -442,6 +446,7 @@ tail:
         g_game->pendingSaveStore = 0;
     }
     g_seams.players->RebuildAIFeatureCells();
+    HarnessPlan("players.RebuildAIFeatureCells()");
     DrainSimEvents();
     if (HarnessLoadRadarBegin()) {
         g_seams.los_radar->RecordRadarUnits();

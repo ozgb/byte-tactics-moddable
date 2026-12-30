@@ -1137,6 +1137,8 @@ game,presentation,call,EmptyPostSimStepHook_C,1
 game,presentation,call,EmptyPreFrontendInitHook,1
 game,presentation,call,EnableEndMissionButtons,1
 game,presentation,call,EnableKeyCommands,4
+game,presentation,call,EnsureMapTileData,1
+game,presentation,call,EnsureRadarPicture,1
 game,presentation,call,EnterMainMenuState,1
 game,presentation,call,FadeRectangle,1
 game,presentation,call,FillEndGameStatistics,1
@@ -1211,6 +1213,9 @@ game,presentation,call,PopUntilNamedLayout,3
 game,presentation,call,ReadCameraPosition,1
 game,presentation,call,RefreshBattleRoomRows,1
 game,presentation,call,RefreshSelectionOrders,1
+game,presentation,call,ReleaseMapTileData,1
+game,presentation,call,ReleaseRadarPicture,1
+game,presentation,call,ReleaseWeaponModels,1
 game,presentation,call,RemapPaletteToClosestIndices,1
 game,presentation,call,RenderLayer,2
 game,presentation,call,ResetCameraState,1
@@ -1891,7 +1896,7 @@ harness,los_radar,shared_write,PlayerInfo::color,2
 harness,los_radar,shared_write,Seams::features,2
 harness,los_radar,shared_write,Seams::los_radar,2
 harness,los_radar,shared_write,Seams::map,3
-harness,los_radar,shared_write,Seams::mission,2
+harness,los_radar,shared_write,Seams::mission,3
 harness,los_radar,shared_write,Seams::network,3
 harness,los_radar,shared_write,UnitDef::flags1,1
 harness,los_radar,shared_write,Vec3::x,16
@@ -2868,9 +2873,9 @@ los_radar,pathfinding,shared_write,Point16::x,9
 los_radar,pathfinding,shared_write,Point16::y,9
 los_radar,platform,call,BuildDataPath,1
 los_radar,platform,call,FatalError,1
-los_radar,platform,call,GameAllocIgnoreTag,1
-los_radar,platform,call,GameFreeThunk,2
-los_radar,platform,call,LoadFileWithProgress,1
+los_radar,platform,call,GameAllocIgnoreTag,3
+los_radar,platform,call,GameFreeThunk,4
+los_radar,platform,call,LoadFileWithProgress,2
 los_radar,platform,call,StringRef::Assign,3
 los_radar,platform,call,TdfFile::LoadFile,1
 los_radar,platform,call,TdfFile::ResetCurrentRecord,1
@@ -2880,9 +2885,8 @@ los_radar,platform,call,TdfFile::~TdfFile,1
 los_radar,platform,call,TdfRecord::GetFieldInt,2
 los_radar,platform,call,TdfRecord::GetFieldString,1
 los_radar,platform,call,_Destroy,1
-los_radar,platform,call,operator delete,3
+los_radar,platform,call,operator delete,4
 los_radar,platform,call,operator new,3
-los_radar,platform,shared_write,Game::loadProgress,1
 los_radar,platform,shared_write,Point16::x,7
 los_radar,platform,shared_write,Point16::y,7
 los_radar,platform,shared_write,Vec3::x,22
@@ -2896,7 +2900,7 @@ los_radar,players,shared_write,Unit::flags,5
 los_radar,players,shared_write,Vec3::x,3
 los_radar,players,shared_write,Vec3::y,3
 los_radar,players,shared_write,Vec3::z,3
-los_radar,presentation,call,BuildTedRadarFrame,1
+los_radar,presentation,call,BuildTedRadarFrame,2
 los_radar,presentation,call,GetGafFrame,8
 los_radar,presentation,call,StringRef::ReleaseRef,1
 los_radar,presentation,shared_write,Cell::feature,2
@@ -3307,7 +3311,7 @@ mission,units,shared_write,Vec3::y,7
 mission,units,shared_write,Vec3::z,7
 mission,weapons,shared_write,MissionParams::lavaWorld,3
 mission,weapons,shared_write,MissionParams::noSeaLevelTrigger,3
-mission,weapons,shared_write,TdfFile::current,2
+mission,weapons,shared_write,TdfFile::current,3
 mission,weapons,shared_write,Vec3::x,27
 mission,weapons,shared_write,Vec3::y,28
 mission,weapons,shared_write,Vec3::z,28
@@ -4663,7 +4667,6 @@ platform,harness,shared_write,g_randomSeed,2
 platform,los_radar,call,LosRadarAttach,1
 platform,los_radar,call,LosRadarShutdown,1
 platform,los_radar,indirect,CmdRadar,1
-platform,los_radar,shared_write,Game::loadProgress,1
 platform,los_radar,shared_write,Game::losTable,1
 platform,los_radar,shared_write,LosRadarSeam::RecordRadarMapped,1
 platform,los_radar,shared_write,LosRadarSeam::RecordRadarUnits,1
@@ -4674,7 +4677,7 @@ platform,los_radar,shared_write,Point16::y,5
 platform,los_radar,shared_write,Seams::features,2
 platform,los_radar,shared_write,Seams::los_radar,2
 platform,los_radar,shared_write,Seams::map,3
-platform,los_radar,shared_write,Seams::mission,2
+platform,los_radar,shared_write,Seams::mission,3
 platform,los_radar,shared_write,TdfFile::current,3
 platform,los_radar,shared_write,Vec3::x,16
 platform,los_radar,shared_write,Vec3::y,13
@@ -5127,9 +5130,9 @@ platform,weapons,shared_write,Seams::los_radar,4
 platform,weapons,shared_write,Seams::map,3
 platform,weapons,shared_write,Seams::mission,4
 platform,weapons,shared_write,Seams::scripts,7
-platform,weapons,shared_write,StringRef::ptr,6
-platform,weapons,shared_write,TdfFile::current,2
-platform,weapons,shared_write,TdfFile::flags,1
+platform,weapons,shared_write,StringRef::ptr,7
+platform,weapons,shared_write,TdfFile::current,3
+platform,weapons,shared_write,TdfFile::flags,2
 platform,weapons,shared_write,Vec3::x,27
 platform,weapons,shared_write,Vec3::y,28
 platform,weapons,shared_write,Vec3::z,28
@@ -5813,10 +5816,12 @@ presentation,harness,shared_write,Vec3::y,6
 presentation,harness,shared_write,Vec3::z,9
 presentation,harness,shared_write,g_explodedPieces,2
 presentation,los_radar,call,BuildFogTiles,1
+presentation,los_radar,call,FreeMapTileData,1
 presentation,los_radar,call,GetMapCell,1
 presentation,los_radar,call,GetMapCellAtPosition,1
 presentation,los_radar,call,IsFootprintVisible,1
 presentation,los_radar,call,IsUnitVisibleToPlayer,4
+presentation,los_radar,call,LoadMapTileData,1
 presentation,los_radar,call,RecalculateLineOfSight,1
 presentation,los_radar,indirect,IsPointVisible,2
 presentation,los_radar,shared_write,GafFrame::height,3
@@ -6282,6 +6287,8 @@ presentation,units,shared_write,Vec3::y,7
 presentation,units,shared_write,Vec3::z,7
 presentation,weapons,call,DebrisCache::ClearPointers,1
 presentation,weapons,call,DebrisCache::FreeBuffer,1
+presentation,weapons,call,EnsureWeaponModel,1
+presentation,weapons,call,FreeWeaponModels,1
 presentation,weapons,shared_write,Angles16::bank,1
 presentation,weapons,shared_write,Angles16::heading,10
 presentation,weapons,shared_write,Angles16::pitch,6
@@ -6896,7 +6903,7 @@ seams,los_radar,shared_write,Ref<Unit>::offset,2
 seams,los_radar,shared_write,Seams::features,2
 seams,los_radar,shared_write,Seams::los_radar,2
 seams,los_radar,shared_write,Seams::map,3
-seams,los_radar,shared_write,Seams::mission,2
+seams,los_radar,shared_write,Seams::mission,3
 seams,los_radar,shared_write,Seams::network,3
 seams,los_radar,shared_write,Vec3::x,16
 seams,los_radar,shared_write,Vec3::y,13
@@ -8321,22 +8328,22 @@ weapons,features,shared_write,Vec3::y,7
 weapons,features,shared_write,Vec3::z,9
 weapons,features,shared_write,WeaponDef::damage,1
 weapons,features,shared_write,WeaponDef::fireStarter,1
-weapons,files,call,ListDirectory,1
+weapons,files,call,ListDirectory,2
 weapons,game,call,EconHandleOf,1
 weapons,game,call,EconSpend,1
 weapons,game,call,FeaturesPublishDamage,1
 weapons,game,call,GameRand,1
-weapons,game,call,LoadAddress,3
+weapons,game,call,LoadAddress,4
 weapons,game,call,LoadDataAttached,2
 weapons,game,call,LoadDataCopyText,1
 weapons,game,call,LoadDataFreeText,1
-weapons,game,call,LoadDataIsOwn,1
+weapons,game,call,LoadDataIsOwn,2
 weapons,game,call,LoadDataRegisterFrame,1
 weapons,game,call,LoadDataRegisterTable,1
 weapons,game,call,LoadDataStoreByte,1
 weapons,game,call,LoadGetGafFrame,1
 weapons,game,call,LoadInitGafSequence,1
-weapons,game,call,LoadNative,5
+weapons,game,call,LoadNative,6
 weapons,game,call,LoadNativeIfLoadData,1
 weapons,game,call,LoadStepGafSequence,1
 weapons,game,call,ReadStateWord,1
@@ -8455,29 +8462,29 @@ weapons,orders,shared_write,WeaponDef::range,7
 weapons,orders,shared_write,WeaponDef::reloadTime,2
 weapons,platform,call,AllocHandle,1
 weapons,platform,call,BindModelTextures,1
-weapons,platform,call,BuildDataPath,3
+weapons,platform,call,BuildDataPath,4
 weapons,platform,call,CrossProduct,1
 weapons,platform,call,FatalError,1
 weapons,platform,call,GameAllocIgnoreTag,3
-weapons,platform,call,GameFreeThunk,6
+weapons,platform,call,GameFreeThunk,7
 weapons,platform,call,LoadAnimGaf,1
 weapons,platform,call,LoadSoundByName,1
 weapons,platform,call,NormalizeVector,1
 weapons,platform,call,RandomInt,5
 weapons,platform,call,StringRef::~StringRef,1
-weapons,platform,call,TdfFile::LoadFile,2
-weapons,platform,call,TdfFile::ResetCurrentRecord,2
-weapons,platform,call,TdfFile::SelectRecordAt,2
+weapons,platform,call,TdfFile::LoadFile,3
+weapons,platform,call,TdfFile::ResetCurrentRecord,3
+weapons,platform,call,TdfFile::SelectRecordAt,3
 weapons,platform,call,TdfFile::Unload,1
-weapons,platform,call,TdfFile::~TdfFile,2
+weapons,platform,call,TdfFile::~TdfFile,3
 weapons,platform,call,TdfRecord::CopyRecordName,1
 weapons,platform,call,TdfRecord::FindSubRecord,1
 weapons,platform,call,TdfRecord::GetFieldDouble,1
-weapons,platform,call,TdfRecord::GetFieldInt,1
+weapons,platform,call,TdfRecord::GetFieldInt,2
 weapons,platform,call,TdfRecord::GetFieldName,1
-weapons,platform,call,TdfRecord::GetFieldString,2
+weapons,platform,call,TdfRecord::GetFieldString,3
 weapons,platform,call,TdfRecord::GetRecordName,1
-weapons,platform,call,UsesDataArchives,1
+weapons,platform,call,UsesDataArchives,2
 weapons,platform,call,VectorFromTo,1
 weapons,platform,call,operator delete,1
 weapons,platform,call,operator new,2

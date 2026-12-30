@@ -105,7 +105,8 @@ void* __cdecl GameAllocIgnoreTag(const char*, unsigned int)
     Unexpected("GameAllocIgnoreTag");
     return 0;
 }
-void __cdecl GameFreeThunk(void*) {}
+static int g_freed;
+void __cdecl GameFreeThunk(void*) { g_freed++; }
 void __cdecl operator delete[](void* p)
 {
     free(p);
@@ -696,6 +697,22 @@ static void CheckIndexRecords()
     Check(zero && one, "WriteState writes a section 24 record for each live unit index");
 }
 
+static void CheckFreeMapTileData()
+{
+    g_game = (Game*)SimAlloc(sizeof(Game));
+    memset(g_game, 0, sizeof(Game));
+    int** lists = (int**)((char*)g_game + 0x141fb);
+    int a, b, c;
+    lists[0] = &a;
+    lists[1] = &b;
+    lists[2] = &c;
+    g_freed = 0;
+    FreeMapTileData();
+    Check(g_freed == 3 && !lists[0] && !lists[1] && !lists[2], "the end of a match frees the draw sort lists a module's load left to presentation");
+    FreeMapTileData();
+    Check(g_freed == 3, "freeing the map tile data again, as after the native free, frees nothing");
+}
+
 static void CheckUnitIndex()
 {
     const LosRadarSeam& seam = *g_seams.los_radar;
@@ -903,6 +920,7 @@ int main()
     CheckRejected();
     CheckSightCache();
     CheckUnitIndex();
+    CheckFreeMapTileData();
 
     printf(g_failures ? "FAILED\n" : "los_radar_writer_test: all passed\n");
     return g_failures != 0;

@@ -161,6 +161,75 @@ void LoadWeaponTypes()
     GameFreeThunk(sounds);
 }
 
+static void LoadWeaponModel(TdfRecord* parser, WeaponDef* w)
+{
+    char model[0x100];
+    if (parser->GetFieldString(model, "model", 0x100, g_emptyText) != 0) {
+        unsigned char i;
+        unsigned char count = w->index;
+        for (i = 0; i < count; i++) {
+            if (_strcmpi(model, g_game->weapons[i].modelName) == 0) {
+                g_game->weapons[count].modelName[0] = 0;
+                g_game->weapons[count].model = g_game->weapons[i].model;
+                return;
+            }
+        }
+        char path[0x100];
+        BuildDataPath(path, "objects3d", model, "3DO");
+        void* h = Load3do(path);
+        if (h == 0)
+            FatalError(path);
+        MirrorObject(h);
+        BindModelTextures(h, model);
+        g_game->weapons[count].model = (void*)LoadAddress(h);
+        strcpy(g_game->weapons[count].modelName, model);
+    } else {
+        w->model = 0;
+    }
+}
+
+void __stdcall EnsureWeaponModel(WeaponDef* w)
+{
+    if (w->model != nullptr)
+        return;
+    char path[256];
+    std::vector<StringRef> files;
+    ListDirectory("Weapons\\*.tdf", 0, &files);
+    for (StringRef* p = files.begin(); p < files.end(); p++) {
+        TdfFile parser;
+        BuildDataPath(path, "Weapons", p->ptr, "TDF");
+        if (parser.LoadFile(path) && (parser.flags || UsesDataArchives() == 0)) {
+            int i = 0;
+            while (1) {
+                parser.ResetCurrentRecord();
+                if (!parser.SelectRecordAt(i))
+                    break;
+                if (&g_game->weapons[parser.current->GetFieldInt("ID", -1)] == w) {
+                    LoadWeaponModel(parser.current, w);
+                    return;
+                }
+                i++;
+            }
+        }
+    }
+}
+
+void __stdcall FreeWeaponModels()
+{
+    for (int i = 0; i < 256; i++) {
+        WeaponDef* o = &g_game->weapons[i];
+        if (strlen(o->modelName) != 0 && o->model != nullptr) {
+            if (!LoadDataIsOwn((unsigned)o->model))
+                GameFreeThunk(LoadNative((unsigned)o->model));
+        }
+    }
+    for (int i = 0; i < 256; i++) {
+        WeaponDef* o = &g_game->weapons[i];
+        o->model = nullptr;
+        o->modelName[0] = 0;
+    }
+}
+
 // FUNCTION: 0x42e440
 void __stdcall LoadWeaponType(TdfRecord* parser, SoundIndexList* sounds) {
     char* id = (char*)parser->GetRecordName();
@@ -239,29 +308,7 @@ void __stdcall LoadWeaponType(TdfRecord* parser, SoundIndexList* sounds) {
     w->shakeDuration = bx_ftol(parser->GetFieldDouble("shakeduration", 0.0) * 30.0);
 
     char model[0x100];
-    if (parser->GetFieldString(model, "model", 0x100, g_emptyText) != 0) {
-        unsigned char i;
-        unsigned char count = w->index;
-        for (i = 0; i < count; i++) {
-            if (_strcmpi(model, g_game->weapons[i].modelName) == 0) {
-                g_game->weapons[count].modelName[0] = 0;
-                g_game->weapons[count].model = g_game->weapons[i].model;
-                goto model_done;
-            }
-        }
-        char path[0x100];
-        BuildDataPath(path, "objects3d", model, "3DO");
-        void* h = Load3do(path);
-        if (h == 0)
-            FatalError(path);
-        MirrorObject(h);
-        BindModelTextures(h, model);
-        g_game->weapons[count].model = (void*)LoadAddress(h);
-        strcpy(g_game->weapons[count].modelName, model);
-    } else {
-        w->model = 0;
-    }
-model_done:
+    LoadWeaponModel(parser, w);
     w->explosionSeq = 0;
     char gaf[0x100];
     if (parser->GetFieldString(gaf, "explosiongaf", 0x100, g_emptyText) != 0 &&

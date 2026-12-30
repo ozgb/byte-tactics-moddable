@@ -108,6 +108,22 @@ void __stdcall ReleaseWeaponModels()
     FreeWeaponModels();
 }
 
+void __stdcall ReleaseRadarPicture()
+{
+    if (g_game->pictureSurface != nullptr) {
+        FreeSurface((Surface*)g_game->pictureSurface);
+        g_game->pictureSurface = nullptr;
+    }
+    if (g_game->mappedSurface != nullptr) {
+        FreeSurface((Surface*)g_game->mappedSurface);
+        g_game->mappedSurface = nullptr;
+    }
+    if (g_game->finalSurface != nullptr) {
+        FreeSurface((Surface*)g_game->finalSurface);
+        g_game->finalSurface = nullptr;
+    }
+}
+
 void __stdcall EnsureRadarPicture()
 {
     if (g_game->pictureSurface == nullptr)

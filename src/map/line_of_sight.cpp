@@ -915,10 +915,14 @@ void __stdcall LoadMapTileData()
         BuildFogGrid(mapSettings);
     }
     if (mapSettings->sortUnits == nullptr && g_game->viewWidth != 0) {
-        mapSettings->screenTilesX = g_game->viewWidth / 16;
-        mapSettings->screenTilesY = g_game->viewHeight / 16;
-        mapSettings->blocksX = g_game->viewWidth / 32;
-        mapSettings->blocksY = g_game->viewHeight / 32;
+        if (mapSettings->screenTilesX == 0)
+            mapSettings->screenTilesX = g_game->viewWidth / 16;
+        if (mapSettings->screenTilesY == 0)
+            mapSettings->screenTilesY = g_game->viewHeight / 16;
+        if (mapSettings->blocksX == 0)
+            mapSettings->blocksX = g_game->viewWidth / 32;
+        if (mapSettings->blocksY == 0)
+            mapSettings->blocksY = g_game->viewHeight / 32;
         AllocSortLists(mapSettings);
     }
     if (mapSettings->mapValues != nullptr && mapSettings->iconSet != nullptr)
@@ -984,6 +988,18 @@ void __stdcall FreeMapTileData()
     if (mapSettings->mapValues) {
         GameFreeThunk(mapSettings->mapValues);
         mapSettings->mapValues = nullptr;
+    }
+    if (mapSettings->sortUnits) {
+        GameFreeThunk(mapSettings->sortUnits);
+        mapSettings->sortUnits = nullptr;
+    }
+    if (mapSettings->sortIndices) {
+        GameFreeThunk(mapSettings->sortIndices);
+        mapSettings->sortIndices = nullptr;
+    }
+    if (mapSettings->sortLineCount) {
+        GameFreeThunk(mapSettings->sortLineCount);
+        mapSettings->sortLineCount = nullptr;
     }
 }
 

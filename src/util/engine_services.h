@@ -352,6 +352,7 @@ void __stdcall LoadMapTileData();
 void __stdcall FreeMapTileData();
 void __stdcall EnsureMapTileData();
 void __stdcall EnsureRadarPicture();
+void __stdcall ReleaseRadarPicture();
 void __stdcall ReleaseMapTileData();
 void __stdcall ReleaseWeaponModels();
 struct WeaponDef;

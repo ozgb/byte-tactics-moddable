@@ -3,4 +3,5 @@
 
 void __stdcall BuildRadarPicture();
 void __stdcall InitRadar();
+
 #endif

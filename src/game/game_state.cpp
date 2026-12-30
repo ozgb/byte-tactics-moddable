@@ -649,6 +649,7 @@ void ShutdownIngameSystems()
     g_seams.los_radar->FreeRadar();
     g_seams.los_radar->FreeMapResources();
     ReleaseMapTileData();
+    ReleaseRadarPicture();
     GameFreeThunk((int*)g_game->assemPoints);
     GameFreeThunk((int*)g_game->projected);
     GameFreeThunk((int*)g_game->xform);

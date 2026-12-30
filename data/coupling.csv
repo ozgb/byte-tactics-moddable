@@ -1214,6 +1214,7 @@ game,presentation,call,ReadCameraPosition,1
 game,presentation,call,RefreshBattleRoomRows,1
 game,presentation,call,RefreshSelectionOrders,1
 game,presentation,call,ReleaseMapTileData,1
+game,presentation,call,ReleaseRadarPicture,1
 game,presentation,call,ReleaseWeaponModels,1
 game,presentation,call,RemapPaletteToClosestIndices,1
 game,presentation,call,RenderLayer,2

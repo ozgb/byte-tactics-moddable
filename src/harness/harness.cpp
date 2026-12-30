@@ -4274,6 +4274,17 @@ static void VisitUnitResources()
     EndSection();
 }
 
+static const char* WeaponEntryName(unsigned address)
+{
+    const char* text = (const char*)LoadNativeIfLoadData(address);
+    if ((unsigned)(size_t)text == address) {
+        const void* own = LoadNativeIfRegion(address);
+        if (own != nullptr)
+            return (const char*)own;
+    }
+    return text;
+}
+
 static void VisitWeaponTable(const char* path, unsigned table)
 {
     char field[128];
@@ -4294,7 +4305,7 @@ static void VisitWeaponTable(const char* path, unsigned table)
     for (unsigned k = 0; k < n; k++) {
         unsigned entry = first + k * WEAPON_ENTRY_SIZE;
         FormatPath(field, "%s[%u].name", path, k);
-        VisitString(field, (const char*)LoadNativeIfLoadData(ReadU32At(entry, 0)));
+        VisitString(field, WeaponEntryName(ReadU32At(entry, 0)));
         FormatPath(field, "%s[%u].value", path, k);
         VisitU32(field, ReadU32At(entry, 4));
     }

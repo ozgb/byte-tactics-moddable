@@ -7238,6 +7238,7 @@ WalkFaces,src/harness/replay_objects.cpp,harness,folder:src/harness/,
 WalkFields,src/harness/replay_objects.cpp,harness,folder:src/harness/,
 Walkable,src/harness/replay_objects.cpp,harness,folder:src/harness/,
 WeaponBuildPercent,src/harness/view_fill.cpp,harness,folder:src/harness/,
+WeaponEntryName,src/harness/harness.cpp,harness,folder:src/harness/,
 WeaponSoundIndex,src/weapons/weapon_types.cpp,weapons,file:src/weapons/,
 WeaponsAimScript,src/game/weapons_events.h,game,phase:UpdateAllUnits,game
 WeaponsApply,src/weapons/weapons_apply.cpp,weapons,file:src/weapons/,

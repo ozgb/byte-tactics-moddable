@@ -4279,7 +4279,7 @@ static const char* WeaponEntryName(unsigned address)
     const char* text = (const char*)LoadNativeIfLoadData(address);
     if ((unsigned)(size_t)text == address) {
         const void* own = LoadNativeIfRegion(address);
-        if (own != NULL)
+        if (own != nullptr)
             return (const char*)own;
     }
     return text;

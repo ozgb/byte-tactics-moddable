@@ -858,6 +858,11 @@ def import_thunk(w, group, slot, function):
             w("    if (GlueActive() == nullptr || GlueActive()->world == nullptr)")
             w(f"        return GlueImportError(\"{label}\", \"the world view is not set\");")
         call = f"{target}->{slot.name}({', '.join(names)})"
+        if slot.name not in ("Emit", "BeginSearch", "EndSearch"):
+            w(f"    if (GlueWorldCallRefused(\"{slot.name}\")) {{")
+            w("        a[0].i64 = 0;")
+            w("        return nullptr;")
+            w("    }")
     else:
         call = f"g_seams.{group}->{slot.name}({', '.join(names)})"
     if slot.ret == "void":

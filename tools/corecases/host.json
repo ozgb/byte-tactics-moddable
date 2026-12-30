@@ -1405,5 +1405,47 @@
     "host/pathfinding_terrain.wasm"
    ]
   ]
+ },
+ {
+  "name": "nest_world_view_ok",
+  "calls": [
+   [
+    "nest",
+    "host/nest_world_view.txt",
+    "host/economy_nest.wasm",
+    "14"
+   ]
+  ]
+ },
+ {
+  "name": "nest_world_view_cap",
+  "calls": [
+   [
+    "nest",
+    "host/nest_world_view.txt",
+    "host/economy_nest.wasm",
+    "15"
+   ]
+  ]
+ },
+ {
+  "name": "nest_slot_cap",
+  "calls": [
+   [
+    "nest",
+    "host/nest_world_view.txt",
+    "host/economy_nest.wasm",
+    "16"
+   ]
+  ]
+ },
+ {
+  "name": "engine_fuel_at_load",
+  "calls": [
+   [
+    "fuel",
+    "engine"
+   ]
+  ]
  }
 ]

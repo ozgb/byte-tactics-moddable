@@ -971,5 +971,33 @@
   ],
   "results": [
    ["replay", [["w region [16]00000000000000000000000000000000"], ["i pathworld.TerrainPass MovementClass#2 2 2", "o result 1"], ["i pathworld.TerrainPass MovementClass#2 3 2", "o result 1"], ["i pathworld.TerrainPass MovementClass#2 2 3", "o result 0"], ["i pathworld.TerrainPass MovementClass#2 1 3", "o result 0"], ["i pathworld.TerrainPass MovementClass#2 0 0", "o result 1"], ["i pathworld.TerrainPass MovementClass#2 6 6", "o result 0"], ["i pathworld.TerrainPass MovementClass#2 5 1", "o result 0"], ["i pathworld.TerrainPass MovementClass#2 4 1", "o result 1"], ["i pathworld.TerrainPass MovementClass#2 1 4", "o result 0"], ["i pathworld.TerrainPass MovementClass#2 0 3", "o result 1"], ["i pathworld.TerrainPass MovementClass#2 4 5", "o result 0"], ["i pathworld.TerrainPass MovementClass#2 5 7", "o result 0"], ["i pathworld.TerrainPass MovementClass#2 7 7", "o result 0"], ["i pathworld.TerrainPass MovementClass#2 -1 2", "o result 0"], ["i pathworld.TerrainPass MovementClass#2 2 -1", "o result 0"], ["i pathworld.TerrainPass MovementClass#2 8 3", "o result 0"], ["i pathworld.TerrainPass MovementClass#2 3 6", "o result 0"], ["i pathworld.TerrainPass MovementClass#2 4 4", "o result 0"], ["i pathworld.TerrainPass MovementClass#2 1 1", "o result 1"], ["i pathworld.TerrainPass MovementClass#2 3 3", "o result 1"], ["i pathworld.TerrainPass MovementClass#2 1 5", "o result 1"], ["i pathworld.TerrainPass MovementClass#2 3 4", "o result 1"], ["i pathworld.TerrainPass MovementClass#2 2 5", "o result 1"], ["i pathworld.TerrainPass MovementClass#2 2 2", "o result 1"], ["i pathworld.TerrainPass MovementClass#2 3 2", "o result 1"], ["i pathworld.TerrainPass MovementClass#2 2 3", "o result 0"], ["i pathworld.TerrainPass MovementClass#2 1 3", "o result 0"], ["i pathworld.TerrainPass MovementClass#2 0 0", "o result 1"], ["i pathworld.TerrainPass MovementClass#2 6 6", "o result 0"], ["i pathworld.TerrainPass MovementClass#2 5 1", "o result 0"], ["i pathworld.TerrainPass MovementClass#2 4 1", "o result 1"], ["i pathworld.TerrainPass MovementClass#2 1 4", "o result 0"], ["i pathworld.TerrainPass MovementClass#2 0 3", "o result 1"], ["i pathworld.TerrainPass MovementClass#2 4 5", "o result 0"], ["i pathworld.TerrainPass MovementClass#2 5 7", "o result 0"], ["i pathworld.TerrainPass MovementClass#2 7 7", "o result 0"], ["i pathworld.TerrainPass MovementClass#2 -1 2", "o result 0"], ["i pathworld.TerrainPass MovementClass#2 2 -1", "o result 0"], ["i pathworld.TerrainPass MovementClass#2 8 3", "o result 0"], ["i pathworld.TerrainPass MovementClass#2 3 6", "o result 0"], ["i pathworld.TerrainPass MovementClass#2 4 4", "o result 0"], ["i pathworld.TerrainPass MovementClass#2 1 1", "o result 1"], ["i pathworld.TerrainPass MovementClass#2 3 3", "o result 1"], ["i pathworld.TerrainPass MovementClass#2 1 5", "o result 1"], ["i pathworld.TerrainPass MovementClass#2 3 4", "o result 1"], ["i pathworld.TerrainPass MovementClass#2 2 5", "o result 1"], ["i pathworld.TerrainPass MovementClass#5 2 2", "o result 1"], ["i pathworld.TerrainPass MovementClass#5 3 2", "o result 1"], ["i pathworld.TerrainPass MovementClass#5 2 3", "o result 1"], ["i pathworld.TerrainPass MovementClass#5 1 3", "o result 1"], ["i pathworld.TerrainPass MovementClass#5 0 0", "o result 1"], ["i pathworld.TerrainPass MovementClass#5 6 6", "o result 1"], ["i pathworld.TerrainPass MovementClass#5 5 1", "o result 1"], ["i pathworld.TerrainPass MovementClass#5 4 1", "o result 1"], ["i pathworld.TerrainPass MovementClass#5 1 4", "o result 0"], ["i pathworld.TerrainPass MovementClass#5 0 3", "o result 1"], ["i pathworld.TerrainPass MovementClass#5 4 5", "o result 1"], ["i pathworld.TerrainPass MovementClass#5 5 7", "o result 0"], ["i pathworld.TerrainPass MovementClass#5 7 7", "o result 0"], ["i pathworld.TerrainPass MovementClass#5 -1 2", "o result 0"], ["i pathworld.TerrainPass MovementClass#5 2 -1", "o result 0"], ["i pathworld.TerrainPass MovementClass#5 8 3", "o result 0"], ["i pathworld.TerrainPass MovementClass#5 3 6", "o result 1"], ["i pathworld.TerrainPass MovementClass#5 4 4", "o result 1"], ["i pathworld.TerrainPass MovementClass#5 1 1", "o result 3"], ["i pathworld.TerrainPass MovementClass#5 3 3", "o result 1"], ["i pathworld.TerrainPass MovementClass#5 1 5", "o result 1"], ["i pathworld.TerrainPass MovementClass#5 3 4", "o result 1"], ["i pathworld.TerrainPass MovementClass#5 2 5", "o result 1"]]]
+  ]},
+ {"name": "nest_world_view_ok",
+  "calls": [
+   ["nest", "host/nest_world_view.txt", "host/economy_nest.wasm", "14"]
+  ],
+  "results": [
+   ["nest", [["w region [16]00000000000000000000000000000000"], ["i econworld.Tick", "o result 7"]]]
+  ]},
+ {"name": "nest_world_view_cap",
+  "calls": [
+   ["nest", "host/nest_world_view.txt", "host/economy_nest.wasm", "15"]
+  ],
+  "results": [
+   ["nest", {"error": "glue", "modules": ["economy"], "message": "slot Tick: called past the cap of 16 module calls on the stack: economy.RequestGranted > economy.RequestGranted > economy.RequestGranted > economy.RequestGranted > economy.RequestGranted > economy.RequestGranted > economy.RequestGranted > economy.RequestGranted > economy.RequestGranted > economy.RequestGranted > economy.RequestGranted > economy.RequestGranted > economy.RequestGranted > economy.RequestGranted > economy.RequestGranted > economy.RequestGranted"}]
+  ]},
+ {"name": "nest_slot_cap",
+  "calls": [
+   ["nest", "host/nest_world_view.txt", "host/economy_nest.wasm", "16"]
+  ],
+  "results": [
+   ["nest", {"error": "glue", "modules": ["economy"], "message": "slot RequestGranted: called past the cap of 16 module calls on the stack: economy.RequestGranted > economy.RequestGranted > economy.RequestGranted > economy.RequestGranted > economy.RequestGranted > economy.RequestGranted > economy.RequestGranted > economy.RequestGranted > economy.RequestGranted > economy.RequestGranted > economy.RequestGranted > economy.RequestGranted > economy.RequestGranted > economy.RequestGranted > economy.RequestGranted > economy.RequestGranted"}]
+  ]},
+ {"name": "engine_fuel_at_load",
+  "calls": [
+   ["fuel", "engine"]
+  ],
+  "results": [
+   ["fuel", 9223372036854775807]
   ]}
 ]}

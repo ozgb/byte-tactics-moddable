@@ -11660,6 +11660,7 @@ int SelfTest(const char* file)
 }
 
 FILE* g_coreOut;
+const char* g_coreCall = "replay";
 
 void CoreError(const char* errorClass, const char* text)
 {
@@ -11669,7 +11670,7 @@ void CoreError(const char* errorClass, const char* text)
     if (strcmp(errorClass, "import") == 0 || strcmp(errorClass, "glue") == 0 || strcmp(errorClass, "fatal") == 0) {
         if (strcmp(errorClass, "import") == 0)
             text = ReplayWasmRefusal(text);
-        fprintf(g_coreOut, "replay\t{\"error\": \"%s\", \"modules\": [\"%s\"], \"message\": \"", errorClass, subsystem);
+        fprintf(g_coreOut, "%s\t{\"error\": \"%s\", \"modules\": [\"%s\"], \"message\": \"", g_coreCall, errorClass, subsystem);
         for (const char* p = text; *p != '\0' && *p != '\r' && *p != '\n'; p++) {
             unsigned char c = (unsigned char)*p;
             if (c == '"' || c == '\\')
@@ -11683,7 +11684,7 @@ void CoreError(const char* errorClass, const char* text)
         fclose(g_coreOut);
         exit(0);
     }
-    fprintf(g_coreOut, "replay\t{\"error\": \"%s\", \"modules\": [\"%s\"]}\n", errorClass, subsystem);
+    fprintf(g_coreOut, "%s\t{\"error\": \"%s\", \"modules\": [\"%s\"]}\n", g_coreCall, errorClass, subsystem);
     fclose(g_coreOut);
     exit(0);
 }
@@ -11710,6 +11711,26 @@ const char* CoreSubsystem(const char* recording)
     return subsystem;
 }
 
+int g_coreNestLeft;
+
+void CoreNestHook(int module)
+{
+    (void)module;
+    if (g_coreNestLeft <= 0)
+        return;
+    int depth = --g_coreNestLeft;
+    GlueModule* glue = GlueActive();
+    for (unsigned i = 0; i < glue->def->slotCount; i++) {
+        if (strcmp(glue->def->slots[i], "RequestGranted") == 0) {
+            wasmtime_val_raw_t a[2];
+            a[0].i32 = 0;
+            a[1].i32 = depth;
+            GlueCall(glue, i, a, 2);
+            return;
+        }
+    }
+}
+
 int CoreHost(const char* callsPath, const char* outPath)
 {
     FILE* calls = fopen(callsPath, "rb");
@@ -11724,6 +11745,7 @@ int CoreHost(const char* callsPath, const char* outPath)
     }
     const char* fault = getenv("BT_CORE_FAULT");
     g_core = true;
+    GlueWorldCallsCount(true);
     g_coreFault = fault != nullptr && strcmp(fault, "host_write") == 0;
     g_coreNoSeal = fault != nullptr && strcmp(fault, "host_seal") == 0;
     ReplayWasmNoBudgets();
@@ -11738,7 +11760,15 @@ int CoreHost(const char* callsPath, const char* outPath)
             continue;
         char* recording = strchr(line, '\t');
         char* module = recording == nullptr ? nullptr : strchr(recording + 1, '\t');
-        if (strncmp(line, "replay\t", 7) != 0 || module == nullptr) {
+        if (strcmp(line, "fuel\tengine") == 0) {
+            fprintf(g_coreOut, "fuel\t9223372036854775807\n");
+            fflush(g_coreOut);
+            continue;
+        }
+        bool nest = strncmp(line, "nest\t", 5) == 0;
+        g_coreCall = nest ? "nest" : "replay";
+        g_deliverHook = nest ? CoreNestHook : nullptr;
+        if ((!nest && strncmp(line, "replay\t", 7) != 0) || module == nullptr) {
             printf("FAIL: not a replay call: %s\n", line);
             return 2;
         }
@@ -11765,6 +11795,20 @@ int CoreHost(const char* callsPath, const char* outPath)
             g_coreSearchSteps = (unsigned)value;
         }
         g_coreBlockBytes = 0;
+        if (nest) {
+            char* end = nullptr;
+            char* digits = block == nullptr ? nullptr : block + 1;
+            unsigned long levels = digits == nullptr ? 0 : strtoul(digits, &end, 10);
+            if (digits == nullptr || end == digits || *end != '\0' || levels > 64) {
+                printf("FAIL: not a nesting depth: %s\n", digits == nullptr ? "" : digits);
+                return 2;
+            }
+            g_coreNestLeft = (int)levels;
+            *block = '\0';
+            block = nullptr;
+            files = nullptr;
+            steps = nullptr;
+        }
         if (block != nullptr) {
             *block++ = '\0';
             char* end = nullptr;
@@ -11795,7 +11839,7 @@ int CoreHost(const char* callsPath, const char* outPath)
         ReplayFile(recording, out);
         if (files != nullptr)
             ReplayGameDirLeave();
-        fprintf(g_coreOut, "replay\t[%s]\n", out.core.Data());
+        fprintf(g_coreOut, "%s\t[%s]\n", g_coreCall, out.core.Data());
         fflush(g_coreOut);
     }
     fclose(g_coreOut);

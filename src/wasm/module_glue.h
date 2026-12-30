@@ -134,6 +134,8 @@ const char* GlueOutRecordPointer(const char* import, void* record, unsigned offs
         return GlueImportError(import, "pointer argument " #slot " is outside the module memory")
 
 bool GlueRoomInMemory(unsigned address, unsigned size);
+void GlueWorldCallsCount(bool on);
+bool GlueWorldCallRefused(const char* slotName);
 
 #define GLUE_NEED_ROOM(import, slot, size) \
     if (!GlueRoomInMemory((unsigned)a[slot].i32, (unsigned)(size))) \

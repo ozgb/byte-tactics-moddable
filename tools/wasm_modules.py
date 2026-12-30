@@ -11,6 +11,7 @@
     uv run tools/wasm_modules.py fatal     # make an import end the game, and check the exit comes after the call
     uv run tools/wasm_modules.py glue-fatal [--exe EXE] [--game-dir DIR]   # the same through the real glue, under Wine
     uv run tools/wasm_modules.py write-check [--exe EXE] [--game-dir DIR]  # a module writing a GAF frame ends the game, under Wine
+    uv run tools/wasm_modules.py statics-bracket [--exe EXE] [--game-dir DIR]  # a static changed in a reload bracket is retaken, one changed in a tick ends the game, under Wine
 
 Both fixtures use the fixed-base convention (#562): each imports env.memory and
 env.__indirect_function_table, is linked with its own --global-base and --table-base
@@ -222,11 +223,11 @@ def build():
     write_game_manifest(with_majors(game, header_majors()))
 
 
-def build_variant(defines, name):
+def build_variant(defines, name, module="wind_meteors"):
     game = game_manifest()
     check_tools_game(game)
     for entry in game["modules"]:
-        if entry["name"] == "wind_meteors":
+        if entry["name"] == module:
             build_game_module(entry, game, defines, name)
 
 
@@ -1629,6 +1630,67 @@ def run_write_check(exe, game_dir):
     return 0
 
 
+STATICS_MESSAGE = "kept state between ticks: its statics changed at tick"
+STATICS_SCENARIO = os.path.join(ROOT, "reference", "scenarios", "console-sight.txt")
+
+
+def play_variant(exe, game_dir, module, defines, name):
+    """Play console-sight in test mode with the module's variant built with the defines in place of its .wasm; returns (exit codes, log, kept run directory)."""
+    source = os.path.dirname(exe)
+    build_variant(defines, name, module)
+    scratch = os.path.join(ROOT, "build", "scratch", name)
+    shutil.rmtree(scratch, ignore_errors=True)
+    os.makedirs(scratch)
+    for entry in os.listdir(source):
+        if entry == os.path.basename(exe) or entry in ("modules.json", "CMakeCache.txt", "commit.txt") or entry.endswith((".dll", ".wasm")):
+            shutil.copy2(os.path.join(source, entry), os.path.join(scratch, entry))
+    shutil.copy2(os.path.join(OUT, name + ".wasm"), os.path.join(scratch, module + ".wasm"))
+    cmd = [sys.executable, os.path.join(ROOT, "tools", "playtest.py"), "--exe", os.path.join(scratch, os.path.basename(exe)),
+           "--testmode", STATICS_SCENARIO, "--testmode-timeout", "180"]
+    if game_dir:
+        cmd += ["--game-dir", game_dir]
+    done = subprocess.run(cmd, capture_output=True, text=True)
+    found = re.search(r"^logs and screenshots: (.+)/$", done.stdout, re.M)
+    if not found:
+        sys.exit(f"FAIL: playtest.py gave no run directory (exit {done.returncode}):\n{done.stdout}{done.stderr}")
+    session = os.path.join(ROOT, found.group(1))
+    runs = [d for d in os.listdir(session) if os.path.isdir(os.path.join(session, d))]
+    if len(runs) != 1:
+        sys.exit(f"FAIL: expected one run in {session}, found {runs}")
+    run = os.path.join(session, runs[0])
+    with open(os.path.join(run, "result.json")) as f:
+        result = json.load(f)
+    log_path = os.path.join(run, "wine.log")
+    log = open(log_path, errors="replace").read() if os.path.exists(log_path) else ""
+    return result["exit_codes"], log, run, session, scratch
+
+
+def run_statics_bracket(exe, game_dir):
+    """Run the exe with an ai variant that changes a static in a reload bracket (the game must end at its stored tick) and one that changes a static in a tick (the game must end with exit code 2 and the hidden state message)."""
+    exe = os.path.abspath(exe)
+    if not os.path.exists(exe):
+        print(f"FAIL: {exe} is missing: build it first")
+        return 1
+    for name in ("wasmtime_host.dll", "modules.json", "ai.wasm"):
+        if not os.path.exists(os.path.join(os.path.dirname(exe), name)):
+            print(f"FAIL: {name} is missing next to {exe}: cmake --build build/modern --target wasm_runtime")
+            return 1
+    codes, log, run, session, scratch = play_variant(exe, game_dir, "ai", ["BT_STATICS_RELOAD=1"], "ai_statics_reload")
+    if codes != [0] or STATICS_MESSAGE in log:
+        print(f"FAIL: a static changed in a reload bracket: exit codes {codes}, expected [0] and no {STATICS_MESSAGE!r} (kept: {run})")
+        return 1
+    shutil.rmtree(session)
+    shutil.rmtree(scratch)
+    codes, log, run, session, scratch = play_variant(exe, game_dir, "ai", ["BT_STATICS_TICK=1"], "ai_statics_tick")
+    if codes != [2] or STATICS_MESSAGE not in log:
+        print(f"FAIL: a static changed in a tick: exit codes {codes}, expected [2] and {STATICS_MESSAGE!r} (kept: {run})")
+        return 1
+    shutil.rmtree(session)
+    shutil.rmtree(scratch)
+    print(f"statics-bracket: a static changed in a reload bracket ends at the stored tick; one changed in a tick exits 2 with {STATICS_MESSAGE!r}, ok")
+    return 0
+
+
 def run_under_wasmtime(command):
     try:
         import wasmtime
@@ -1667,7 +1729,7 @@ def check():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("command", choices=["build", "build-variant", "check", "check-module", "imports", "statics", "adapters", "fatal", "glue-fatal", "write-check", "runtime"])
+    parser.add_argument("command", choices=["build", "build-variant", "check", "check-module", "imports", "statics", "adapters", "fatal", "glue-fatal", "write-check", "statics-bracket", "runtime"])
     parser.add_argument("module", nargs="?", help="check-module: the .wasm file to check; runtime: the directory to copy into")
     parser.add_argument("--exe", default=os.path.join(ROOT, "build", "modern", "TotalA.exe"), help="glue-fatal: the exe to run")
     parser.add_argument("--define", action="append", default=[], help="build-variant: NAME=VALUE for the wind_meteors compile")
@@ -1680,6 +1742,8 @@ def main():
         return run_glue_fatal(args.exe, args.game_dir)
     if args.command == "write-check":
         return run_write_check(args.exe, args.game_dir)
+    if args.command == "statics-bracket":
+        return run_statics_bracket(args.exe, args.game_dir)
     if args.command == "check-module":
         if not args.module or not args.name:
             print("check-module: needs a .wasm file and --name SUBSYSTEM", file=sys.stderr)

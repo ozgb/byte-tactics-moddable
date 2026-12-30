@@ -48,6 +48,7 @@ unsigned s_allocationCount;
 unsigned s_allocationCapacity;
 unsigned s_allocationsSealed;
 int s_loadDepth;
+int s_bracketClosed;
 
 unsigned char* s_region;
 unsigned s_base;
@@ -356,6 +357,7 @@ void __cdecl LoadDataAttach(unsigned char* native, unsigned base, unsigned size,
     s_allocationCount = 0;
     s_allocationsSealed = 0;
     s_loadDepth = 0;
+    s_bracketClosed = 0;
 }
 
 void __cdecl LoadDataWriteClassWords(const unsigned* words, unsigned count)
@@ -728,6 +730,14 @@ void __cdecl LoadDataCheck(unsigned tick)
     }
 }
 
+int __cdecl LoadDataTakeBracketClosed(void)
+{
+    Locked locked;
+    int closed = s_bracketClosed;
+    s_bracketClosed = 0;
+    return closed;
+}
+
 void __cdecl LoadDataBegin(void)
 {
     Locked locked;
@@ -791,6 +801,8 @@ void __cdecl LoadDataEnd(void)
     if (s_loadDepth == 0)
         return;
     s_loadDepth--;
+    if (s_loadDepth == 0)
+        s_bracketClosed = 1;
     if (s_loadDepth > 0 || s_region == nullptr)
         return;
     for (unsigned i = 0; i < s_allocationCount; i++)

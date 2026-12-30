@@ -735,6 +735,7 @@ The key is looked up before the key lock and again after it, so a run that waite
 `uv run tools/wasm_modules.py glue-fatal --game-dir ~/.ta` (Wine only, not in CI) runs the exe on a bogus `meteor.tdf` and checks that the module's `FatalError` ends the game with exit code 2 after `wl_call` returned.
 
 `uv run tools/wasm_modules.py write-check --game-dir ~/.ta` (Wine only, not in CI) runs the exe with a wind_meteors variant (`BT_WRITE_CHECK`) that writes a byte of a load data frame every tick, and checks that `LoadDataCheck` ends the game with exit code 2 and `load_data: the load data changed at tick`.
+`uv run tools/wasm_modules.py statics-bracket --game-dir ~/.ta` (Wine only, not in CI) runs the exe with an ai variant (`BT_STATICS_RELOAD`) that changes a static in `LoadProfiles`, which `console-sight` calls in a reload bracket at tick 110, and checks that the game ends at its stored tick; then with a variant (`BT_STATICS_TICK`) that changes a static in every `UpdatePlayerAI`, and checks that the game exits 2 with `kept state between ticks`.
 `--check` without `--exe` is an error, since `moddable` does not build the
 reference. Add `--game-dir <dir>` when the game is not in a Steam directory.
 

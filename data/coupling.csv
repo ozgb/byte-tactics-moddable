@@ -4256,6 +4256,7 @@ platform,game,call,LoadDataAttach,1
 platform,game,call,LoadDataCheck,1
 platform,game,call,LoadDataMirror,1
 platform,game,call,LoadDataRegisterCob,1
+platform,game,call,LoadDataTakeBracketClosed,1
 platform,game,call,LoadDataUnregister,1
 platform,game,call,LoadDataWriteClassWords,1
 platform,game,call,LoadGetGafFrame,1

@@ -250,7 +250,12 @@ extern "C" {
 EXPORT("Apply") int export_Apply(const AiEventHeader* event, unsigned int size) { return AiApply(event, size); }
 EXPORT("CreatePlayerAI") void export_CreatePlayerAI(int player) { CreatePlayerAI(player); }
 EXPORT("DestroyPlayerAI") void export_DestroyPlayerAI(int player) { DestroyPlayerAI(player); }
+#ifdef BT_STATICS_TICK
+static volatile int s_tickCount;
+EXPORT("UpdatePlayerAI") void export_UpdatePlayerAI(int player) { s_tickCount = s_tickCount + 1; UpdatePlayerAI(player); }
+#else
 EXPORT("UpdatePlayerAI") void export_UpdatePlayerAI(int player) { UpdatePlayerAI(player); }
+#endif
 EXPORT("RebuildFeatureCells") void export_RebuildFeatureCells(int player) { RebuildFeatureCells(player); }
 EXPORT("ParseDownloadableAiWeightScripts") void export_ParseDownloadableAiWeightScripts(int player) { ParseDownloadableAiWeightScripts(player); }
 EXPORT("ReparseAiWeightScriptsIfLimitNotSticky") void export_ReparseAiWeightScriptsIfLimitNotSticky(int player) { ReparseAiWeightScriptsIfLimitNotSticky(player); }
@@ -259,5 +264,10 @@ EXPORT("FreeSquads") void export_FreeSquads(Player* owner) { FreeSquads(owner); 
 EXPORT("UpdateSquads") void export_UpdateSquads(int player) { AiUpdateSquads(player); }
 EXPORT("CreateSquadManager") void export_CreateSquadManager(Player* player) { AiCreateSquadManager(player); }
 EXPORT("FreeSquadManager") void export_FreeSquadManager(Player* player) { AiFreeSquadManager(player); }
+#ifdef BT_STATICS_RELOAD
+static volatile int s_reloadCount;
+EXPORT("LoadProfiles") void export_LoadProfiles(void) { s_reloadCount = s_reloadCount + 1; LoadAIProfiles(); }
+#else
 EXPORT("LoadProfiles") void export_LoadProfiles(void) { LoadAIProfiles(); }
+#endif
 }

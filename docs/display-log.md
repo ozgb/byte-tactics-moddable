@@ -78,7 +78,7 @@ and end with a newline.
 `displaylist.txt` starts with the line `bt-display 1.2`, the format version (1.1 added the
 `picture` lines, the `pixels` kind and the fields of a `model` that select how it is drawn,
 and a reader of 1 reads 1.1 by skipping the `picture` lines; 1.2 names each live surface
-apart from the others and writes `#` in a name as `%23`). Each frame it holds is a frame
+apart from the others, and a name is escaped as "Names" says, so a `#` in one is `%23` and a `,` is `%2C`). Each frame it holds is a frame
 line, a `picture` line for each picture of the frame's items that the list has not yet
 given, one line for each item in the order the presentation drew them, and a cursor line:
 
@@ -125,7 +125,10 @@ When the display shows no cursor the line is `cursor - - -`.
 
 A **name** is written with every byte below 0x21 or above 0x7e, and every `%`, `,` and `#`,
 replaced by `%` and two uppercase hexadecimal digits (a space is `%20`). An empty name is
-`-`, and a name that is the one character `-` is written `%2D`.
+`-`, and a name that is the one character `-` is written `%2D`. Only the characters of a name are escaped: the
+separators of a form below (the `:` between a picture's parts, the `,` between its offsets, the `#` before a
+`shard` face's colour, the commas and numbers of a `quad`'s corners and a `model`'s `light`) are written bare
+and are not part of a name.
 
 - A **picture** loaded from a GAF file is `<file>:<entry>:<frame>`: the file's path in the
   game's archives in lower case with `/` between directories, as the game loaded it

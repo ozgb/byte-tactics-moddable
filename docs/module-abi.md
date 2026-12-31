@@ -547,7 +547,11 @@ them at start-up (section 13). When a manifest has more than one fault, the load
 - A module that does not compile, or does not instantiate: an import the host did not define, an
   import whose type differs from the host's (the host's types are `i` for i32, `f` for f32 and `d` for f64),
   an import of the memory or table with a minimum above the real size or a maximum below it, or a trap in its
-  start function.
+  start function. The reference loader compiles with WebAssembly's default features, minus atomics and threads: a module that uses an
+  atomic instruction (the prefix 0xfe), alone or with a shared memory, does not compile, whatever else it holds, so it is class
+  `compile`, never `nan_unwrapped`, even when it also has an unwrapped float operation. A module with sign extension, saturating
+  conversions, bulk memory, reference types, multi-value, tail calls, exceptions, memory64, multiple memories, extended constants,
+  function references, garbage collection or integer vector code compiles (and then meets the check of section 3.3).
 - A name in `exports` that is not a function export, or a name in `data` that is not an i32 global
   export.
 - A function export whose type is not the entry's: an entry's `slots` gives the parameter and result kinds of each slot

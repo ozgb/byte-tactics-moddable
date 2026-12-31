@@ -2049,5 +2049,313 @@
   ],
   "results": [
    ["manifest", {"error": "manifest", "modules": []}]
+  ]},
+ {"name": "feature_atomics",
+  "calls": [
+   ["manifest", "loader/nan_any.json"],
+   ["memory"],
+   ["load", "a", "loader/feature_atomics.wasm"]
+  ],
+  "results": [
+   ["manifest", null],
+   ["memory", null],
+   ["load", {"error": "compile", "modules": ["a"]}]
+  ]},
+ {"name": "feature_atomics_float",
+  "calls": [
+   ["manifest", "loader/nan_any.json"],
+   ["memory"],
+   ["load", "a", "loader/nan_raw_feature_atomics.wasm"]
+  ],
+  "results": [
+   ["manifest", null],
+   ["memory", null],
+   ["load", {"error": "compile", "modules": ["a"]}]
+  ]},
+ {"name": "feature_bulk_memory",
+  "calls": [
+   ["manifest", "loader/nan_any.json"],
+   ["memory"],
+   ["load", "a", "loader/feature_bulk_memory.wasm"]
+  ],
+  "results": [
+   ["manifest", null],
+   ["memory", null],
+   ["load", null]
+  ]},
+ {"name": "feature_bulk_memory_float",
+  "calls": [
+   ["manifest", "loader/nan_any.json"],
+   ["memory"],
+   ["load", "a", "loader/nan_raw_feature_bulk_memory.wasm"]
+  ],
+  "results": [
+   ["manifest", null],
+   ["memory", null],
+   ["load", {"error": "nan_unwrapped", "modules": ["a"]}]
+  ]},
+ {"name": "feature_reference_types",
+  "calls": [
+   ["manifest", "loader/nan_any.json"],
+   ["memory"],
+   ["load", "a", "loader/feature_reference_types.wasm"]
+  ],
+  "results": [
+   ["manifest", null],
+   ["memory", null],
+   ["load", null]
+  ]},
+ {"name": "feature_reference_types_float",
+  "calls": [
+   ["manifest", "loader/nan_any.json"],
+   ["memory"],
+   ["load", "a", "loader/nan_raw_feature_reference_types.wasm"]
+  ],
+  "results": [
+   ["manifest", null],
+   ["memory", null],
+   ["load", {"error": "nan_unwrapped", "modules": ["a"]}]
+  ]},
+ {"name": "feature_multi_value",
+  "calls": [
+   ["manifest", "loader/nan_any.json"],
+   ["memory"],
+   ["load", "a", "loader/feature_multi_value.wasm"]
+  ],
+  "results": [
+   ["manifest", null],
+   ["memory", null],
+   ["load", null]
+  ]},
+ {"name": "feature_multi_value_float",
+  "calls": [
+   ["manifest", "loader/nan_any.json"],
+   ["memory"],
+   ["load", "a", "loader/nan_raw_feature_multi_value.wasm"]
+  ],
+  "results": [
+   ["manifest", null],
+   ["memory", null],
+   ["load", {"error": "nan_unwrapped", "modules": ["a"]}]
+  ]},
+ {"name": "feature_sign_extension",
+  "calls": [
+   ["manifest", "loader/nan_any.json"],
+   ["memory"],
+   ["load", "a", "loader/feature_sign_extension.wasm"]
+  ],
+  "results": [
+   ["manifest", null],
+   ["memory", null],
+   ["load", null]
+  ]},
+ {"name": "feature_sign_extension_float",
+  "calls": [
+   ["manifest", "loader/nan_any.json"],
+   ["memory"],
+   ["load", "a", "loader/nan_raw_feature_sign_extension.wasm"]
+  ],
+  "results": [
+   ["manifest", null],
+   ["memory", null],
+   ["load", {"error": "nan_unwrapped", "modules": ["a"]}]
+  ]},
+ {"name": "feature_saturating_conversions",
+  "calls": [
+   ["manifest", "loader/nan_any.json"],
+   ["memory"],
+   ["load", "a", "loader/feature_saturating_conversions.wasm"]
+  ],
+  "results": [
+   ["manifest", null],
+   ["memory", null],
+   ["load", null]
+  ]},
+ {"name": "feature_saturating_conversions_float",
+  "calls": [
+   ["manifest", "loader/nan_any.json"],
+   ["memory"],
+   ["load", "a", "loader/nan_raw_feature_saturating_conversions.wasm"]
+  ],
+  "results": [
+   ["manifest", null],
+   ["memory", null],
+   ["load", {"error": "nan_unwrapped", "modules": ["a"]}]
+  ]},
+ {"name": "feature_tail_calls",
+  "calls": [
+   ["manifest", "loader/nan_any.json"],
+   ["memory"],
+   ["load", "a", "loader/feature_tail_calls.wasm"]
+  ],
+  "results": [
+   ["manifest", null],
+   ["memory", null],
+   ["load", null]
+  ]},
+ {"name": "feature_tail_calls_float",
+  "calls": [
+   ["manifest", "loader/nan_any.json"],
+   ["memory"],
+   ["load", "a", "loader/nan_raw_feature_tail_calls.wasm"]
+  ],
+  "results": [
+   ["manifest", null],
+   ["memory", null],
+   ["load", {"error": "nan_unwrapped", "modules": ["a"]}]
+  ]},
+ {"name": "feature_threads",
+  "calls": [
+   ["manifest", "loader/nan_any.json"],
+   ["memory"],
+   ["load", "a", "loader/feature_threads.wasm"]
+  ],
+  "results": [
+   ["manifest", null],
+   ["memory", null],
+   ["load", {"error": "compile", "modules": ["a"]}]
+  ]},
+ {"name": "feature_threads_float",
+  "calls": [
+   ["manifest", "loader/nan_any.json"],
+   ["memory"],
+   ["load", "a", "loader/nan_raw_feature_threads.wasm"]
+  ],
+  "results": [
+   ["manifest", null],
+   ["memory", null],
+   ["load", {"error": "compile", "modules": ["a"]}]
+  ]},
+ {"name": "feature_exceptions",
+  "calls": [
+   ["manifest", "loader/nan_any.json"],
+   ["memory"],
+   ["load", "a", "loader/feature_exceptions.wasm"]
+  ],
+  "results": [
+   ["manifest", null],
+   ["memory", null],
+   ["load", null]
+  ]},
+ {"name": "feature_exceptions_float",
+  "calls": [
+   ["manifest", "loader/nan_any.json"],
+   ["memory"],
+   ["load", "a", "loader/nan_raw_feature_exceptions.wasm"]
+  ],
+  "results": [
+   ["manifest", null],
+   ["memory", null],
+   ["load", {"error": "nan_unwrapped", "modules": ["a"]}]
+  ]},
+ {"name": "feature_memory64",
+  "calls": [
+   ["manifest", "loader/nan_any.json"],
+   ["memory"],
+   ["load", "a", "loader/feature_memory64.wasm"]
+  ],
+  "results": [
+   ["manifest", null],
+   ["memory", null],
+   ["load", null]
+  ]},
+ {"name": "feature_memory64_float",
+  "calls": [
+   ["manifest", "loader/nan_any.json"],
+   ["memory"],
+   ["load", "a", "loader/nan_raw_feature_memory64.wasm"]
+  ],
+  "results": [
+   ["manifest", null],
+   ["memory", null],
+   ["load", {"error": "nan_unwrapped", "modules": ["a"]}]
+  ]},
+ {"name": "feature_gc",
+  "calls": [
+   ["manifest", "loader/nan_any.json"],
+   ["memory"],
+   ["load", "a", "loader/feature_gc.wasm"]
+  ],
+  "results": [
+   ["manifest", null],
+   ["memory", null],
+   ["load", null]
+  ]},
+ {"name": "feature_gc_float",
+  "calls": [
+   ["manifest", "loader/nan_any.json"],
+   ["memory"],
+   ["load", "a", "loader/nan_raw_feature_gc.wasm"]
+  ],
+  "results": [
+   ["manifest", null],
+   ["memory", null],
+   ["load", {"error": "nan_unwrapped", "modules": ["a"]}]
+  ]},
+ {"name": "feature_multi_memory",
+  "calls": [
+   ["manifest", "loader/nan_any.json"],
+   ["memory"],
+   ["load", "a", "loader/feature_multi_memory.wasm"]
+  ],
+  "results": [
+   ["manifest", null],
+   ["memory", null],
+   ["load", null]
+  ]},
+ {"name": "feature_multi_memory_float",
+  "calls": [
+   ["manifest", "loader/nan_any.json"],
+   ["memory"],
+   ["load", "a", "loader/nan_raw_feature_multi_memory.wasm"]
+  ],
+  "results": [
+   ["manifest", null],
+   ["memory", null],
+   ["load", {"error": "nan_unwrapped", "modules": ["a"]}]
+  ]},
+ {"name": "feature_extended_const",
+  "calls": [
+   ["manifest", "loader/nan_any.json"],
+   ["memory"],
+   ["load", "a", "loader/feature_extended_const.wasm"]
+  ],
+  "results": [
+   ["manifest", null],
+   ["memory", null],
+   ["load", null]
+  ]},
+ {"name": "feature_extended_const_float",
+  "calls": [
+   ["manifest", "loader/nan_any.json"],
+   ["memory"],
+   ["load", "a", "loader/nan_raw_feature_extended_const.wasm"]
+  ],
+  "results": [
+   ["manifest", null],
+   ["memory", null],
+   ["load", {"error": "nan_unwrapped", "modules": ["a"]}]
+  ]},
+ {"name": "feature_function_references",
+  "calls": [
+   ["manifest", "loader/nan_any.json"],
+   ["memory"],
+   ["load", "a", "loader/feature_function_references.wasm"]
+  ],
+  "results": [
+   ["manifest", null],
+   ["memory", null],
+   ["load", null]
+  ]},
+ {"name": "feature_function_references_float",
+  "calls": [
+   ["manifest", "loader/nan_any.json"],
+   ["memory"],
+   ["load", "a", "loader/nan_raw_feature_function_references.wasm"]
+  ],
+  "results": [
+   ["manifest", null],
+   ["memory", null],
+   ["load", {"error": "nan_unwrapped", "modules": ["a"]}]
   ]}
 ]}

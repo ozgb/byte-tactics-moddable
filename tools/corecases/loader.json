@@ -3453,5 +3453,481 @@
     "loader/table_over.json"
    ]
   ]
+ },
+ {
+  "name": "feature_atomics",
+  "calls": [
+   [
+    "manifest",
+    "loader/nan_any.json"
+   ],
+   [
+    "memory"
+   ],
+   [
+    "load",
+    "a",
+    "loader/feature_atomics.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "feature_atomics_float",
+  "calls": [
+   [
+    "manifest",
+    "loader/nan_any.json"
+   ],
+   [
+    "memory"
+   ],
+   [
+    "load",
+    "a",
+    "loader/nan_raw_feature_atomics.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "feature_bulk_memory",
+  "calls": [
+   [
+    "manifest",
+    "loader/nan_any.json"
+   ],
+   [
+    "memory"
+   ],
+   [
+    "load",
+    "a",
+    "loader/feature_bulk_memory.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "feature_bulk_memory_float",
+  "calls": [
+   [
+    "manifest",
+    "loader/nan_any.json"
+   ],
+   [
+    "memory"
+   ],
+   [
+    "load",
+    "a",
+    "loader/nan_raw_feature_bulk_memory.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "feature_reference_types",
+  "calls": [
+   [
+    "manifest",
+    "loader/nan_any.json"
+   ],
+   [
+    "memory"
+   ],
+   [
+    "load",
+    "a",
+    "loader/feature_reference_types.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "feature_reference_types_float",
+  "calls": [
+   [
+    "manifest",
+    "loader/nan_any.json"
+   ],
+   [
+    "memory"
+   ],
+   [
+    "load",
+    "a",
+    "loader/nan_raw_feature_reference_types.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "feature_multi_value",
+  "calls": [
+   [
+    "manifest",
+    "loader/nan_any.json"
+   ],
+   [
+    "memory"
+   ],
+   [
+    "load",
+    "a",
+    "loader/feature_multi_value.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "feature_multi_value_float",
+  "calls": [
+   [
+    "manifest",
+    "loader/nan_any.json"
+   ],
+   [
+    "memory"
+   ],
+   [
+    "load",
+    "a",
+    "loader/nan_raw_feature_multi_value.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "feature_sign_extension",
+  "calls": [
+   [
+    "manifest",
+    "loader/nan_any.json"
+   ],
+   [
+    "memory"
+   ],
+   [
+    "load",
+    "a",
+    "loader/feature_sign_extension.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "feature_sign_extension_float",
+  "calls": [
+   [
+    "manifest",
+    "loader/nan_any.json"
+   ],
+   [
+    "memory"
+   ],
+   [
+    "load",
+    "a",
+    "loader/nan_raw_feature_sign_extension.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "feature_saturating_conversions",
+  "calls": [
+   [
+    "manifest",
+    "loader/nan_any.json"
+   ],
+   [
+    "memory"
+   ],
+   [
+    "load",
+    "a",
+    "loader/feature_saturating_conversions.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "feature_saturating_conversions_float",
+  "calls": [
+   [
+    "manifest",
+    "loader/nan_any.json"
+   ],
+   [
+    "memory"
+   ],
+   [
+    "load",
+    "a",
+    "loader/nan_raw_feature_saturating_conversions.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "feature_tail_calls",
+  "calls": [
+   [
+    "manifest",
+    "loader/nan_any.json"
+   ],
+   [
+    "memory"
+   ],
+   [
+    "load",
+    "a",
+    "loader/feature_tail_calls.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "feature_tail_calls_float",
+  "calls": [
+   [
+    "manifest",
+    "loader/nan_any.json"
+   ],
+   [
+    "memory"
+   ],
+   [
+    "load",
+    "a",
+    "loader/nan_raw_feature_tail_calls.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "feature_threads",
+  "calls": [
+   [
+    "manifest",
+    "loader/nan_any.json"
+   ],
+   [
+    "memory"
+   ],
+   [
+    "load",
+    "a",
+    "loader/feature_threads.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "feature_threads_float",
+  "calls": [
+   [
+    "manifest",
+    "loader/nan_any.json"
+   ],
+   [
+    "memory"
+   ],
+   [
+    "load",
+    "a",
+    "loader/nan_raw_feature_threads.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "feature_exceptions",
+  "calls": [
+   [
+    "manifest",
+    "loader/nan_any.json"
+   ],
+   [
+    "memory"
+   ],
+   [
+    "load",
+    "a",
+    "loader/feature_exceptions.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "feature_exceptions_float",
+  "calls": [
+   [
+    "manifest",
+    "loader/nan_any.json"
+   ],
+   [
+    "memory"
+   ],
+   [
+    "load",
+    "a",
+    "loader/nan_raw_feature_exceptions.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "feature_memory64",
+  "calls": [
+   [
+    "manifest",
+    "loader/nan_any.json"
+   ],
+   [
+    "memory"
+   ],
+   [
+    "load",
+    "a",
+    "loader/feature_memory64.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "feature_memory64_float",
+  "calls": [
+   [
+    "manifest",
+    "loader/nan_any.json"
+   ],
+   [
+    "memory"
+   ],
+   [
+    "load",
+    "a",
+    "loader/nan_raw_feature_memory64.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "feature_gc",
+  "calls": [
+   [
+    "manifest",
+    "loader/nan_any.json"
+   ],
+   [
+    "memory"
+   ],
+   [
+    "load",
+    "a",
+    "loader/feature_gc.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "feature_gc_float",
+  "calls": [
+   [
+    "manifest",
+    "loader/nan_any.json"
+   ],
+   [
+    "memory"
+   ],
+   [
+    "load",
+    "a",
+    "loader/nan_raw_feature_gc.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "feature_multi_memory",
+  "calls": [
+   [
+    "manifest",
+    "loader/nan_any.json"
+   ],
+   [
+    "memory"
+   ],
+   [
+    "load",
+    "a",
+    "loader/feature_multi_memory.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "feature_multi_memory_float",
+  "calls": [
+   [
+    "manifest",
+    "loader/nan_any.json"
+   ],
+   [
+    "memory"
+   ],
+   [
+    "load",
+    "a",
+    "loader/nan_raw_feature_multi_memory.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "feature_extended_const",
+  "calls": [
+   [
+    "manifest",
+    "loader/nan_any.json"
+   ],
+   [
+    "memory"
+   ],
+   [
+    "load",
+    "a",
+    "loader/feature_extended_const.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "feature_extended_const_float",
+  "calls": [
+   [
+    "manifest",
+    "loader/nan_any.json"
+   ],
+   [
+    "memory"
+   ],
+   [
+    "load",
+    "a",
+    "loader/nan_raw_feature_extended_const.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "feature_function_references",
+  "calls": [
+   [
+    "manifest",
+    "loader/nan_any.json"
+   ],
+   [
+    "memory"
+   ],
+   [
+    "load",
+    "a",
+    "loader/feature_function_references.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "feature_function_references_float",
+  "calls": [
+   [
+    "manifest",
+    "loader/nan_any.json"
+   ],
+   [
+    "memory"
+   ],
+   [
+    "load",
+    "a",
+    "loader/nan_raw_feature_function_references.wasm"
+   ]
+  ]
  }
 ]

@@ -477,6 +477,8 @@ IMPORT(SimReallocImport)
 
 IMPORT(RecordSimEventImport)
 {
+    if (a[3].i32 < 0)
+        return nullptr;
     unsigned count = (unsigned)a[3].i32;
     if (count != 0) {
         NEED("RecordSimEvent", 2);

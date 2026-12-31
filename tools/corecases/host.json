@@ -1447,5 +1447,55 @@
     "engine"
    ]
   ]
+ },
+ {
+  "name": "fatal_two_lines",
+  "calls": [
+   [
+    "replay",
+    "host/fatal_error.txt",
+    "host/wind_meteors_fatal_two_lines.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "fatal_long",
+  "calls": [
+   [
+    "replay",
+    "host/fatal_error.txt",
+    "host/wind_meteors_fatal_long.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "record_event_negative_count",
+  "calls": [
+   [
+    "replay",
+    "host/record_event_negative_count.txt",
+    "host/wind_meteors_record_event_negative_count.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "scratch_fits",
+  "calls": [
+   [
+    "replay",
+    "host/scratch_fits.txt",
+    "host/pathfinding_scratch.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "scratch_past",
+  "calls": [
+   [
+    "replay",
+    "host/scratch_past.txt",
+    "host/pathfinding_scratch.wasm"
+   ]
+  ]
  }
 ]

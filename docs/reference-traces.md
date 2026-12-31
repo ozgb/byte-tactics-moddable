@@ -1,8 +1,8 @@
 # Checking a new engine against the reference traces
 
-The git tag `reference-traces-v134` is the fixed target for anyone writing a new
+The git tag `reference-traces-v135` is the fixed target for anyone writing a new
 engine. Check your engine's game state against it, or take the deterministic
-code as a base. This page names the current tag: **`reference-traces-v134`**.
+code as a base. This page names the current tag: **`reference-traces-v135`**.
 
 ## What the tag holds
 
@@ -22,7 +22,7 @@ code as a base. This page names the current tag: **`reference-traces-v134`**.
 Check the tag out to get all four:
 
 ```sh
-git checkout reference-traces-v134
+git checkout reference-traces-v135
 ```
 
 A tag is never moved. Read this page at the tag you target.
@@ -209,7 +209,7 @@ What the code shows about the players fields (the player loader and saver):
 A tag is never moved. A later change to the trace format, the scenario list or
 the digests that should become a target gets a new tag (`reference-traces-v54`
 and so on), and this page is updated to name it. The current tag is
-`reference-traces-v134`. The oracle kit (`tools/oraclekit.py export`) takes the `interfaces-v*` tag on the commit it is
+`reference-traces-v135`. The oracle kit (`tools/oraclekit.py export`) takes the `interfaces-v*` tag on the commit it is
 exported from and pairs it with the highest `reference-traces-v*` tag merged into that commit, so the two need not be on
 the same commit: the kits at `interfaces-v55` and `interfaces-v56` pair with `reference-traces-v51`, and the kit at
 `interfaces-v57`, on the commit of `reference-traces-v52`, pairs with it, the kits at `interfaces-v58` to
@@ -273,7 +273,8 @@ the kits from `interfaces-v272` (on the commit of `reference-traces-v130`) to `i
 the kit at `interfaces-v274` (on the commit of `reference-traces-v131`) pairs with `reference-traces-v131`,
 the kit at `interfaces-v275` (on the commit of `reference-traces-v132`) pairs with `reference-traces-v132`,
 the kit at `interfaces-v276` (on the commit of `reference-traces-v133`) pairs with `reference-traces-v133`,
-and the kits from `interfaces-v277` (on the commit of `reference-traces-v134`) pair with `reference-traces-v134`, until the next `reference-traces` tag.
+the kits from `interfaces-v277` (on the commit of `reference-traces-v134`) to the next `interfaces` tag after v277 pair with `reference-traces-v134`,
+and those from the next `interfaces` tag after that (on the commit of `reference-traces-v135`) pair with `reference-traces-v135`, until the next `reference-traces` tag.
 
 - `reference-traces-v1`: the map, line of sight and pathfinder, and the
   per-unit heap objects.
@@ -665,6 +666,7 @@ and the kits from `interfaces-v277` (on the commit of `reference-traces-v134`) p
 - `reference-traces-v132` (#1988): the 178 scenarios of v131 and their stored data unchanged, and the core gate's vectors of v131 with one group added and none changed, for the map module's bucket slots on made maps (`docs/core-gate.md`, "map_setup"; `docs/module-abi.md`, section 18.9). The `map_setup` group has 24 vectors: grids of one to many buckets, the padding records, the sea level floor, the flags of the edges, the highest neighbour value and its zero in a grid one bucket wide or high, the allocations in order, a second allocation, and `FreeBuckets` once, twice and without buckets.
 - `reference-traces-v133` (#2008): the 178 scenarios of v132 and their stored data unchanged, and the core gate's vectors of v132 unchanged, with 46 vectors added to the `engine_setup` group for the plan of the setup and the load that the engine module's `Next` slot hands the host (`docs/core-gate.md`, "engine_setup", "The plan"; `docs/module-abi.md`, section 19, "Next"). The `engine_setup` group has 73 vectors, 46 of them the plan's: `plan_stored_1` to `plan_stored_30` (a `plan` call of each of the 178 stored scenarios, the digest of its lines), `plan_lists_1` to `plan_lists_15` (a `plan-list` call of 43 scenarios, one for each map and game type that sets up a match itself, the lines) and `plan_seat` (the seat 1 on `duel-great-divide`), recorded twice with the in-repo engine, whose harness logs the slot calls of the setup and the load (`-testplan`, `-testseat`). Its kit is the `interfaces` tags from v276 (`engine.h` minor 5: the `Next` slot).
 - `reference-traces-v134` (#1979): the 178 scenarios of v133 and their stored data unchanged, and the core gate's vectors of v133 with 19 added to the `host` group and none changed, for the world view behaviour no vector judged (`docs/core-gate.md`, "host"; `docs/module-abi.md`, section 19, "What no vector judges"). The `host` group has 143 vectors. Added: `world_unset` (a world view call before the module holds its world view is refused), twelve hostile pointer vectors for the out pointers of `econworld.PlayerInfo`, `econworld.UnitInfo`, `econworld.TypeInfo`, `pathworld.UnitState` and the two of `pathworld.SeenSize` (an address at the memory's end and one whose answer runs past it), and `path_los` and `path_terrain`, which judge `pathworld.LineOfSight` and `pathworld.TerrainPass` on hand-written maps, with the sea level byte read next to the map flags. The trusted core answers `LineOfSight` and `TerrainPass` itself, and the glue checks the room of every world view out pointer, not only its first byte. And four for two new calls of the `host` group: `nest` (`nest_world_view_ok`, `nest_world_view_cap` and `nest_slot_cap`, on the fixture `economy_nest.wasm`: a world view call at a stack of 15 module calls runs and at 16 is refused with the cap's text, as is a slot call past it) and `fuel engine` (`engine_fuel_at_load`: the engine module's counter at load is 9223372036854775807). `SharingEnabled` in a live game, the unset world view of `pathworld` and the debug byte beside the sea level are named in `docs/core-gate.md` as outside every vector. Its kits are the `interfaces` tags from v277.
+- `reference-traces-v135` (#1981): the 178 scenarios of v134 and their stored data unchanged, and the core gate's vectors of v134 with eight added and none changed, for four review findings (`docs/core-gate.md`, "loader and fuel" and "host"). In `loader`, `manifest_table_size_32m`, `manifest_table_size_max` and `manifest_table_size_over`: a `table_size` above 2^24 loads, 2147483647 is accepted and 2147483648 refused. In `host`, `fatal_two_lines` and `fatal_long` (the text of `FatalError` stops at the first line break and at 699 bytes), `record_event_negative_count` (a negative count changes nothing, which the reference's glue now does: before, it ended the run as a buffer past the memory) and `scratch_fits` and `scratch_past` (an argument copy of 311296 bytes fits the replay's scratch area, one of 311297 is a glue error). Its kit is the next `interfaces` tag after v277.
 
 The reference's save of `save-midgame` is stored in `reference/saves/save-midgame.sav` (#623), beside the
 traces and the sound logs, and `tools/reference.py --check` compares each scenario's `harness.sav` with it

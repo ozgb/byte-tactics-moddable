@@ -448,7 +448,7 @@ class Engine(unittest.TestCase):
 
     def judge(self, groups, fault: str = "", game_dir: Path | None = None) -> dict:
         env = {**os.environ, "BT_CORE_FAULT": fault, "WINEDEBUG": "-all"}
-        return coregate.judge(coregate.trusted_core, coregate.TRUSTED_MODULE, groups, env=env, game_dir=game_dir)
+        return coregate.judge(coregate.trusted_core, coregate.TRUSTED_MODULE, groups, env=env, game_dir=game_dir, native=True)
 
     def test_equal(self) -> None:
         groups, left = coregate.plan_groups((), GAME_DIR, trusted=True)

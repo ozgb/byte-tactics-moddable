@@ -62,7 +62,7 @@ As of the last read of `data/state_classes.csv` (3001 rows). `tools/stateclasses
 | kind | sim | view | platform | mixed | const | total |
 |---|---|---|---|---|---|---|
 | global | 47 | 353 | 287 | 0 | 61 | 748 |
-| static | 7 | 28 | 1064 | 0 | 75 | 1174 |
+| static | 7 | 28 | 1065 | 0 | 75 | 1175 |
 | game-region | 112 | 491 | 130 | 49 | 0 | 782 |
 | heap | 154 | 48 | 94 | 0 | 0 | 296 |
 

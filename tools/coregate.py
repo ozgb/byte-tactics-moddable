@@ -97,6 +97,7 @@ MADE_LISTS = VECTORS / MADE
 MADE_FIXTURE = "rastermade"
 REPLAY_SCENARIO = ROOT / "reference" / "scenarios" / "display-tab-menu.txt"
 SCENARIOS = ROOT / "reference" / "scenarios"
+PLAYMADE = ROOT / "reference" / "playmade"
 LISTS = ROOT / "reference" / "displaylists"
 FRAMES = ROOT / "reference" / "frames"
 LIST_DIR = "raster"
@@ -311,6 +312,7 @@ def play_plan(only: tuple[str, ...] = ()) -> tuple[list[str], list[str]]:
             keys = {key for _, key, _ in commandsdoc.scenario_lines(path)}
             if "input" in keys and not keys & {"save", "load"}:
                 presentation.append(name)
+    judged += made_scenarios()
     unknown = [n for n in only if n not in judged and n not in presentation]
     if unknown:
         raise CouldNotRun("coregate: no scenario of the play group is named %s" % ", ".join(unknown))
@@ -319,9 +321,24 @@ def play_plan(only: tuple[str, ...] = ()) -> tuple[list[str], list[str]]:
     return judged, presentation
 
 
+def made_scenarios() -> list[str]:
+    """The names of the made scenarios of the play group (reference/playmade/scenarios/), which the stored set lacks."""
+    return sorted(p.stem for p in (PLAYMADE / "scenarios").glob("*.txt"))
+
+
+def scenario_path(name: str) -> Path:
+    """The file of a scenario of the play group, stored or made."""
+    made = PLAYMADE / "scenarios" / (name + ".txt")
+    return made if made.is_file() else SCENARIOS / (name + ".txt")
+
+
+def is_made(name: str) -> bool:
+    return (PLAYMADE / "scenarios" / (name + ".txt")).is_file()
+
+
 def stored_play(name: str, kind: str) -> str | None:
     """The stored file of a scenario for a kind of the play group (None when the scenario has none stored)."""
-    path = REFERENCE / PLAY_STORED[kind] / (name + ".txt")
+    path = (PLAYMADE if is_made(name) else REFERENCE) / PLAY_STORED[kind] / (name + ".txt")
     if path.is_file():
         return path.read_text(encoding="latin-1")
     if kind in ("commands", "setup"):
@@ -345,7 +362,7 @@ def prepare_play(inputs: Path, names: list[str]) -> dict[str, int]:
     fds: dict[str, int] = {}
     try:
         for name in names:
-            shutil.copyfile(SCENARIOS / (name + ".txt"), inputs / "scenarios" / (name + ".txt"))
+            shutil.copyfile(scenario_path(name), inputs / "scenarios" / (name + ".txt"))
             (inputs / "play" / name).mkdir()
             fds[name] = os.open(inputs / "play" / name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
     except BaseException:
@@ -357,7 +374,7 @@ def prepare_play(inputs: Path, names: list[str]) -> dict[str, int]:
 
 def play_ticks(name: str) -> int:
     """The `ticks` of scenario NAME (0 when it has none): the play group starts the longest scenarios first, and the fast set cuts by it."""
-    return fastset.scenario_ticks(SCENARIOS / (name + ".txt"))
+    return fastset.scenario_ticks(scenario_path(name))
 
 
 def run_play(argv: list[str], inputs: Path, name: str, game: str, env=None) -> str | None:
@@ -435,7 +452,7 @@ def tick_states(text: str) -> list[tuple[int, str]]:
 
 def trace_difference(text: str, name: str) -> dict:
     """The `state` column of the stored digest against the `tick` rows of the core's trace."""
-    path = REFERENCE / PLAY_STORED["trace"] / (name + ".txt")
+    path = (PLAYMADE if is_made(name) else REFERENCE) / PLAY_STORED["trace"] / (name + ".txt")
     try:
         want = [(tick, state) for tick, _, state, _ in tracedigest.parse_digest(path)[1]]
         got = tick_states(text)
@@ -539,7 +556,7 @@ def play_verdicts(name: str, dir_fd: int, native: bool = False) -> tuple[dict[st
     A kind of a file the core did not write is `not_judged`, except the two it must write."""
     out: dict[str, dict] = {}
     wrote = False
-    for kind in PLAY_KINDS:
+    for kind in (PLAY_REQUIRED if is_made(name) else PLAY_KINDS):
         try:
             text = read_play_file(dir_fd, PLAY_FILE[kind], PLAY_LIMIT)
         except NotRegular:
@@ -935,9 +952,10 @@ def judge(core, module: Path, groups=GROUPS, scratch: Path | None = None, env=No
     if fast:
         play_names = tuple(fastset.fast_scenarios(names, play_ticks) for names in play_names)
     for name in (*play_names[0], *play_names[1]):
-        for kind in ("trace", "events", "display", "sound", "ui"):
+        for kind in (PLAY_REQUIRED if is_made(name) else ("trace", "events", "display", "sound", "ui")):
             stored_play(name, kind)
-        stored_scopes(name)
+        if not is_made(name):
+            stored_scopes(name)
     vectors: dict[str, dict] = {}
     group_status: dict[str, dict] = {}
     if scratch is not None:
@@ -1153,6 +1171,31 @@ def record_made(exe: Path, game_dir: Path) -> None:
     print("coregate: wrote %s (%d vectors)" % (MADE, len(body["vectors"])))
 
 
+def record_playmade(exe: Path, game_dir: Path) -> None:
+    """Write the stored traces and events of the made scenarios: the in-repo engine plays each twice, and the runs must agree."""
+    import tracediff
+
+    for name in made_scenarios():
+        texts = []
+        for _ in range(2):
+            run = tracediff.play(exe, scenario_path(name), str(game_dir), None, PLAY_TIMEOUT - 60,
+                                 collect=(PLAY_FILE["trace"], PLAY_FILE["events"]))
+            try:
+                header, rows = tracedigest.parse_trace(run / PLAY_FILE["trace"])
+                header.update(commit="made", scenario="reference/playmade/scenarios/%s.txt" % name)
+                events = eventdigest.digest_text((run / PLAY_FILE["events"]).read_text(encoding="latin-1"))
+                texts.append((tracedigest.render(header, tracedigest.digests(rows)), events))
+            finally:
+                shutil.rmtree(run.parent, ignore_errors=True)
+        if texts[0] != texts[1]:
+            raise SystemExit("coregate: %s differs between two runs" % name)
+        for kind, text in zip(("trace", "events"), texts[0]):
+            target = PLAYMADE / PLAY_STORED[kind] / (name + ".txt")
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(text, encoding="latin-1", newline="\n")
+    print("coregate: wrote the stored traces and events of %d made scenarios" % len(made_scenarios()))
+
+
 def record_raster() -> None:
     """Write reference/core/raster.json from the stored frames. No engine runs: tools/displayreplay.py is what shows
     that the stored lists draw the stored frames."""
@@ -1332,7 +1375,7 @@ def main() -> None:
         opts = rec.parse_args(sys.argv[2:])
         if opts.game_dir is not None:
             os.environ["BT_GAME_DIR"] = str(opts.game_dir.resolve())
-        known = (*RECORDED, "raster", MADE)
+        known = (*RECORDED, "raster", MADE, "playmade")
         unknown = [g for g in opts.groups if g not in known]
         if unknown:
             raise SystemExit("coregate: record takes %s, not %s" % (", ".join(known), ", ".join(unknown)))
@@ -1340,7 +1383,11 @@ def main() -> None:
             if opts.game_dir is None:
                 raise SystemExit("coregate: record %s needs --game-dir" % MADE)
             record_made(opts.exe.resolve(), opts.game_dir.resolve())
-        others = tuple(g for g in opts.groups if g != MADE)
+        if "playmade" in opts.groups:
+            if opts.game_dir is None:
+                raise SystemExit("coregate: record playmade needs --game-dir")
+            record_playmade(opts.exe.resolve(), opts.game_dir.resolve())
+        others = tuple(g for g in opts.groups if g not in (MADE, "playmade"))
         if others or not opts.groups:
             record(others)
         return

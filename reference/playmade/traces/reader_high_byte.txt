@@ -1,0 +1,20 @@
+bt-digest 10
+trace_format bt-trace 10
+commit made
+scenario reference/playmade/scenarios/reader_high_byte.txt
+game_seed 454
+crt_seed 1454
+view_seed 2454
+fpu_control_word 0xD001F
+1 8ae4263b99559399 2904f489617befef 996b976596197570
+2 c9fdd945fc9c4524 a781ae4d3e2d8b6b 79b0c35efee68a2d
+3 6eba03cd15e8ab4d 287f11f9866cb337 e06d147dfee68a2d
+4 46ef5a34280fa959 aaeb00a3b29917f9 b68db6ccfee68a2d
+5 d00fa4a10a270530 870e1a86fa5b59bf fadb712bfee68a2d
+6 474b4ec421476a5c 89bdf814c2584775 507baa92fee68a2d
+7 2215371c7aa026f9 47544f3031b8170f 2c59c8c1fee68a2d
+8 48ee0cd8d52937d1 00e967fcb21ffbd9 413d3ed0fee68a2d
+9 5efa1e652fa773ab 57b2fa30696801e7 1dae992ffee68a2d
+10 76d8fb3ae5d4cb82 c6e3f389d3f8bd6d d4e8b7d6fee68a2d
+11 68f18016e6a8d6c7 6f75b2a86c8d9d47 a472bbf5fee68a2d
+12 67952393595fd04a 6c7bbbe4bcf88639 8b22a5c4fee68a2d

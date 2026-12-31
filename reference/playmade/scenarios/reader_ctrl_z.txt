@@ -1,0 +1,14 @@
+game_seed 454
+crt_seed 1454
+view_seed 2454
+map The Pass
+start_positions fixed
+ticks 12
+player0.controller human
+player0.side Arm
+player1.controller ai
+player1.side Core
+console 2 +los
+bogus line
+ticks 3000000
+console 99 +los

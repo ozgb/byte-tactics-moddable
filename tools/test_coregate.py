@@ -455,7 +455,8 @@ class Engine(unittest.TestCase):
         if left:
             print("test_equal leaves out %s: set BT_GAME_DIR to judge them" % ", ".join(left), file=sys.stderr)
         result = self.judge(groups, game_dir=GAME_DIR)
-        self.assertEqual(result["verdict"], "equal", json.dumps(result["groups"]))
+        bad = sorted("%s (%s)" % (k, v["status"]) for k, v in result["vectors"].items() if v["status"] != "equal")
+        self.assertEqual(result["verdict"], "equal", "not equal: %s\n%s" % (", ".join(bad) or "no vector named", json.dumps(result["groups"])))
 
     def test_faults(self) -> None:
         faults = {"hash": "hash_step", "rand": "rand_skip", "events": "events_continuation",
@@ -1173,6 +1174,7 @@ class Play(unittest.TestCase):
         env = {**os.environ, "FAKE_MODE": mode, "FAKE_ANSWERS": str(self.answers), "FAKE_TARGET": str(target)}
         with mock.patch.object(coregate, "REFERENCE", self.reference), mock.patch.object(coregate, "COMMANDS_DOC", self.table), \
                 mock.patch.object(coregate, "SCENARIOS", self.reference / "scenarios"), \
+                mock.patch.object(coregate, "PLAYMADE", self.tmp / "playmade"), \
                 mock.patch.object(presentationgate, "PRESENTATIONS", self.reference / "presentation"), \
                 mock.patch.multiple(coregate, **{"PLAY_SHOWN": coregate.PLAY_SHOWN, **limits}):
             return coregate.judge(lambda inputs: [sys.executable, str(self.script)], self.module, ("play",), env=env,
@@ -1369,7 +1371,8 @@ class Play(unittest.TestCase):
     def test_scenarios_name_what_is_played(self) -> None:
         self.assertEqual(self.play("", ("alpha",))["groups"]["play"]["vectors"], 1)
         self.assertEqual(self.play("", ("beta",))["groups"]["play"]["kinds"]["commands"]["vectors"], 1)
-        with mock.patch.object(coregate, "COMMANDS_DOC", self.table), mock.patch.object(coregate, "SCENARIOS", self.reference / "scenarios"):
+        with mock.patch.object(coregate, "COMMANDS_DOC", self.table), mock.patch.object(coregate, "SCENARIOS", self.reference / "scenarios"), \
+                mock.patch.object(coregate, "PLAYMADE", self.tmp / "playmade"):
             with self.assertRaises(coregate.CouldNotRun):
                 coregate.play_plan(("gamma",))
             self.assertEqual(coregate.play_plan(), (["alpha"], ["beta"]))
@@ -1568,7 +1571,7 @@ class PlaySoundStored(unittest.TestCase):
 
     def test_every_scenario_of_the_group_is_equal_stamped_by_frame_and_as_the_engine(self) -> None:
         judged, presentation = coregate.play_plan()
-        for name in (*judged, *presentation):
+        for name in (*(n for n in judged if not coregate.is_made(n)), *presentation):
             self.assertEqual(self.judged_stored(name)["status"], "equal", name)
             self.assertEqual(self.judged_stored(name, native=True)["status"], "equal", name)
 
@@ -1583,7 +1586,7 @@ class PlayStored(unittest.TestCase):
 
     def test_the_scenarios_are_those_the_page_marks(self) -> None:
         judged, presentation = coregate.play_plan()
-        names = {p.stem for p in coregate.SCENARIOS.glob("*.txt")}
+        names = {p.stem for p in coregate.SCENARIOS.glob("*.txt")} | set(coregate.made_scenarios())
         self.assertTrue(set(judged) | set(presentation) <= names)
         self.assertFalse(set(judged) & set(presentation))
         self.assertIn("skirmish2", judged)
@@ -1594,6 +1597,7 @@ class PlayStored(unittest.TestCase):
 
     def test_every_scenario_has_the_stored_files_its_kinds_read(self) -> None:
         judged, presentation = coregate.play_plan()
+        judged = [n for n in judged if not coregate.is_made(n)]
         for name in (*judged, *presentation):
             for kind in ("trace", "events", "display", "sound", "ui"):
                 self.assertIsNotNone(coregate.stored_play(name, kind), (name, kind))
@@ -1602,8 +1606,23 @@ class PlayStored(unittest.TestCase):
         self.assertEqual([n for n in (*judged, *presentation) if coregate.stored_play(n, "setup") is not None],
                          sorted(p.stem for p in (coregate.REFERENCE / "setup").glob("*.txt")))
 
+    def test_the_made_scenarios_have_a_trace_and_events_and_a_parse_vector_of_the_same_bytes(self) -> None:
+        judged, presentation = coregate.play_plan()
+        made = coregate.made_scenarios()
+        self.assertTrue(made)
+        self.assertTrue(set(made) <= set(judged) and not set(made) & set(presentation))
+        vector = {v["name"]: v for v in json.loads((coregate.VECTORS / "engine_setup.json").read_text())["vectors"]}["parse_reader"]
+        self.assertEqual(sorted(c[1] for c in vector["calls"]), sorted("engine_setup/%s.txt" % n for n in made))
+        for name in made:
+            text = coregate.scenario_path(name).read_bytes()
+            self.assertEqual((coregate.VECTORS / "engine_setup" / (name + ".txt")).read_bytes(), text, name)
+            for kind in coregate.PLAY_REQUIRED:
+                self.assertIsNotNone(coregate.stored_play(name, kind), (name, kind))
+            self.assertEqual(coregate.play_ticks(name), 12, name)
+
     def test_the_kit_carries_what_the_group_reads(self) -> None:
         kit = {path for _, path, _ in oraclekit.CONTENTS}
+        self.assertIn("reference/playmade", kit)
         for kind, directory in coregate.PLAY_STORED.items():
             self.assertIn("reference/" + directory, kit, kind)
         for path in ("reference/scenarios", "docs/commands.md", "docs/trace-format.md", "docs/events-log.md",

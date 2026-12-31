@@ -233,6 +233,7 @@ CONTENTS = [
     ("dir", "reference/core", "the core gate's vectors and their inputs"),
     ("file", "tools/rastermade.py", "builds the game directory and the display lists of the core gate's raster-made group, standard library and tools/filesfixtures.py only"),
     ("dir", "reference/rastermade", "the raster-made group's stored frames and the digests of its game directory"),
+    ("dir", "reference/playmade", "the play group's made scenarios (files the reference's reader accepts and a reader of text lines may not) with their stored traces and events"),
 ]
 
 ROLES = {

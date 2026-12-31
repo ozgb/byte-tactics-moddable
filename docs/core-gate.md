@@ -848,7 +848,7 @@ The file is a path in the inputs directory: `engine_setup/stored/NAME.txt` is a 
 
 `local` is present for a file that sets up the match itself, one with `frontend 0` (or no `frontend` line) and no `load` line: the player the seat of -1 gives, the `local_player` line when the file has one and otherwise the lowest-numbered slot that is a human and not remote, or 0 when there is none. A file with `frontend 1` or a `load` line leaves the local player to the menus or the saved game, so the call has no `local`.
 
-The 178 stored scenarios are accepted, and are twelve vectors (`stored_1` to `stored_12`, of 13 to 15 calls). The group stores 172 more files in `reference/core/engine_setup/`, in vectors by what they show (a kind with many files is split into numbered vectors of at most 16 calls, `parse_keys_1` to `parse_keys_4`, `parse_checks_1` and `parse_checks_2`, and `parse_script_1` to `parse_script_4`):
+The 178 stored scenarios are accepted, and are twelve vectors (`stored_1` to `stored_12`, of 13 to 15 calls). The group stores 178 more files in `reference/core/engine_setup/`, in vectors by what they show (a kind with many files is split into numbered vectors of at most 16 calls, `parse_keys_1` to `parse_keys_4`, `parse_checks_1` and `parse_checks_2`, and `parse_script_1` to `parse_script_4`):
 
 | Vector | Files |
 | --- | --- |
@@ -858,6 +858,9 @@ The 178 stored scenarios are accepted, and are twelve vectors (`stored_1` to `st
 | `parse_whole` | the errors that name no line: an empty file, no `ticks`, no `map`, fewer than two players, game type 1 with no campaign, and a roundtrip past the last tick |
 | `parse_checks` | the checks that read the whole file and name a line: a `local_player` the file does not name, remote slots, keys that need a game type or a `frontend` value, `after_end` with more than one step a frame, a `save` past the last tick |
 | `parse_script` | wrong `order`, `spawn`, `console` and `input` lines, and the checks across them (ticks past the last, slots that are not named, human or remote, two events on one frame, a release with no drag) |
+| `parse_reader` | six files the reference accepts and a reader of text lines may not (below), each also a made scenario of the play group |
+
+**Reading the text.** `parse_reader` holds the files of the made scenarios (`reference/playmade/scenarios/`, "Made scenarios" below), byte for byte: `reader_high_byte` (an `input` line whose `char` is one byte above 127, so the file is not valid UTF-8), `reader_ctrl_z` (a 0x1A byte after which the reference reads nothing, with lines after it that the reference would refuse), `reader_nul` (a line that starts with a NUL byte, which the reference skips, and a line with a NUL after its value, which the reference cuts), `reader_white_space` (a vertical tab or a form feed between a key and its value and after a value, and a no-break space in a comment), `reader_numbers_wide` (numbers that do not fit 32 bits, which the reference reads as the largest 32-bit value) and `reader_numbers_radix` (numbers in hex and octal). Each gives `{"status": 0, "local": 0}`: a core whose first reader refuses one of them is wrong.
 
 For example, a file that gives `difficulty 3` on its fifth line gives
 
@@ -1177,6 +1180,8 @@ crashes on every scenario after writing one of the two files is judged, and `fai
 The gate needs `--game-dir` as `raster` does: a default run without it reports `play` as `not_judged`, and the group does not
 count in the verdict; `--group play` without it is `failed`, with that reason. `--trusted` plays the scenarios with the in-repo
 engine, so the group of a trusted run is the engine equal to its own stored data.
+
+**Made scenarios.** `reference/playmade/scenarios/` holds scenarios of the play group that are not in `reference/scenarios/`: files the reference's reader accepts and a reader of text lines might refuse (the files of `parse_reader`, above). The group plays them with the stored ones, as `CORE play --game DIR scenarios/NAME.txt --out play/NAME`, and the core must exit with status 0. Only the `trace` and `events` kinds are judged, against `reference/playmade/traces/NAME.txt` and `reference/playmade/events/NAME.txt`, which the in-repo engine wrote (`uv run tools/coregate.py record playmade --game-dir DIR`, two runs that agree). A made scenario has no recording and no presentation files, and is not in `docs/commands.md`. A file that the reference refuses stays a `parse` vector of `engine_setup` (status 2, with the line).
 
 ### What judges a load
 

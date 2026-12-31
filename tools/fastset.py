@@ -22,7 +22,7 @@ MAX_SECONDS = 30
 
 def scenario_ticks(path: Path) -> int:
     """The `ticks` of a scenario file, 0 when it has none."""
-    for line in path.read_text().splitlines():
+    for line in path.read_text(encoding="latin-1").split("\n"):
         words = line.split()
         if len(words) > 1 and words[0] == "ticks":
             try:

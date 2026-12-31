@@ -316,6 +316,8 @@ constants keep their bits (f32 2141192193, 0x7fa00001; f64 1 then -786432, 0xfff
 lanes 1, 2, 3 and 4 and four copies of the argument, then lane 3 of the sum) and which has no vector float operation:
 the rule leaves its vector instructions alone, so the load gives `null`, and `lanes` of 10 gives 14 and of -5 gives -1.
 
+**Post-MVP features before the NaN check.** The loader compiles a module with the default WebAssembly features minus atomics and threads (`docs/module-abi.md`, section 5.2), and the compile comes before the check of section 3.3. For each of fourteen features, `feature_<name>` loads a module that uses it and has no float operation, and `feature_<name>_float` loads one that also has an `f32.add` with no wrap. For `atomics` (an `i32.atomic.load`) and `threads` (a shared memory and an atomic load) both are refused at `load` with class `compile` and `["a"]`, since the compile is first. For the other twelve (`bulk_memory`, `reference_types`, `multi_value`, `sign_extension`, `saturating_conversions`, `tail_calls`, `exceptions`, `memory64`, `gc`, `multi_memory`, `extended_const` and `function_references`) the first loads (`null`) and the second is refused with class `nan_unwrapped` and `["a"]`. The modules of the second kind are `nan_raw_feature_<name>`, the rest go through the canonical-NaN pass.
+
 The check's place in the order of step 8 below: `nan_order_compile` (a module that does not validate and has an
 `f32.add` with no wrap) is `compile`; `nan_order_instantiate` (an import the host does not define), `nan_order_start`
 (a start function that divides and then traps) and `nan_order_export` (no export of its entry's `exports`) are

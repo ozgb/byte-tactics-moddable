@@ -2308,12 +2308,14 @@ No recording holds a call of `Setup`, and the game's own engine runs the same ch
 - **What judges it.** The core gate's `engine_setup` group judges the plan: the sequence of the records, by the slot calls the reference makes and the arguments it gives each, normalised as `docs/core-gate.md`, "engine_setup", says. No recording holds a call of `Next`.
 
 **What no vector judges.** The core gate's `host` vectors judge every world view answer that a module of the reference reads
-(`docs/core-gate.md`, "host", the table of what judges each answer). No vector judges three slots and one field, and a
-module of this entry answers them as the header states. `MoveClass`, `LineOfSight` and `TerrainPass` have one reader, the
+(`docs/core-gate.md`, "host", the table of what judges each answer). No vector judges one slot and one field, and a
+module of this entry answers them as the header states. `MoveClass` has one reader, the
 HPA* pathfinder demo (the scenario key `pathfinder` set to `hpa`, `docs/scenario-format.md`, #930), which the
-`tests/pathfinding/hpa-*` scenarios run and no vector judges; 3.1c's pathfinder never calls them. The engine itself calls
+`tests/pathfinding/hpa-*` scenarios run and no vector judges; 3.1c's pathfinder never calls it. `LineOfSight` and `TerrainPass` have the same one
+reader, and the `path_los` and `path_terrain` vectors judge them (`docs/core-gate.md`, "host"). The engine itself calls
 `MoveClass` for each class number from 0 to 31 at every match load, to count the classes for `PathMapInfo.moveClassCount`,
 and only the HPA* demo reads that count. `UnitState` fills `PathUnitState.player`, and 3.1c's pathfinder never reads it.
+The call cap of a world view call (above, "How the others reach it") is judged by the `nest` vectors, and this entry's counter at load (section 11.1) by `engine_fuel_at_load` (`docs/core-gate.md`, "host"). Three things stay outside every vector, for reasons that page gives: `SharingEnabled` in a live game, the unset world view of `pathworld`, and the debug byte beside the sea level.
 
 **What it keeps.** Section 12 holds for it without an exception: everything it keeps from one call to the next is in the block,
 which a capture carries. That is the random words, the allocator's free list, the sim event queue and its radar arena, and the

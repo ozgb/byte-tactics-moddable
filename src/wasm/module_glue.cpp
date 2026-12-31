@@ -825,6 +825,11 @@ const char* GlueImportError(const char* import, const char* what)
     return s_error;
 }
 
+bool GlueRoomInMemory(unsigned address, unsigned size)
+{
+    return GlueInMemory(address) && size <= ModulesMemory()->size - address;
+}
+
 const char* GlueRangeError(const char* import, const char* what, unsigned address, unsigned size)
 {
     if (address == 0)
@@ -1065,13 +1070,33 @@ void GlueTimed(GlueModule* glue, unsigned slot, unsigned long long start)
     glue->def->timing[slot].calls++;
 }
 
-void NestingRefusal(GlueModule* glue, unsigned slot)
+void NestingRefusalNamed(const char* slotName)
 {
     char text[700];
-    int n = sprintf(text, "slot %s: called past the cap of %u module calls on the stack", glue->def->slots[slot], kNestingCap);
+    int n = sprintf(text, "slot %s: called past the cap of %u module calls on the stack", slotName, kNestingCap);
     for (int i = 0; i < s_slotDepth && n < (int)sizeof text - 80; i++)
         n += sprintf(text + n, "%s %s.%s", i == 0 ? ":" : " >", s_frames[i].glue->def->name, s_frames[i].glue->def->slots[s_frames[i].slot]);
     RecordFatal(text);
+}
+
+void NestingRefusal(GlueModule* glue, unsigned slot)
+{
+    NestingRefusalNamed(glue->def->slots[slot]);
+}
+
+static bool s_worldCallsCount;
+
+void GlueWorldCallsCount(bool on)
+{
+    s_worldCallsCount = on;
+}
+
+bool GlueWorldCallRefused(const char* slotName)
+{
+    if (!s_worldCallsCount || s_slotDepth < (int)kNestingCap)
+        return false;
+    NestingRefusalNamed(slotName);
+    return true;
 }
 
 void GlueCall(GlueModule* glue, unsigned slot, wasmtime_val_raw_t* a, size_t count)
@@ -1082,8 +1107,7 @@ void GlueCall(GlueModule* glue, unsigned slot, wasmtime_val_raw_t* a, size_t cou
     HandleTable* outerTable = s_preparedOuter;
     int fresh = s_preparedFresh;
     s_prepared = nullptr;
-    int tooDeep = s_slotDepth >= (int)kNestingCap;
-    if (tooDeep || (s_slotDepth > 0 && s_fatalPending)) {
+    int tooDeep = s_slotDepth >= (int)kNestingCap;    if (tooDeep || (s_slotDepth > 0 && s_fatalPending)) {
         if (tooDeep)
             NestingRefusal(glue, slot);
         if (fresh)

@@ -1,0 +1,9 @@
+bt-replay 2
+subsystem pathfinding 4.1
+call 0 Init
+  a map (16,8,2501,15)
+  a region 4185720
+  a size 16
+call 1 Poll
+  a size 0
+  a capacity 2031747069

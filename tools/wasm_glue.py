@@ -836,7 +836,10 @@ def import_thunk(w, group, slot, function):
             w("        return error;")
             w(f"    {ctype} {name} = ({ctype})GlueLinear((unsigned)a[{i}].i32);")
         else:
-            w(f"    GLUE_NEED(\"{label}\", {i});")
+            if group in WORLD_VIEWS and spec.get("dir") == "out" and not ctype.startswith("const ") and not pointee(ctype).endswith("*"):
+                w(f"    GLUE_NEED_ROOM(\"{label}\", {i}, sizeof({pointee(ctype)}));")
+            else:
+                w(f"    GLUE_NEED(\"{label}\", {i});")
             w(f"    {ctype} {name} = ({ctype})GlueLinear((unsigned)a[{i}].i32);")
             if pointee(ctype).endswith("*"):
                 fixups.append(name)
@@ -855,6 +858,11 @@ def import_thunk(w, group, slot, function):
             w("    if (GlueActive() == nullptr || GlueActive()->world == nullptr)")
             w(f"        return GlueImportError(\"{label}\", \"the world view is not set\");")
         call = f"{target}->{slot.name}({', '.join(names)})"
+        if slot.name not in ("Emit", "BeginSearch", "EndSearch"):
+            w(f"    if (GlueWorldCallRefused(\"{slot.name}\")) {{")
+            w("        a[0].i64 = 0;")
+            w("        return nullptr;")
+            w("    }")
     else:
         call = f"g_seams.{group}->{slot.name}({', '.join(names)})"
     if slot.ret == "void":

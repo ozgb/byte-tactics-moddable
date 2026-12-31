@@ -417,6 +417,8 @@ The gate makes no `call` or `fuel` call that names a module not loaded, and no `
 | --- | --- | --- |
 | `presentation` | module | runs a presentation module (section 17 of `docs/module-abi.md`) through one `Load` and one `Frame` with an empty frame input, and then, when `Frame` returns, one `Shutdown`: `null` when all three return, or the error that ends the run, which stops it before `Shutdown` (the presentation vectors, below) |
 | `replay` | recording, module, a block size or none, a files directory or none, and a search steps word or none | a list with one entry for each `call` line of the recording, in order: the list of the `i` lines of the imports the module calls once the recording's import lines for that call have run out (an import that differs from the next recorded line is a mismatch instead, which the list does not show), then the `w` lines, then the closing `o` lines (`docs/replay-format.md`, "Lines"), that the core's replay of that call gives, each a string without its indentation, as `"w SimGlobals.g_meteorScheduleGap 1800"` |
+| `nest` | recording, module, a depth | `replay` of a recording of the fixture `economy_nest.wasm`, with the module calling itself: once the recording's lines have run out the core answers `services.SchedPassDeliver` by calling the same slot again (`RequestGranted` with the unit 0 and the levels still to make as its second argument), `depth` times in all, each from inside the import of the call before. The value is a `replay`'s: the list of the call's lines, or the error that ends the run (the nest vectors, below) |
+| `fuel` | `engine` | the engine module's counter as its `__fuel_get` returns it, read before any call of the run: 9223372036854775807, since the module's entry has no `fuel_budget` (`docs/module-abi.md`, section 11.1); an integer |
 
 The recording, in `reference/core/host/`, is a file of `tests/replay/wind_meteors/` with what the core must produce taken
 out: every `w` line and every closing `o` line (`docs/replay-format.md`, "Lines") is withheld, and the rest (the `call`
@@ -581,9 +583,8 @@ with no names (`i services.SimAlloc 1040`, `i services.SimFree alloc#?`), since 
 
 **The world view vectors** (`docs/module-abi.md`, sections 9.2 and 19). Once a call's recorded import lines have run out,
 the core answers a world view import itself, as it answers a service: every call of `econworld` but `Emit`, and every call
-of `pathworld` but five, `BeginSearch` and `EndSearch` (with `Emit`, the three the host keeps, section 9.2) and `MoveClass`,
-`LineOfSight` and `TerrainPass` (which no vector judges, section 19, "What no vector judges": the in-repo core gives 0 for
-them and is no oracle for them), from the block as the world view's header states (`interfaces/economy.h`, `interfaces/pathfinding.h`), and the value lists the `i` line of each such import
+of `pathworld` but three, `BeginSearch` and `EndSearch` (with `Emit`, the three the host keeps, section 9.2) and `MoveClass`
+(which no vector judges, section 19, "What no vector judges": the in-repo core gives 0 for it and is no oracle for it), from the block as the world view's header states (`interfaces/economy.h`, `interfaces/pathfinding.h`), and the value lists the `i` line of each such import
 with its arguments; a call with no argument is its name alone (`i econworld.Tick`). A unit is named by its slot in either
 world view (`Unit#3`), and a movement class of `pathworld` by its number (`MovementClass#2`, record 2 of
 `g_movementClasses`), wherever the block holds them: in a recording `pathworld`'s units and classes are block offsets
@@ -651,6 +652,54 @@ its bits, as a signed word.
 | `path_pass` | `PassMap#2` of 8 by 20 cells with pass values on rows 0, 15, 16 and 19; `PassMap#5` of 4 by 3 | `InBounds` of class 2 on rows 0 and 19: 111111110 (*x* -1 and 8 outside), on row 20: 0; of class 5 on rows 0 and 2: 11110, on row 3: 0 (each class its own map, compared unsigned); `Pass` of class 2 on rows 0, 15, 16 and 19: 1332013, 31113330, 33001111 and 3030303: the 2-bit value at bit 2 (*y* mod 16) of word 8 floor(*y* / 16) + *x*, a stored 2 included |
 | `path_walk` | player 0's slots `Unit#1` to `Unit#3`, player 1's `Unit#4` to `Unit#6`; `Unit#1`, `Unit#3`, `Unit#4` and `Unit#6` with a class, `Unit#2` empty, `Unit#5` with a type and no motion | the walk of player 0: 10203 (three slots, two with a state, and `Unit#4`, after the last, has one); of player 1: 203 (`Unit#7`, after the last, has none): the walk of `pathworld` is that of `econworld` |
 
+**The hostile pointer vectors and the unset world view** (`docs/module-abi.md`, sections 7.2, 9.2 and 13). Each replays one call
+against a fixture that makes one world view call with the address its query gives, and ends the run with the import's refusal,
+`{"error": "import", "modules": [ENTRY], "message": TEXT}`. `economy_world_pointer.wasm` (the economy entry) takes the call and the
+address in its second argument, as `op * 536870912 + address` (`op` 1 `PlayerInfo` of player 0, 2 `UnitInfo` of its unit, 3 `TypeInfo`
+of type 0), and `pathfinding_world_pointer.wasm` (the pathfinding entry) in the fourth, `op` 1 `UnitState` of `Unit#1`, 2 `SeenSize` with the
+address as the width pointer, 3 with it as the height pointer. The memory is 421134336 bytes, and each answer is a whole record or two words
+(`PlayerInfo` 36 bytes, `UnitInfo` 60, `TypeInfo` 44, `UnitState` 24, each of `SeenSize`'s two words 4): a pointer that starts at the memory's
+end and one that starts inside it but whose answer runs past it are both outside the module memory, whichever side answers.
+
+| Vector | The pointer | TEXT |
+| --- | --- | --- |
+| `world_pointer_player_info`, `world_pointer_player_info_last` | 421134336, and 421134301 (the answer's size less one before the end) | `import econworld.PlayerInfo: pointer argument 1 is outside the module memory` |
+| `world_pointer_unit_info`, `world_pointer_unit_info_last` | 421134336, and 421134277 | `import econworld.UnitInfo: pointer argument 1 is outside the module memory` |
+| `world_pointer_type_info`, `world_pointer_type_info_last` | 421134336, and 421134293 | `import econworld.TypeInfo: pointer argument 1 is outside the module memory` |
+| `path_pointer_unit_state`, `path_pointer_unit_state_last` | 421134336, and 421134313 | `import pathworld.UnitState: pointer argument 1 is outside the module memory` |
+| `path_pointer_seen_size_width`, `path_pointer_seen_size_width_last` | 421134336, and 421134333 | `import pathworld.SeenSize: pointer argument 0 is outside the module memory` |
+| `path_pointer_seen_size_height`, `path_pointer_seen_size_height_last` | 421134336, and 421134333 | `import pathworld.SeenSize: pointer argument 1 is outside the module memory` |
+
+`world_unset` replays `call 1 RequestGranted` of `economy_world.wasm` with no `call 0 Init` before it, so the module holds no world view:
+`econworld.Tick` ends the run with `{"error": "import", "modules": ["economy"], "message": "import econworld.Tick: the world view is not set"}`. The
+in-repo core has no unset state of `pathworld`, whose answers never depend on a world given to the module, so none judges it. No vector
+makes the hostile pointers in a play run, since a play run loads no fixture.
+
+**The line of sight and terrain vectors.** `pathfinding_terrain.wasm`, shaped as the pathfinding entry, calls `pathworld.LineOfSight` or
+`pathworld.TerrainPass` of the class named in a row of a table in its data, the row its fourth argument gives, and returns the answer; the
+`i` and `o result` lines show it. A class is named `MovementClass#n` with its pass map `PassMap#n`.
+
+| Vector | The world | Value |
+| --- | --- | --- |
+| `path_los` | `PassMap#2` of 8 by 8 cells, all open (3) but (3, 0), (5, 5) and (2, 6) blocked (0) and (1, 4) and (6, 2) passable at a cost (1); sixteen segments | a segment from a cell to itself gives that cell's answer (open 1, blocked 0); an exact diagonal crosses the corner between four cells, and is refused when either side cell is blocked (the sides of (4, 2) to (5, 3) are (5, 2) and (4, 3), of (5, 2) to (4, 3) are (4, 2) and (5, 3)) and allowed when they are open; a segment through a cell that passes at a cost is allowed, through a blocked cell refused; a segment that starts or ends outside the map (x -1, x 9 and y -1 here) gives 0 |
+| `path_terrain` | an 8 by 8 map at sea level 20, every cell open ground at height 30 with no feature, except (3, 1) held by a feature that does not exist, (5, 2) under water (heights 15), (6, 2) under water too deep (5), (4, 2) on the shore (19 to 20), (1, 4) and (2, 4) of slope 3 and 6, (5, 5) at height 130 and (5, 6) across the sea level (18 to 22); `PassMap#2` (footprint 2 by 2, water depth 10 to -100, slopes 4 and 2 on land and 3 and 1 in water) and `PassMap#5` (1 by 1, slopes 1 and 0) | each cell of both classes: the footprint's answer with the strips round it, 3 only when the footprint and every strip are open ground, 1 when a strip or the footprint's slope is passable at a cost, 0 when a cell is blocked or the footprint leaves the map; the queries of class 2 are asked again at tick 2 with `Game.mapFlags` 65535 and give the same answers, so the sea level is read as the byte it is and not as a word that takes in the bytes after it (the debug byte, which no recording can set, and the map flags) |
+
+**The nest vectors** (`docs/module-abi.md`, sections 9.3 and 19, "How the others reach it"). A world view call that the engine module answers is a call of one of its slots made while an import runs, so it counts towards the cap of 16 module calls on the stack. `economy_nest.wasm`, shaped as the economy entry, does this in `RequestGranted(unit, levels)`: with `levels` above 0 it calls `services.SchedPassDeliver(1)`, and with 0 it calls `econworld.Tick` and returns the answer, which each call above it returns in turn. The recording `nest_world_view.txt` is `call 0 Init` and one call at tick 7 with `levels` 1; `nest` makes the nested calls, so a depth of *d* puts *d* + 1 calls of the slot on the stack when `Tick` is called.
+
+| Vector | Depth | Value |
+| --- | --- | --- |
+| `nest_world_view_ok` | 14 | `i econworld.Tick`, `o result 7`: 15 calls on the stack, so `Tick` is the 16th call and runs |
+| `nest_world_view_cap` | 15 | `{"error": "glue", "modules": ["economy"], "message": "slot Tick: called past the cap of 16 module calls on the stack: economy.RequestGranted > ..."}`, the sixteen calls of the stack named from the outermost: `Tick` would be the 17th, and does not run |
+| `nest_slot_cap` | 16 | the same with `slot RequestGranted`: the 17th nested call of the slot itself is refused, as `docs/module-abi.md`, section 9.3 states |
+
+**The engine module's counter.** `engine_fuel_at_load` is the one `fuel engine` call: 9223372036854775807, the largest i64, as a module with no `fuel_budget` starts (section 11.1). The in-repo engine has no engine module, so its adapter states the contract's value; a core that hosts the module reads the module's own counter.
+
+**What no vector can judge here** (each is a kit line, with the reason):
+- `SharingEnabled` in a live game (a remote player in a game that is not a test-mode run, with bit 0 of the network game flags clear) is Unrecorded in `specs/engine.md`, section 4.9: no run of the gate is a live game, and no stored multiplayer recording has a path into the gate (a recording of it would fix it). The btm multiplayer play-test covers it.
+- The unset world view of `pathworld`: the in-repo `pathworld` is not handed to a module, so it has no unset state and the trusted core cannot make the vector. `world_unset` judges `econworld`.
+- A hostile pointer in a play run: a play run loads the game's modules, never a fixture, so no module makes a call with an address of its choosing. The replay vectors above judge it.
+- The debug byte beside the sea level: it is no field a recording can set, so `path_terrain` sets `Game.mapFlags` alone, which a read of the sea level as a 32-bit word also takes in.
+
 What judges each answer of the engine module's world view slots (`interfaces/engine.h`; a recording judges an answer only where its
 own lines give it, as the call line's tick gives `Tick`):
 
@@ -673,7 +722,9 @@ own lines give it, as the call line's tick gives `Tick`):
 | `UnitState` | `player` | nothing: no module of the reference reads it (`docs/module-abi.md`, section 19, "What no vector judges") |
 | `InBounds`, `Pass` | the result | `path_pass` |
 | `SeenSize`, `Seen` | the result | `path_seen`; `SeenSize` also `path_scalars` |
-| `MoveClass`, `LineOfSight`, `TerrainPass` | the result | nothing: no module of the reference calls them (`docs/module-abi.md`, section 19, "What no vector judges") |
+| `LineOfSight` | the result | `path_los` |
+| `TerrainPass` | the result | `path_terrain` |
+| `MoveClass` | the result | nothing: no module of the reference calls it (`docs/module-abi.md`, section 19, "What no vector judges") |
 
 **The parser vectors** (`docs/module-abi.md`, sections 9.3 and 19, "The parsers in the engine module"). Once a call's
 recorded import lines have run out, the core answers `BuildDataPath`, the seven TDF services and the four GAF services

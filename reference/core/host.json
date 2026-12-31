@@ -866,5 +866,138 @@
   ],
   "results": [
    ["replay", [["w region [16]00000000000000000000000000000000"], ["i pathworld.FirstUnit 0", "i pathworld.LastUnit 0", "i pathworld.UnitState Unit#1", "i pathworld.NextUnit Unit#1", "i pathworld.UnitState Unit#2", "i pathworld.NextUnit Unit#2", "i pathworld.UnitState Unit#3", "i pathworld.NextUnit Unit#3", "i pathworld.UnitState Unit#4", "o result 10203"], ["i pathworld.FirstUnit 1", "i pathworld.LastUnit 1", "i pathworld.UnitState Unit#4", "i pathworld.NextUnit Unit#4", "i pathworld.UnitState Unit#5", "i pathworld.NextUnit Unit#5", "i pathworld.UnitState Unit#6", "i pathworld.NextUnit Unit#6", "i pathworld.UnitState Unit#7", "o result 203"]]]
+  ]},
+ {"name": "world_unset",
+  "calls": [
+   ["replay", "host/world_unset.txt", "host/economy_world.wasm"]
+  ],
+  "results": [
+   ["replay", {"error": "import", "modules": ["economy"], "message": "import econworld.Tick: the world view is not set"}]
+  ]},
+ {"name": "world_pointer_player_info",
+  "calls": [
+   ["replay", "host/world_pointer_player_info.txt", "host/economy_world_pointer.wasm"]
+  ],
+  "results": [
+   ["replay", {"error": "import", "modules": ["economy"], "message": "import econworld.PlayerInfo: pointer argument 1 is outside the module memory"}]
+  ]},
+ {"name": "world_pointer_player_info_last",
+  "calls": [
+   ["replay", "host/world_pointer_player_info_last.txt", "host/economy_world_pointer.wasm"]
+  ],
+  "results": [
+   ["replay", {"error": "import", "modules": ["economy"], "message": "import econworld.PlayerInfo: pointer argument 1 is outside the module memory"}]
+  ]},
+ {"name": "world_pointer_unit_info",
+  "calls": [
+   ["replay", "host/world_pointer_unit_info.txt", "host/economy_world_pointer.wasm"]
+  ],
+  "results": [
+   ["replay", {"error": "import", "modules": ["economy"], "message": "import econworld.UnitInfo: pointer argument 1 is outside the module memory"}]
+  ]},
+ {"name": "world_pointer_unit_info_last",
+  "calls": [
+   ["replay", "host/world_pointer_unit_info_last.txt", "host/economy_world_pointer.wasm"]
+  ],
+  "results": [
+   ["replay", {"error": "import", "modules": ["economy"], "message": "import econworld.UnitInfo: pointer argument 1 is outside the module memory"}]
+  ]},
+ {"name": "world_pointer_type_info",
+  "calls": [
+   ["replay", "host/world_pointer_type_info.txt", "host/economy_world_pointer.wasm"]
+  ],
+  "results": [
+   ["replay", {"error": "import", "modules": ["economy"], "message": "import econworld.TypeInfo: pointer argument 1 is outside the module memory"}]
+  ]},
+ {"name": "world_pointer_type_info_last",
+  "calls": [
+   ["replay", "host/world_pointer_type_info_last.txt", "host/economy_world_pointer.wasm"]
+  ],
+  "results": [
+   ["replay", {"error": "import", "modules": ["economy"], "message": "import econworld.TypeInfo: pointer argument 1 is outside the module memory"}]
+  ]},
+ {"name": "path_pointer_unit_state",
+  "calls": [
+   ["replay", "host/path_pointer_unit_state.txt", "host/pathfinding_world_pointer.wasm"]
+  ],
+  "results": [
+   ["replay", {"error": "import", "modules": ["pathfinding"], "message": "import pathworld.UnitState: pointer argument 1 is outside the module memory"}]
+  ]},
+ {"name": "path_pointer_unit_state_last",
+  "calls": [
+   ["replay", "host/path_pointer_unit_state_last.txt", "host/pathfinding_world_pointer.wasm"]
+  ],
+  "results": [
+   ["replay", {"error": "import", "modules": ["pathfinding"], "message": "import pathworld.UnitState: pointer argument 1 is outside the module memory"}]
+  ]},
+ {"name": "path_pointer_seen_size_width",
+  "calls": [
+   ["replay", "host/path_pointer_seen_size_width.txt", "host/pathfinding_world_pointer.wasm"]
+  ],
+  "results": [
+   ["replay", {"error": "import", "modules": ["pathfinding"], "message": "import pathworld.SeenSize: pointer argument 0 is outside the module memory"}]
+  ]},
+ {"name": "path_pointer_seen_size_width_last",
+  "calls": [
+   ["replay", "host/path_pointer_seen_size_width_last.txt", "host/pathfinding_world_pointer.wasm"]
+  ],
+  "results": [
+   ["replay", {"error": "import", "modules": ["pathfinding"], "message": "import pathworld.SeenSize: pointer argument 0 is outside the module memory"}]
+  ]},
+ {"name": "path_pointer_seen_size_height",
+  "calls": [
+   ["replay", "host/path_pointer_seen_size_height.txt", "host/pathfinding_world_pointer.wasm"]
+  ],
+  "results": [
+   ["replay", {"error": "import", "modules": ["pathfinding"], "message": "import pathworld.SeenSize: pointer argument 1 is outside the module memory"}]
+  ]},
+ {"name": "path_pointer_seen_size_height_last",
+  "calls": [
+   ["replay", "host/path_pointer_seen_size_height_last.txt", "host/pathfinding_world_pointer.wasm"]
+  ],
+  "results": [
+   ["replay", {"error": "import", "modules": ["pathfinding"], "message": "import pathworld.SeenSize: pointer argument 1 is outside the module memory"}]
+  ]},
+ {"name": "path_los",
+  "calls": [
+   ["replay", "host/path_los.txt", "host/pathfinding_terrain.wasm"]
+  ],
+  "results": [
+   ["replay", [["w region [16]00000000000000000000000000000000"], ["i pathworld.LineOfSight MovementClass#2 0 0 0 0", "o result 1"], ["i pathworld.LineOfSight MovementClass#2 3 0 3 0", "o result 0"], ["i pathworld.LineOfSight MovementClass#2 0 0 2 2", "o result 1"], ["i pathworld.LineOfSight MovementClass#2 3 1 5 3", "o result 0"], ["i pathworld.LineOfSight MovementClass#2 2 0 4 0", "o result 0"], ["i pathworld.LineOfSight MovementClass#2 0 0 1 1", "o result 1"], ["i pathworld.LineOfSight MovementClass#2 4 2 5 3", "o result 0"], ["i pathworld.LineOfSight MovementClass#2 5 2 4 3", "o result 0"], ["i pathworld.LineOfSight MovementClass#2 0 4 2 4", "o result 1"], ["i pathworld.LineOfSight MovementClass#2 0 0 7 3", "o result 1"], ["i pathworld.LineOfSight MovementClass#2 0 0 9 0", "o result 0"], ["i pathworld.LineOfSight MovementClass#2 0 0 0 -1", "o result 0"], ["i pathworld.LineOfSight MovementClass#2 -1 0 1 0", "o result 0"], ["i pathworld.LineOfSight MovementClass#2 7 7 7 7", "o result 1"], ["i pathworld.LineOfSight MovementClass#2 6 1 6 3", "o result 1"], ["i pathworld.LineOfSight MovementClass#2 5 6 5 4", "o result 0"]]]
+  ]},
+ {"name": "path_terrain",
+  "calls": [
+   ["replay", "host/path_terrain.txt", "host/pathfinding_terrain.wasm"]
+  ],
+  "results": [
+   ["replay", [["w region [16]00000000000000000000000000000000"], ["i pathworld.TerrainPass MovementClass#2 2 2", "o result 1"], ["i pathworld.TerrainPass MovementClass#2 3 2", "o result 1"], ["i pathworld.TerrainPass MovementClass#2 2 3", "o result 0"], ["i pathworld.TerrainPass MovementClass#2 1 3", "o result 0"], ["i pathworld.TerrainPass MovementClass#2 0 0", "o result 1"], ["i pathworld.TerrainPass MovementClass#2 6 6", "o result 0"], ["i pathworld.TerrainPass MovementClass#2 5 1", "o result 0"], ["i pathworld.TerrainPass MovementClass#2 4 1", "o result 1"], ["i pathworld.TerrainPass MovementClass#2 1 4", "o result 0"], ["i pathworld.TerrainPass MovementClass#2 0 3", "o result 1"], ["i pathworld.TerrainPass MovementClass#2 4 5", "o result 0"], ["i pathworld.TerrainPass MovementClass#2 5 7", "o result 0"], ["i pathworld.TerrainPass MovementClass#2 7 7", "o result 0"], ["i pathworld.TerrainPass MovementClass#2 -1 2", "o result 0"], ["i pathworld.TerrainPass MovementClass#2 2 -1", "o result 0"], ["i pathworld.TerrainPass MovementClass#2 8 3", "o result 0"], ["i pathworld.TerrainPass MovementClass#2 3 6", "o result 0"], ["i pathworld.TerrainPass MovementClass#2 4 4", "o result 0"], ["i pathworld.TerrainPass MovementClass#2 1 1", "o result 1"], ["i pathworld.TerrainPass MovementClass#2 3 3", "o result 1"], ["i pathworld.TerrainPass MovementClass#2 1 5", "o result 1"], ["i pathworld.TerrainPass MovementClass#2 3 4", "o result 1"], ["i pathworld.TerrainPass MovementClass#2 2 5", "o result 1"], ["i pathworld.TerrainPass MovementClass#2 2 2", "o result 1"], ["i pathworld.TerrainPass MovementClass#2 3 2", "o result 1"], ["i pathworld.TerrainPass MovementClass#2 2 3", "o result 0"], ["i pathworld.TerrainPass MovementClass#2 1 3", "o result 0"], ["i pathworld.TerrainPass MovementClass#2 0 0", "o result 1"], ["i pathworld.TerrainPass MovementClass#2 6 6", "o result 0"], ["i pathworld.TerrainPass MovementClass#2 5 1", "o result 0"], ["i pathworld.TerrainPass MovementClass#2 4 1", "o result 1"], ["i pathworld.TerrainPass MovementClass#2 1 4", "o result 0"], ["i pathworld.TerrainPass MovementClass#2 0 3", "o result 1"], ["i pathworld.TerrainPass MovementClass#2 4 5", "o result 0"], ["i pathworld.TerrainPass MovementClass#2 5 7", "o result 0"], ["i pathworld.TerrainPass MovementClass#2 7 7", "o result 0"], ["i pathworld.TerrainPass MovementClass#2 -1 2", "o result 0"], ["i pathworld.TerrainPass MovementClass#2 2 -1", "o result 0"], ["i pathworld.TerrainPass MovementClass#2 8 3", "o result 0"], ["i pathworld.TerrainPass MovementClass#2 3 6", "o result 0"], ["i pathworld.TerrainPass MovementClass#2 4 4", "o result 0"], ["i pathworld.TerrainPass MovementClass#2 1 1", "o result 1"], ["i pathworld.TerrainPass MovementClass#2 3 3", "o result 1"], ["i pathworld.TerrainPass MovementClass#2 1 5", "o result 1"], ["i pathworld.TerrainPass MovementClass#2 3 4", "o result 1"], ["i pathworld.TerrainPass MovementClass#2 2 5", "o result 1"], ["i pathworld.TerrainPass MovementClass#5 2 2", "o result 1"], ["i pathworld.TerrainPass MovementClass#5 3 2", "o result 1"], ["i pathworld.TerrainPass MovementClass#5 2 3", "o result 1"], ["i pathworld.TerrainPass MovementClass#5 1 3", "o result 1"], ["i pathworld.TerrainPass MovementClass#5 0 0", "o result 1"], ["i pathworld.TerrainPass MovementClass#5 6 6", "o result 1"], ["i pathworld.TerrainPass MovementClass#5 5 1", "o result 1"], ["i pathworld.TerrainPass MovementClass#5 4 1", "o result 1"], ["i pathworld.TerrainPass MovementClass#5 1 4", "o result 0"], ["i pathworld.TerrainPass MovementClass#5 0 3", "o result 1"], ["i pathworld.TerrainPass MovementClass#5 4 5", "o result 1"], ["i pathworld.TerrainPass MovementClass#5 5 7", "o result 0"], ["i pathworld.TerrainPass MovementClass#5 7 7", "o result 0"], ["i pathworld.TerrainPass MovementClass#5 -1 2", "o result 0"], ["i pathworld.TerrainPass MovementClass#5 2 -1", "o result 0"], ["i pathworld.TerrainPass MovementClass#5 8 3", "o result 0"], ["i pathworld.TerrainPass MovementClass#5 3 6", "o result 1"], ["i pathworld.TerrainPass MovementClass#5 4 4", "o result 1"], ["i pathworld.TerrainPass MovementClass#5 1 1", "o result 3"], ["i pathworld.TerrainPass MovementClass#5 3 3", "o result 1"], ["i pathworld.TerrainPass MovementClass#5 1 5", "o result 1"], ["i pathworld.TerrainPass MovementClass#5 3 4", "o result 1"], ["i pathworld.TerrainPass MovementClass#5 2 5", "o result 1"]]]
+  ]},
+ {"name": "nest_world_view_ok",
+  "calls": [
+   ["nest", "host/nest_world_view.txt", "host/economy_nest.wasm", "14"]
+  ],
+  "results": [
+   ["nest", [["w region [16]00000000000000000000000000000000"], ["i econworld.Tick", "o result 7"]]]
+  ]},
+ {"name": "nest_world_view_cap",
+  "calls": [
+   ["nest", "host/nest_world_view.txt", "host/economy_nest.wasm", "15"]
+  ],
+  "results": [
+   ["nest", {"error": "glue", "modules": ["economy"], "message": "slot Tick: called past the cap of 16 module calls on the stack: economy.RequestGranted > economy.RequestGranted > economy.RequestGranted > economy.RequestGranted > economy.RequestGranted > economy.RequestGranted > economy.RequestGranted > economy.RequestGranted > economy.RequestGranted > economy.RequestGranted > economy.RequestGranted > economy.RequestGranted > economy.RequestGranted > economy.RequestGranted > economy.RequestGranted > economy.RequestGranted"}]
+  ]},
+ {"name": "nest_slot_cap",
+  "calls": [
+   ["nest", "host/nest_world_view.txt", "host/economy_nest.wasm", "16"]
+  ],
+  "results": [
+   ["nest", {"error": "glue", "modules": ["economy"], "message": "slot RequestGranted: called past the cap of 16 module calls on the stack: economy.RequestGranted > economy.RequestGranted > economy.RequestGranted > economy.RequestGranted > economy.RequestGranted > economy.RequestGranted > economy.RequestGranted > economy.RequestGranted > economy.RequestGranted > economy.RequestGranted > economy.RequestGranted > economy.RequestGranted > economy.RequestGranted > economy.RequestGranted > economy.RequestGranted > economy.RequestGranted"}]
+  ]},
+ {"name": "engine_fuel_at_load",
+  "calls": [
+   ["fuel", "engine"]
+  ],
+  "results": [
+   ["fuel", 9223372036854775807]
   ]}
 ]}

@@ -52562,25 +52562,31 @@ address,function,file,kind,target
 ,GlueImportEconomyUpdatePlayerEconomy,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*)(int) __attribute__((stdcall)) [EconomySeam::UpdatePlayerEconomy]
 ,GlueImportEconworldAllied,src/wasm/glue_tables.cpp,call,GlueActive
 ,GlueImportEconworldAllied,src/wasm/glue_tables.cpp,call,GlueImportError
+,GlueImportEconworldAllied,src/wasm/glue_tables.cpp,call,GlueWorldCallRefused
 ,GlueImportEconworldAllied,src/wasm/glue_tables.cpp,field_read,EconomyWorldView::Allied
 ,GlueImportEconworldAllied,src/wasm/glue_tables.cpp,field_read,GlueModule::world
 ,GlueImportEconworldAllied,src/wasm/glue_tables.cpp,field_read,wasmtime_val_raw::i32
 ,GlueImportEconworldAllied,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i32
+,GlueImportEconworldAllied,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
 ,GlueImportEconworldAllied,src/wasm/glue_tables.cpp,function,
 ,GlueImportEconworldAllied,src/wasm/glue_tables.cpp,indirect_call,"indirect via int (*const)(int, int) __attribute__((stdcall)) [EconomyWorldView::Allied]"
 ,GlueImportEconworldCellMetal,src/wasm/glue_tables.cpp,call,GlueActive
 ,GlueImportEconworldCellMetal,src/wasm/glue_tables.cpp,call,GlueImportError
+,GlueImportEconworldCellMetal,src/wasm/glue_tables.cpp,call,GlueWorldCallRefused
 ,GlueImportEconworldCellMetal,src/wasm/glue_tables.cpp,field_read,EconomyWorldView::CellMetal
 ,GlueImportEconworldCellMetal,src/wasm/glue_tables.cpp,field_read,GlueModule::world
 ,GlueImportEconworldCellMetal,src/wasm/glue_tables.cpp,field_read,wasmtime_val_raw::i32
 ,GlueImportEconworldCellMetal,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i32
+,GlueImportEconworldCellMetal,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
 ,GlueImportEconworldCellMetal,src/wasm/glue_tables.cpp,function,
 ,GlueImportEconworldCellMetal,src/wasm/glue_tables.cpp,indirect_call,"indirect via int (*const)(int, int) __attribute__((stdcall)) [EconomyWorldView::CellMetal]"
 ,GlueImportEconworldDifficulty,src/wasm/glue_tables.cpp,call,GlueActive
 ,GlueImportEconworldDifficulty,src/wasm/glue_tables.cpp,call,GlueImportError
+,GlueImportEconworldDifficulty,src/wasm/glue_tables.cpp,call,GlueWorldCallRefused
 ,GlueImportEconworldDifficulty,src/wasm/glue_tables.cpp,field_read,EconomyWorldView::Difficulty
 ,GlueImportEconworldDifficulty,src/wasm/glue_tables.cpp,field_read,GlueModule::world
 ,GlueImportEconworldDifficulty,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i32
+,GlueImportEconworldDifficulty,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
 ,GlueImportEconworldDifficulty,src/wasm/glue_tables.cpp,function,
 ,GlueImportEconworldDifficulty,src/wasm/glue_tables.cpp,indirect_call,indirect via int (*const)() __attribute__((stdcall)) [EconomyWorldView::Difficulty]
 ,GlueImportEconworldEmit,src/wasm/glue_tables.cpp,call,GlueActive
@@ -52594,90 +52600,112 @@ address,function,file,kind,target
 ,GlueImportEconworldEmit,src/wasm/glue_tables.cpp,indirect_call,"indirect via void (*const)(const EconomyEventHeader *, unsigned int) __attribute__((stdcall)) [EconomyWorldView::Emit]"
 ,GlueImportEconworldFirstUnit,src/wasm/glue_tables.cpp,call,GlueActive
 ,GlueImportEconworldFirstUnit,src/wasm/glue_tables.cpp,call,GlueImportError
+,GlueImportEconworldFirstUnit,src/wasm/glue_tables.cpp,call,GlueWorldCallRefused
 ,GlueImportEconworldFirstUnit,src/wasm/glue_tables.cpp,field_read,EconomyWorldView::FirstUnit
 ,GlueImportEconworldFirstUnit,src/wasm/glue_tables.cpp,field_read,GlueModule::world
 ,GlueImportEconworldFirstUnit,src/wasm/glue_tables.cpp,field_read,wasmtime_val_raw::i32
 ,GlueImportEconworldFirstUnit,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i32
+,GlueImportEconworldFirstUnit,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
 ,GlueImportEconworldFirstUnit,src/wasm/glue_tables.cpp,function,
 ,GlueImportEconworldFirstUnit,src/wasm/glue_tables.cpp,indirect_call,indirect via EconUnit (*const)(int) __attribute__((stdcall)) [EconomyWorldView::FirstUnit]
 ,GlueImportEconworldLastUnit,src/wasm/glue_tables.cpp,call,GlueActive
 ,GlueImportEconworldLastUnit,src/wasm/glue_tables.cpp,call,GlueImportError
+,GlueImportEconworldLastUnit,src/wasm/glue_tables.cpp,call,GlueWorldCallRefused
 ,GlueImportEconworldLastUnit,src/wasm/glue_tables.cpp,field_read,EconomyWorldView::LastUnit
 ,GlueImportEconworldLastUnit,src/wasm/glue_tables.cpp,field_read,GlueModule::world
 ,GlueImportEconworldLastUnit,src/wasm/glue_tables.cpp,field_read,wasmtime_val_raw::i32
 ,GlueImportEconworldLastUnit,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i32
+,GlueImportEconworldLastUnit,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
 ,GlueImportEconworldLastUnit,src/wasm/glue_tables.cpp,function,
 ,GlueImportEconworldLastUnit,src/wasm/glue_tables.cpp,indirect_call,indirect via EconUnit (*const)(int) __attribute__((stdcall)) [EconomyWorldView::LastUnit]
 ,GlueImportEconworldNextUnit,src/wasm/glue_tables.cpp,call,GlueActive
 ,GlueImportEconworldNextUnit,src/wasm/glue_tables.cpp,call,GlueImportError
+,GlueImportEconworldNextUnit,src/wasm/glue_tables.cpp,call,GlueWorldCallRefused
 ,GlueImportEconworldNextUnit,src/wasm/glue_tables.cpp,field_read,EconomyWorldView::NextUnit
 ,GlueImportEconworldNextUnit,src/wasm/glue_tables.cpp,field_read,GlueModule::world
 ,GlueImportEconworldNextUnit,src/wasm/glue_tables.cpp,field_read,wasmtime_val_raw::i32
 ,GlueImportEconworldNextUnit,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i32
+,GlueImportEconworldNextUnit,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
 ,GlueImportEconworldNextUnit,src/wasm/glue_tables.cpp,function,
 ,GlueImportEconworldNextUnit,src/wasm/glue_tables.cpp,indirect_call,indirect via EconUnit (*const)(EconUnit) __attribute__((stdcall)) [EconomyWorldView::NextUnit]
 ,GlueImportEconworldPlayerInfo,src/wasm/glue_tables.cpp,call,GlueActive
 ,GlueImportEconworldPlayerInfo,src/wasm/glue_tables.cpp,call,GlueImportError
-,GlueImportEconworldPlayerInfo,src/wasm/glue_tables.cpp,call,GlueInMemory
 ,GlueImportEconworldPlayerInfo,src/wasm/glue_tables.cpp,call,GlueLinear
+,GlueImportEconworldPlayerInfo,src/wasm/glue_tables.cpp,call,GlueRoomInMemory
+,GlueImportEconworldPlayerInfo,src/wasm/glue_tables.cpp,call,GlueWorldCallRefused
 ,GlueImportEconworldPlayerInfo,src/wasm/glue_tables.cpp,field_read,EconomyWorldView::PlayerInfo
 ,GlueImportEconworldPlayerInfo,src/wasm/glue_tables.cpp,field_read,GlueModule::world
 ,GlueImportEconworldPlayerInfo,src/wasm/glue_tables.cpp,field_read,wasmtime_val_raw::i32
+,GlueImportEconworldPlayerInfo,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
 ,GlueImportEconworldPlayerInfo,src/wasm/glue_tables.cpp,function,
 ,GlueImportEconworldPlayerInfo,src/wasm/glue_tables.cpp,indirect_call,"indirect via void (*const)(int, EconPlayerInfo *) __attribute__((stdcall)) [EconomyWorldView::PlayerInfo]"
 ,GlueImportEconworldSharingEnabled,src/wasm/glue_tables.cpp,call,GlueActive
 ,GlueImportEconworldSharingEnabled,src/wasm/glue_tables.cpp,call,GlueImportError
+,GlueImportEconworldSharingEnabled,src/wasm/glue_tables.cpp,call,GlueWorldCallRefused
 ,GlueImportEconworldSharingEnabled,src/wasm/glue_tables.cpp,field_read,EconomyWorldView::SharingEnabled
 ,GlueImportEconworldSharingEnabled,src/wasm/glue_tables.cpp,field_read,GlueModule::world
 ,GlueImportEconworldSharingEnabled,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i32
+,GlueImportEconworldSharingEnabled,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
 ,GlueImportEconworldSharingEnabled,src/wasm/glue_tables.cpp,function,
 ,GlueImportEconworldSharingEnabled,src/wasm/glue_tables.cpp,indirect_call,indirect via int (*const)() __attribute__((stdcall)) [EconomyWorldView::SharingEnabled]
 ,GlueImportEconworldTick,src/wasm/glue_tables.cpp,call,GlueActive
 ,GlueImportEconworldTick,src/wasm/glue_tables.cpp,call,GlueImportError
+,GlueImportEconworldTick,src/wasm/glue_tables.cpp,call,GlueWorldCallRefused
 ,GlueImportEconworldTick,src/wasm/glue_tables.cpp,field_read,EconomyWorldView::Tick
 ,GlueImportEconworldTick,src/wasm/glue_tables.cpp,field_read,GlueModule::world
 ,GlueImportEconworldTick,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i32
+,GlueImportEconworldTick,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
 ,GlueImportEconworldTick,src/wasm/glue_tables.cpp,function,
 ,GlueImportEconworldTick,src/wasm/glue_tables.cpp,indirect_call,indirect via unsigned int (*const)() __attribute__((stdcall)) [EconomyWorldView::Tick]
 ,GlueImportEconworldTide,src/wasm/glue_tables.cpp,call,GlueActive
 ,GlueImportEconworldTide,src/wasm/glue_tables.cpp,call,GlueImportError
+,GlueImportEconworldTide,src/wasm/glue_tables.cpp,call,GlueWorldCallRefused
 ,GlueImportEconworldTide,src/wasm/glue_tables.cpp,field_read,EconomyWorldView::Tide
 ,GlueImportEconworldTide,src/wasm/glue_tables.cpp,field_read,GlueModule::world
 ,GlueImportEconworldTide,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::f32
+,GlueImportEconworldTide,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
 ,GlueImportEconworldTide,src/wasm/glue_tables.cpp,function,
 ,GlueImportEconworldTide,src/wasm/glue_tables.cpp,indirect_call,indirect via float (*const)() __attribute__((stdcall)) [EconomyWorldView::Tide]
 ,GlueImportEconworldTypeInfo,src/wasm/glue_tables.cpp,call,GlueActive
 ,GlueImportEconworldTypeInfo,src/wasm/glue_tables.cpp,call,GlueImportError
-,GlueImportEconworldTypeInfo,src/wasm/glue_tables.cpp,call,GlueInMemory
 ,GlueImportEconworldTypeInfo,src/wasm/glue_tables.cpp,call,GlueLinear
+,GlueImportEconworldTypeInfo,src/wasm/glue_tables.cpp,call,GlueRoomInMemory
+,GlueImportEconworldTypeInfo,src/wasm/glue_tables.cpp,call,GlueWorldCallRefused
 ,GlueImportEconworldTypeInfo,src/wasm/glue_tables.cpp,field_read,EconomyWorldView::TypeInfo
 ,GlueImportEconworldTypeInfo,src/wasm/glue_tables.cpp,field_read,GlueModule::world
 ,GlueImportEconworldTypeInfo,src/wasm/glue_tables.cpp,field_read,wasmtime_val_raw::i32
+,GlueImportEconworldTypeInfo,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
 ,GlueImportEconworldTypeInfo,src/wasm/glue_tables.cpp,function,
 ,GlueImportEconworldTypeInfo,src/wasm/glue_tables.cpp,indirect_call,"indirect via void (*const)(EconType, EconTypeInfo *) __attribute__((stdcall)) [EconomyWorldView::TypeInfo]"
 ,GlueImportEconworldUnitInfo,src/wasm/glue_tables.cpp,call,GlueActive
 ,GlueImportEconworldUnitInfo,src/wasm/glue_tables.cpp,call,GlueImportError
-,GlueImportEconworldUnitInfo,src/wasm/glue_tables.cpp,call,GlueInMemory
 ,GlueImportEconworldUnitInfo,src/wasm/glue_tables.cpp,call,GlueLinear
+,GlueImportEconworldUnitInfo,src/wasm/glue_tables.cpp,call,GlueRoomInMemory
+,GlueImportEconworldUnitInfo,src/wasm/glue_tables.cpp,call,GlueWorldCallRefused
 ,GlueImportEconworldUnitInfo,src/wasm/glue_tables.cpp,field_read,EconomyWorldView::UnitInfo
 ,GlueImportEconworldUnitInfo,src/wasm/glue_tables.cpp,field_read,GlueModule::world
 ,GlueImportEconworldUnitInfo,src/wasm/glue_tables.cpp,field_read,wasmtime_val_raw::i32
 ,GlueImportEconworldUnitInfo,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i32
+,GlueImportEconworldUnitInfo,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
 ,GlueImportEconworldUnitInfo,src/wasm/glue_tables.cpp,function,
 ,GlueImportEconworldUnitInfo,src/wasm/glue_tables.cpp,indirect_call,"indirect via int (*const)(EconUnit, EconUnitInfo *) __attribute__((stdcall)) [EconomyWorldView::UnitInfo]"
 ,GlueImportEconworldUnitSlot,src/wasm/glue_tables.cpp,call,GlueActive
 ,GlueImportEconworldUnitSlot,src/wasm/glue_tables.cpp,call,GlueImportError
+,GlueImportEconworldUnitSlot,src/wasm/glue_tables.cpp,call,GlueWorldCallRefused
 ,GlueImportEconworldUnitSlot,src/wasm/glue_tables.cpp,field_read,EconomyWorldView::UnitSlot
 ,GlueImportEconworldUnitSlot,src/wasm/glue_tables.cpp,field_read,GlueModule::world
 ,GlueImportEconworldUnitSlot,src/wasm/glue_tables.cpp,field_read,wasmtime_val_raw::i32
 ,GlueImportEconworldUnitSlot,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i32
+,GlueImportEconworldUnitSlot,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
 ,GlueImportEconworldUnitSlot,src/wasm/glue_tables.cpp,function,
 ,GlueImportEconworldUnitSlot,src/wasm/glue_tables.cpp,indirect_call,indirect via int (*const)(EconUnit) __attribute__((stdcall)) [EconomyWorldView::UnitSlot]
 ,GlueImportEconworldWind,src/wasm/glue_tables.cpp,call,GlueActive
 ,GlueImportEconworldWind,src/wasm/glue_tables.cpp,call,GlueImportError
+,GlueImportEconworldWind,src/wasm/glue_tables.cpp,call,GlueWorldCallRefused
 ,GlueImportEconworldWind,src/wasm/glue_tables.cpp,field_read,EconomyWorldView::Wind
 ,GlueImportEconworldWind,src/wasm/glue_tables.cpp,field_read,GlueModule::world
 ,GlueImportEconworldWind,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::f32
+,GlueImportEconworldWind,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
 ,GlueImportEconworldWind,src/wasm/glue_tables.cpp,function,
 ,GlueImportEconworldWind,src/wasm/glue_tables.cpp,indirect_call,indirect via float (*const)() __attribute__((stdcall)) [EconomyWorldView::Wind]
 ,GlueImportError,src/wasm/module_glue.cpp,call,_snprintf
@@ -53452,116 +53480,148 @@ address,function,file,kind,target
 ,GlueImportPathworldEndSearch,src/wasm/glue_tables.cpp,function,
 ,GlueImportPathworldEndSearch,src/wasm/glue_tables.cpp,global_read,g_seams
 ,GlueImportPathworldEndSearch,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*)(PathUnit) __attribute__((stdcall)) [PathWorldView::EndSearch]
+,GlueImportPathworldFirstUnit,src/wasm/glue_tables.cpp,call,GlueWorldCallRefused
 ,GlueImportPathworldFirstUnit,src/wasm/glue_tables.cpp,field_read,PathWorldView::FirstUnit
 ,GlueImportPathworldFirstUnit,src/wasm/glue_tables.cpp,field_read,Seams::pathworld
 ,GlueImportPathworldFirstUnit,src/wasm/glue_tables.cpp,field_read,wasmtime_val_raw::i32
 ,GlueImportPathworldFirstUnit,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i32
+,GlueImportPathworldFirstUnit,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
 ,GlueImportPathworldFirstUnit,src/wasm/glue_tables.cpp,function,
 ,GlueImportPathworldFirstUnit,src/wasm/glue_tables.cpp,global_read,g_seams
 ,GlueImportPathworldFirstUnit,src/wasm/glue_tables.cpp,indirect_call,indirect via PathUnit (*)(int) __attribute__((stdcall)) [PathWorldView::FirstUnit]
+,GlueImportPathworldInBounds,src/wasm/glue_tables.cpp,call,GlueWorldCallRefused
 ,GlueImportPathworldInBounds,src/wasm/glue_tables.cpp,field_read,PathWorldView::InBounds
 ,GlueImportPathworldInBounds,src/wasm/glue_tables.cpp,field_read,Seams::pathworld
 ,GlueImportPathworldInBounds,src/wasm/glue_tables.cpp,field_read,wasmtime_val_raw::i32
 ,GlueImportPathworldInBounds,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i32
+,GlueImportPathworldInBounds,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
 ,GlueImportPathworldInBounds,src/wasm/glue_tables.cpp,function,
 ,GlueImportPathworldInBounds,src/wasm/glue_tables.cpp,global_read,g_seams
 ,GlueImportPathworldInBounds,src/wasm/glue_tables.cpp,indirect_call,"indirect via int (*)(PathClass, int, int) __attribute__((stdcall)) [PathWorldView::InBounds]"
+,GlueImportPathworldIsPlaying,src/wasm/glue_tables.cpp,call,GlueWorldCallRefused
 ,GlueImportPathworldIsPlaying,src/wasm/glue_tables.cpp,field_read,PathWorldView::IsPlaying
 ,GlueImportPathworldIsPlaying,src/wasm/glue_tables.cpp,field_read,Seams::pathworld
 ,GlueImportPathworldIsPlaying,src/wasm/glue_tables.cpp,field_read,wasmtime_val_raw::i32
 ,GlueImportPathworldIsPlaying,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i32
+,GlueImportPathworldIsPlaying,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
 ,GlueImportPathworldIsPlaying,src/wasm/glue_tables.cpp,function,
 ,GlueImportPathworldIsPlaying,src/wasm/glue_tables.cpp,global_read,g_seams
 ,GlueImportPathworldIsPlaying,src/wasm/glue_tables.cpp,indirect_call,indirect via int (*)(int) __attribute__((stdcall)) [PathWorldView::IsPlaying]
+,GlueImportPathworldLastUnit,src/wasm/glue_tables.cpp,call,GlueWorldCallRefused
 ,GlueImportPathworldLastUnit,src/wasm/glue_tables.cpp,field_read,PathWorldView::LastUnit
 ,GlueImportPathworldLastUnit,src/wasm/glue_tables.cpp,field_read,Seams::pathworld
 ,GlueImportPathworldLastUnit,src/wasm/glue_tables.cpp,field_read,wasmtime_val_raw::i32
 ,GlueImportPathworldLastUnit,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i32
+,GlueImportPathworldLastUnit,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
 ,GlueImportPathworldLastUnit,src/wasm/glue_tables.cpp,function,
 ,GlueImportPathworldLastUnit,src/wasm/glue_tables.cpp,global_read,g_seams
 ,GlueImportPathworldLastUnit,src/wasm/glue_tables.cpp,indirect_call,indirect via PathUnit (*)(int) __attribute__((stdcall)) [PathWorldView::LastUnit]
+,GlueImportPathworldLineOfSight,src/wasm/glue_tables.cpp,call,GlueWorldCallRefused
 ,GlueImportPathworldLineOfSight,src/wasm/glue_tables.cpp,field_read,PathWorldView::LineOfSight
 ,GlueImportPathworldLineOfSight,src/wasm/glue_tables.cpp,field_read,Seams::pathworld
 ,GlueImportPathworldLineOfSight,src/wasm/glue_tables.cpp,field_read,wasmtime_val_raw::i32
 ,GlueImportPathworldLineOfSight,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i32
+,GlueImportPathworldLineOfSight,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
 ,GlueImportPathworldLineOfSight,src/wasm/glue_tables.cpp,function,
 ,GlueImportPathworldLineOfSight,src/wasm/glue_tables.cpp,global_read,g_seams
 ,GlueImportPathworldLineOfSight,src/wasm/glue_tables.cpp,indirect_call,"indirect via int (*)(PathClass, int, int, int, int) __attribute__((stdcall)) [PathWorldView::LineOfSight]"
+,GlueImportPathworldMoveClass,src/wasm/glue_tables.cpp,call,GlueWorldCallRefused
 ,GlueImportPathworldMoveClass,src/wasm/glue_tables.cpp,field_read,PathWorldView::MoveClass
 ,GlueImportPathworldMoveClass,src/wasm/glue_tables.cpp,field_read,Seams::pathworld
 ,GlueImportPathworldMoveClass,src/wasm/glue_tables.cpp,field_read,wasmtime_val_raw::i32
 ,GlueImportPathworldMoveClass,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i32
+,GlueImportPathworldMoveClass,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
 ,GlueImportPathworldMoveClass,src/wasm/glue_tables.cpp,function,
 ,GlueImportPathworldMoveClass,src/wasm/glue_tables.cpp,global_read,g_seams
 ,GlueImportPathworldMoveClass,src/wasm/glue_tables.cpp,indirect_call,indirect via PathClass (*)(int) __attribute__((stdcall)) [PathWorldView::MoveClass]
+,GlueImportPathworldNextUnit,src/wasm/glue_tables.cpp,call,GlueWorldCallRefused
 ,GlueImportPathworldNextUnit,src/wasm/glue_tables.cpp,field_read,PathWorldView::NextUnit
 ,GlueImportPathworldNextUnit,src/wasm/glue_tables.cpp,field_read,Seams::pathworld
 ,GlueImportPathworldNextUnit,src/wasm/glue_tables.cpp,field_read,wasmtime_val_raw::i32
 ,GlueImportPathworldNextUnit,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i32
+,GlueImportPathworldNextUnit,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
 ,GlueImportPathworldNextUnit,src/wasm/glue_tables.cpp,function,
 ,GlueImportPathworldNextUnit,src/wasm/glue_tables.cpp,global_read,g_seams
 ,GlueImportPathworldNextUnit,src/wasm/glue_tables.cpp,indirect_call,indirect via PathUnit (*)(PathUnit) __attribute__((stdcall)) [PathWorldView::NextUnit]
+,GlueImportPathworldPass,src/wasm/glue_tables.cpp,call,GlueWorldCallRefused
 ,GlueImportPathworldPass,src/wasm/glue_tables.cpp,field_read,PathWorldView::Pass
 ,GlueImportPathworldPass,src/wasm/glue_tables.cpp,field_read,Seams::pathworld
 ,GlueImportPathworldPass,src/wasm/glue_tables.cpp,field_read,wasmtime_val_raw::i32
 ,GlueImportPathworldPass,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i32
+,GlueImportPathworldPass,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
 ,GlueImportPathworldPass,src/wasm/glue_tables.cpp,function,
 ,GlueImportPathworldPass,src/wasm/glue_tables.cpp,global_read,g_seams
 ,GlueImportPathworldPass,src/wasm/glue_tables.cpp,indirect_call,"indirect via int (*)(PathClass, int, int) __attribute__((stdcall)) [PathWorldView::Pass]"
+,GlueImportPathworldPlayerCount,src/wasm/glue_tables.cpp,call,GlueWorldCallRefused
 ,GlueImportPathworldPlayerCount,src/wasm/glue_tables.cpp,field_read,PathWorldView::PlayerCount
 ,GlueImportPathworldPlayerCount,src/wasm/glue_tables.cpp,field_read,Seams::pathworld
 ,GlueImportPathworldPlayerCount,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i32
+,GlueImportPathworldPlayerCount,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
 ,GlueImportPathworldPlayerCount,src/wasm/glue_tables.cpp,function,
 ,GlueImportPathworldPlayerCount,src/wasm/glue_tables.cpp,global_read,g_seams
 ,GlueImportPathworldPlayerCount,src/wasm/glue_tables.cpp,indirect_call,indirect via int (*)() __attribute__((stdcall)) [PathWorldView::PlayerCount]
+,GlueImportPathworldSearchStepLimit,src/wasm/glue_tables.cpp,call,GlueWorldCallRefused
 ,GlueImportPathworldSearchStepLimit,src/wasm/glue_tables.cpp,field_read,PathWorldView::SearchStepLimit
 ,GlueImportPathworldSearchStepLimit,src/wasm/glue_tables.cpp,field_read,Seams::pathworld
 ,GlueImportPathworldSearchStepLimit,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i32
+,GlueImportPathworldSearchStepLimit,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
 ,GlueImportPathworldSearchStepLimit,src/wasm/glue_tables.cpp,function,
 ,GlueImportPathworldSearchStepLimit,src/wasm/glue_tables.cpp,global_read,g_seams
 ,GlueImportPathworldSearchStepLimit,src/wasm/glue_tables.cpp,indirect_call,indirect via unsigned int (*)() __attribute__((stdcall)) [PathWorldView::SearchStepLimit]
+,GlueImportPathworldSeen,src/wasm/glue_tables.cpp,call,GlueWorldCallRefused
 ,GlueImportPathworldSeen,src/wasm/glue_tables.cpp,field_read,PathWorldView::Seen
 ,GlueImportPathworldSeen,src/wasm/glue_tables.cpp,field_read,Seams::pathworld
 ,GlueImportPathworldSeen,src/wasm/glue_tables.cpp,field_read,wasmtime_val_raw::i32
 ,GlueImportPathworldSeen,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i32
+,GlueImportPathworldSeen,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
 ,GlueImportPathworldSeen,src/wasm/glue_tables.cpp,function,
 ,GlueImportPathworldSeen,src/wasm/glue_tables.cpp,global_read,g_seams
 ,GlueImportPathworldSeen,src/wasm/glue_tables.cpp,indirect_call,"indirect via int (*)(int, int, int) __attribute__((stdcall)) [PathWorldView::Seen]"
 ,GlueImportPathworldSeenSize,src/wasm/glue_tables.cpp,call,GlueImportError
-,GlueImportPathworldSeenSize,src/wasm/glue_tables.cpp,call,GlueInMemory
 ,GlueImportPathworldSeenSize,src/wasm/glue_tables.cpp,call,GlueLinear
+,GlueImportPathworldSeenSize,src/wasm/glue_tables.cpp,call,GlueRoomInMemory
+,GlueImportPathworldSeenSize,src/wasm/glue_tables.cpp,call,GlueWorldCallRefused
 ,GlueImportPathworldSeenSize,src/wasm/glue_tables.cpp,field_read,PathWorldView::SeenSize
 ,GlueImportPathworldSeenSize,src/wasm/glue_tables.cpp,field_read,Seams::pathworld
 ,GlueImportPathworldSeenSize,src/wasm/glue_tables.cpp,field_read,wasmtime_val_raw::i32
+,GlueImportPathworldSeenSize,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
 ,GlueImportPathworldSeenSize,src/wasm/glue_tables.cpp,function,
 ,GlueImportPathworldSeenSize,src/wasm/glue_tables.cpp,global_read,g_seams
 ,GlueImportPathworldSeenSize,src/wasm/glue_tables.cpp,indirect_call,"indirect via void (*)(int *, int *) __attribute__((stdcall)) [PathWorldView::SeenSize]"
+,GlueImportPathworldTerrainPass,src/wasm/glue_tables.cpp,call,GlueWorldCallRefused
 ,GlueImportPathworldTerrainPass,src/wasm/glue_tables.cpp,field_read,PathWorldView::TerrainPass
 ,GlueImportPathworldTerrainPass,src/wasm/glue_tables.cpp,field_read,Seams::pathworld
 ,GlueImportPathworldTerrainPass,src/wasm/glue_tables.cpp,field_read,wasmtime_val_raw::i32
 ,GlueImportPathworldTerrainPass,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i32
+,GlueImportPathworldTerrainPass,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
 ,GlueImportPathworldTerrainPass,src/wasm/glue_tables.cpp,function,
 ,GlueImportPathworldTerrainPass,src/wasm/glue_tables.cpp,global_read,g_seams
 ,GlueImportPathworldTerrainPass,src/wasm/glue_tables.cpp,indirect_call,"indirect via int (*)(PathClass, int, int) __attribute__((stdcall)) [PathWorldView::TerrainPass]"
+,GlueImportPathworldTick,src/wasm/glue_tables.cpp,call,GlueWorldCallRefused
 ,GlueImportPathworldTick,src/wasm/glue_tables.cpp,field_read,PathWorldView::Tick
 ,GlueImportPathworldTick,src/wasm/glue_tables.cpp,field_read,Seams::pathworld
 ,GlueImportPathworldTick,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i32
+,GlueImportPathworldTick,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
 ,GlueImportPathworldTick,src/wasm/glue_tables.cpp,function,
 ,GlueImportPathworldTick,src/wasm/glue_tables.cpp,global_read,g_seams
 ,GlueImportPathworldTick,src/wasm/glue_tables.cpp,indirect_call,indirect via unsigned int (*)() __attribute__((stdcall)) [PathWorldView::Tick]
 ,GlueImportPathworldUnitState,src/wasm/glue_tables.cpp,call,GlueImportError
-,GlueImportPathworldUnitState,src/wasm/glue_tables.cpp,call,GlueInMemory
 ,GlueImportPathworldUnitState,src/wasm/glue_tables.cpp,call,GlueLinear
+,GlueImportPathworldUnitState,src/wasm/glue_tables.cpp,call,GlueRoomInMemory
+,GlueImportPathworldUnitState,src/wasm/glue_tables.cpp,call,GlueWorldCallRefused
 ,GlueImportPathworldUnitState,src/wasm/glue_tables.cpp,field_read,PathWorldView::UnitState
 ,GlueImportPathworldUnitState,src/wasm/glue_tables.cpp,field_read,Seams::pathworld
 ,GlueImportPathworldUnitState,src/wasm/glue_tables.cpp,field_read,wasmtime_val_raw::i32
 ,GlueImportPathworldUnitState,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i32
+,GlueImportPathworldUnitState,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
 ,GlueImportPathworldUnitState,src/wasm/glue_tables.cpp,function,
 ,GlueImportPathworldUnitState,src/wasm/glue_tables.cpp,global_read,g_seams
 ,GlueImportPathworldUnitState,src/wasm/glue_tables.cpp,indirect_call,"indirect via int (*)(PathUnit, PathUnitState *) __attribute__((stdcall)) [PathWorldView::UnitState]"
+,GlueImportPathworldUnitsPerPlayer,src/wasm/glue_tables.cpp,call,GlueWorldCallRefused
 ,GlueImportPathworldUnitsPerPlayer,src/wasm/glue_tables.cpp,field_read,PathWorldView::UnitsPerPlayer
 ,GlueImportPathworldUnitsPerPlayer,src/wasm/glue_tables.cpp,field_read,Seams::pathworld
 ,GlueImportPathworldUnitsPerPlayer,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i32
+,GlueImportPathworldUnitsPerPlayer,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
 ,GlueImportPathworldUnitsPerPlayer,src/wasm/glue_tables.cpp,function,
 ,GlueImportPathworldUnitsPerPlayer,src/wasm/glue_tables.cpp,global_read,g_seams
 ,GlueImportPathworldUnitsPerPlayer,src/wasm/glue_tables.cpp,indirect_call,indirect via int (*)() __attribute__((stdcall)) [PathWorldView::UnitsPerPlayer]
@@ -55836,6 +55896,10 @@ address,function,file,kind,target
 ,GlueResult,src/wasm/module_glue.cpp,call,GlueStop
 ,GlueResult,src/wasm/module_glue.cpp,call,SimOwns
 ,GlueResult,src/wasm/module_glue.cpp,function,
+,GlueRoomInMemory,src/wasm/module_glue.cpp,call,GlueInMemory
+,GlueRoomInMemory,src/wasm/module_glue.cpp,call,ModulesMemory
+,GlueRoomInMemory,src/wasm/module_glue.cpp,field_read,ModuleMemory::size
+,GlueRoomInMemory,src/wasm/module_glue.cpp,function,
 ,GlueRoutes,src/wasm/glue_tables.cpp,deref_write,*unsigned int
 ,GlueRoutes,src/wasm/glue_tables.cpp,function,
 ,GlueRoutes,src/wasm/glue_tables.cpp,global_escape,kGlueRoutes
@@ -57204,6 +57268,13 @@ address,function,file,kind,target
 ,GlueWindMeteorsUpdateWind,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
 ,GlueWindMeteorsUpdateWind,src/wasm/glue_tables.cpp,function,
 ,GlueWindMeteorsUpdateWind,src/wasm/glue_tables.cpp,global_escape,s_windMeteorsGlue
+,GlueWorldCallRefused,src/wasm/module_glue.cpp,call,NestingRefusalNamed
+,GlueWorldCallRefused,src/wasm/module_glue.cpp,function,
+,GlueWorldCallRefused,src/wasm/module_glue.cpp,global_read,kNestingCap
+,GlueWorldCallRefused,src/wasm/module_glue.cpp,global_read,s_slotDepth
+,GlueWorldCallRefused,src/wasm/module_glue.cpp,global_read,s_worldCallsCount@src/wasm/module_glue.cpp
+,GlueWorldCallsCount,src/wasm/module_glue.cpp,function,
+,GlueWorldCallsCount,src/wasm/module_glue.cpp,global_write,s_worldCallsCount@src/wasm/module_glue.cpp
 ,GlueZero,src/wasm/module_glue.cpp,call,ModulesMemory
 ,GlueZero,src/wasm/module_glue.cpp,call,SimOwns
 ,GlueZero,src/wasm/module_glue.cpp,call,memset
@@ -64123,18 +64194,23 @@ address,function,file,kind,target
 ,Ne,src/util/tdf.cpp,function,
 ,Ne,src/weapons/weapon_types.cpp,call,operator==
 ,Ne,src/weapons/weapon_types.cpp,function,
-,NestingRefusal,src/wasm/module_glue.cpp,call,RecordFatal
-,NestingRefusal,src/wasm/module_glue.cpp,call,sprintf
+,NestingRefusal,src/wasm/module_glue.cpp,call,NestingRefusalNamed
 ,NestingRefusal,src/wasm/module_glue.cpp,deref_read,*char
-,NestingRefusal,src/wasm/module_glue.cpp,field_read,CallFrame::glue
-,NestingRefusal,src/wasm/module_glue.cpp,field_read,CallFrame::slot
 ,NestingRefusal,src/wasm/module_glue.cpp,field_read,GlueModule::def
-,NestingRefusal,src/wasm/module_glue.cpp,field_read,GlueModuleDef::name
 ,NestingRefusal,src/wasm/module_glue.cpp,field_read,GlueModuleDef::slots
 ,NestingRefusal,src/wasm/module_glue.cpp,function,
-,NestingRefusal,src/wasm/module_glue.cpp,global_read,kNestingCap
-,NestingRefusal,src/wasm/module_glue.cpp,global_read,s_frames
-,NestingRefusal,src/wasm/module_glue.cpp,global_read,s_slotDepth
+,NestingRefusalNamed,src/wasm/module_glue.cpp,call,RecordFatal
+,NestingRefusalNamed,src/wasm/module_glue.cpp,call,sprintf
+,NestingRefusalNamed,src/wasm/module_glue.cpp,deref_read,*char
+,NestingRefusalNamed,src/wasm/module_glue.cpp,field_read,CallFrame::glue
+,NestingRefusalNamed,src/wasm/module_glue.cpp,field_read,CallFrame::slot
+,NestingRefusalNamed,src/wasm/module_glue.cpp,field_read,GlueModule::def
+,NestingRefusalNamed,src/wasm/module_glue.cpp,field_read,GlueModuleDef::name
+,NestingRefusalNamed,src/wasm/module_glue.cpp,field_read,GlueModuleDef::slots
+,NestingRefusalNamed,src/wasm/module_glue.cpp,function,
+,NestingRefusalNamed,src/wasm/module_glue.cpp,global_read,kNestingCap
+,NestingRefusalNamed,src/wasm/module_glue.cpp,global_read,s_frames
+,NestingRefusalNamed,src/wasm/module_glue.cpp,global_read,s_slotDepth
 ,NetBroadcastPlayerEconomy,src/network/net_game.cpp,call,SendPlayerEconomy
 ,NetBroadcastPlayerEconomy,src/network/net_game.cpp,function,
 ,NetSendActivateFlags,src/network/net_game.cpp,call,BroadcastPacket

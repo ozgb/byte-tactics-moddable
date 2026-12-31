@@ -1,0 +1,9 @@
+bt-replay 2
+subsystem economy 5.0
+call 0 Init
+  a map (2501,2)
+  a region 4185720
+  a size 16
+call 1 RequestGranted
+  a unit Unit#1
+  a resources 1494876101

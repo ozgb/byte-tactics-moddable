@@ -6053,6 +6053,10 @@ const char* __cdecl GlueImportEconworldAllied(wasmtime_val_raw_t* a)
     int to = (int)a[1].i32;
     if (GlueActive() == nullptr || GlueActive()->world == nullptr)
         return GlueImportError("econworld.Allied", "the world view is not set");
+    if (GlueWorldCallRefused("Allied")) {
+        a[0].i64 = 0;
+        return nullptr;
+    }
     int result = ((const EconomyWorldView*)GlueActive()->world)->Allied(from, to);
     a[0].i32 = (int)result;
     return nullptr;
@@ -6064,6 +6068,10 @@ const char* __cdecl GlueImportEconworldCellMetal(wasmtime_val_raw_t* a)
     int y = (int)a[1].i32;
     if (GlueActive() == nullptr || GlueActive()->world == nullptr)
         return GlueImportError("econworld.CellMetal", "the world view is not set");
+    if (GlueWorldCallRefused("CellMetal")) {
+        a[0].i64 = 0;
+        return nullptr;
+    }
     int result = ((const EconomyWorldView*)GlueActive()->world)->CellMetal(x, y);
     a[0].i32 = (int)result;
     return nullptr;
@@ -6073,6 +6081,10 @@ const char* __cdecl GlueImportEconworldDifficulty(wasmtime_val_raw_t* a)
 {
     if (GlueActive() == nullptr || GlueActive()->world == nullptr)
         return GlueImportError("econworld.Difficulty", "the world view is not set");
+    if (GlueWorldCallRefused("Difficulty")) {
+        a[0].i64 = 0;
+        return nullptr;
+    }
     int result = ((const EconomyWorldView*)GlueActive()->world)->Difficulty();
     a[0].i32 = (int)result;
     return nullptr;
@@ -6094,6 +6106,10 @@ const char* __cdecl GlueImportEconworldFirstUnit(wasmtime_val_raw_t* a)
     int player = (int)a[0].i32;
     if (GlueActive() == nullptr || GlueActive()->world == nullptr)
         return GlueImportError("econworld.FirstUnit", "the world view is not set");
+    if (GlueWorldCallRefused("FirstUnit")) {
+        a[0].i64 = 0;
+        return nullptr;
+    }
     EconUnit result = ((const EconomyWorldView*)GlueActive()->world)->FirstUnit(player);
     a[0].i32 = (int)result;
     return nullptr;
@@ -6104,6 +6120,10 @@ const char* __cdecl GlueImportEconworldLastUnit(wasmtime_val_raw_t* a)
     int player = (int)a[0].i32;
     if (GlueActive() == nullptr || GlueActive()->world == nullptr)
         return GlueImportError("econworld.LastUnit", "the world view is not set");
+    if (GlueWorldCallRefused("LastUnit")) {
+        a[0].i64 = 0;
+        return nullptr;
+    }
     EconUnit result = ((const EconomyWorldView*)GlueActive()->world)->LastUnit(player);
     a[0].i32 = (int)result;
     return nullptr;
@@ -6114,6 +6134,10 @@ const char* __cdecl GlueImportEconworldNextUnit(wasmtime_val_raw_t* a)
     EconUnit unit = (EconUnit)a[0].i32;
     if (GlueActive() == nullptr || GlueActive()->world == nullptr)
         return GlueImportError("econworld.NextUnit", "the world view is not set");
+    if (GlueWorldCallRefused("NextUnit")) {
+        a[0].i64 = 0;
+        return nullptr;
+    }
     EconUnit result = ((const EconomyWorldView*)GlueActive()->world)->NextUnit(unit);
     a[0].i32 = (int)result;
     return nullptr;
@@ -6122,10 +6146,14 @@ const char* __cdecl GlueImportEconworldNextUnit(wasmtime_val_raw_t* a)
 const char* __cdecl GlueImportEconworldPlayerInfo(wasmtime_val_raw_t* a)
 {
     int player = (int)a[0].i32;
-    GLUE_NEED("econworld.PlayerInfo", 1);
+    GLUE_NEED_ROOM("econworld.PlayerInfo", 1, sizeof(EconPlayerInfo));
     EconPlayerInfo* out = (EconPlayerInfo*)GlueLinear((unsigned)a[1].i32);
     if (GlueActive() == nullptr || GlueActive()->world == nullptr)
         return GlueImportError("econworld.PlayerInfo", "the world view is not set");
+    if (GlueWorldCallRefused("PlayerInfo")) {
+        a[0].i64 = 0;
+        return nullptr;
+    }
     ((const EconomyWorldView*)GlueActive()->world)->PlayerInfo(player, out);
     return nullptr;
 }
@@ -6134,6 +6162,10 @@ const char* __cdecl GlueImportEconworldSharingEnabled(wasmtime_val_raw_t* a)
 {
     if (GlueActive() == nullptr || GlueActive()->world == nullptr)
         return GlueImportError("econworld.SharingEnabled", "the world view is not set");
+    if (GlueWorldCallRefused("SharingEnabled")) {
+        a[0].i64 = 0;
+        return nullptr;
+    }
     int result = ((const EconomyWorldView*)GlueActive()->world)->SharingEnabled();
     a[0].i32 = (int)result;
     return nullptr;
@@ -6143,6 +6175,10 @@ const char* __cdecl GlueImportEconworldTick(wasmtime_val_raw_t* a)
 {
     if (GlueActive() == nullptr || GlueActive()->world == nullptr)
         return GlueImportError("econworld.Tick", "the world view is not set");
+    if (GlueWorldCallRefused("Tick")) {
+        a[0].i64 = 0;
+        return nullptr;
+    }
     unsigned int result = ((const EconomyWorldView*)GlueActive()->world)->Tick();
     a[0].i32 = (int)result;
     return nullptr;
@@ -6152,6 +6188,10 @@ const char* __cdecl GlueImportEconworldTide(wasmtime_val_raw_t* a)
 {
     if (GlueActive() == nullptr || GlueActive()->world == nullptr)
         return GlueImportError("econworld.Tide", "the world view is not set");
+    if (GlueWorldCallRefused("Tide")) {
+        a[0].i64 = 0;
+        return nullptr;
+    }
     float result = ((const EconomyWorldView*)GlueActive()->world)->Tide();
     a[0].f32 = (float)result;
     return nullptr;
@@ -6160,10 +6200,14 @@ const char* __cdecl GlueImportEconworldTide(wasmtime_val_raw_t* a)
 const char* __cdecl GlueImportEconworldTypeInfo(wasmtime_val_raw_t* a)
 {
     EconType type = (EconType)a[0].i32;
-    GLUE_NEED("econworld.TypeInfo", 1);
+    GLUE_NEED_ROOM("econworld.TypeInfo", 1, sizeof(EconTypeInfo));
     EconTypeInfo* out = (EconTypeInfo*)GlueLinear((unsigned)a[1].i32);
     if (GlueActive() == nullptr || GlueActive()->world == nullptr)
         return GlueImportError("econworld.TypeInfo", "the world view is not set");
+    if (GlueWorldCallRefused("TypeInfo")) {
+        a[0].i64 = 0;
+        return nullptr;
+    }
     ((const EconomyWorldView*)GlueActive()->world)->TypeInfo(type, out);
     return nullptr;
 }
@@ -6171,10 +6215,14 @@ const char* __cdecl GlueImportEconworldTypeInfo(wasmtime_val_raw_t* a)
 const char* __cdecl GlueImportEconworldUnitInfo(wasmtime_val_raw_t* a)
 {
     EconUnit unit = (EconUnit)a[0].i32;
-    GLUE_NEED("econworld.UnitInfo", 1);
+    GLUE_NEED_ROOM("econworld.UnitInfo", 1, sizeof(EconUnitInfo));
     EconUnitInfo* out = (EconUnitInfo*)GlueLinear((unsigned)a[1].i32);
     if (GlueActive() == nullptr || GlueActive()->world == nullptr)
         return GlueImportError("econworld.UnitInfo", "the world view is not set");
+    if (GlueWorldCallRefused("UnitInfo")) {
+        a[0].i64 = 0;
+        return nullptr;
+    }
     int result = ((const EconomyWorldView*)GlueActive()->world)->UnitInfo(unit, out);
     a[0].i32 = (int)result;
     return nullptr;
@@ -6185,6 +6233,10 @@ const char* __cdecl GlueImportEconworldUnitSlot(wasmtime_val_raw_t* a)
     EconUnit unit = (EconUnit)a[0].i32;
     if (GlueActive() == nullptr || GlueActive()->world == nullptr)
         return GlueImportError("econworld.UnitSlot", "the world view is not set");
+    if (GlueWorldCallRefused("UnitSlot")) {
+        a[0].i64 = 0;
+        return nullptr;
+    }
     int result = ((const EconomyWorldView*)GlueActive()->world)->UnitSlot(unit);
     a[0].i32 = (int)result;
     return nullptr;
@@ -6194,6 +6246,10 @@ const char* __cdecl GlueImportEconworldWind(wasmtime_val_raw_t* a)
 {
     if (GlueActive() == nullptr || GlueActive()->world == nullptr)
         return GlueImportError("econworld.Wind", "the world view is not set");
+    if (GlueWorldCallRefused("Wind")) {
+        a[0].i64 = 0;
+        return nullptr;
+    }
     float result = ((const EconomyWorldView*)GlueActive()->world)->Wind();
     a[0].f32 = (float)result;
     return nullptr;
@@ -7140,6 +7196,10 @@ const char* __cdecl GlueImportPathworldEndSearch(wasmtime_val_raw_t* a)
 const char* __cdecl GlueImportPathworldFirstUnit(wasmtime_val_raw_t* a)
 {
     int player = (int)a[0].i32;
+    if (GlueWorldCallRefused("FirstUnit")) {
+        a[0].i64 = 0;
+        return nullptr;
+    }
     PathUnit result = g_seams.pathworld->FirstUnit(player);
     a[0].i32 = (int)result;
     return nullptr;
@@ -7150,6 +7210,10 @@ const char* __cdecl GlueImportPathworldInBounds(wasmtime_val_raw_t* a)
     PathClass moveClass = (PathClass)a[0].i32;
     int x = (int)a[1].i32;
     int y = (int)a[2].i32;
+    if (GlueWorldCallRefused("InBounds")) {
+        a[0].i64 = 0;
+        return nullptr;
+    }
     int result = g_seams.pathworld->InBounds(moveClass, x, y);
     a[0].i32 = (int)result;
     return nullptr;
@@ -7158,6 +7222,10 @@ const char* __cdecl GlueImportPathworldInBounds(wasmtime_val_raw_t* a)
 const char* __cdecl GlueImportPathworldIsPlaying(wasmtime_val_raw_t* a)
 {
     int player = (int)a[0].i32;
+    if (GlueWorldCallRefused("IsPlaying")) {
+        a[0].i64 = 0;
+        return nullptr;
+    }
     int result = g_seams.pathworld->IsPlaying(player);
     a[0].i32 = (int)result;
     return nullptr;
@@ -7166,6 +7234,10 @@ const char* __cdecl GlueImportPathworldIsPlaying(wasmtime_val_raw_t* a)
 const char* __cdecl GlueImportPathworldLastUnit(wasmtime_val_raw_t* a)
 {
     int player = (int)a[0].i32;
+    if (GlueWorldCallRefused("LastUnit")) {
+        a[0].i64 = 0;
+        return nullptr;
+    }
     PathUnit result = g_seams.pathworld->LastUnit(player);
     a[0].i32 = (int)result;
     return nullptr;
@@ -7178,6 +7250,10 @@ const char* __cdecl GlueImportPathworldLineOfSight(wasmtime_val_raw_t* a)
     int y0 = (int)a[2].i32;
     int x1 = (int)a[3].i32;
     int y1 = (int)a[4].i32;
+    if (GlueWorldCallRefused("LineOfSight")) {
+        a[0].i64 = 0;
+        return nullptr;
+    }
     int result = g_seams.pathworld->LineOfSight(moveClass, x0, y0, x1, y1);
     a[0].i32 = (int)result;
     return nullptr;
@@ -7186,6 +7262,10 @@ const char* __cdecl GlueImportPathworldLineOfSight(wasmtime_val_raw_t* a)
 const char* __cdecl GlueImportPathworldMoveClass(wasmtime_val_raw_t* a)
 {
     int index = (int)a[0].i32;
+    if (GlueWorldCallRefused("MoveClass")) {
+        a[0].i64 = 0;
+        return nullptr;
+    }
     PathClass result = g_seams.pathworld->MoveClass(index);
     a[0].i32 = (int)result;
     return nullptr;
@@ -7194,6 +7274,10 @@ const char* __cdecl GlueImportPathworldMoveClass(wasmtime_val_raw_t* a)
 const char* __cdecl GlueImportPathworldNextUnit(wasmtime_val_raw_t* a)
 {
     PathUnit unit = (PathUnit)a[0].i32;
+    if (GlueWorldCallRefused("NextUnit")) {
+        a[0].i64 = 0;
+        return nullptr;
+    }
     PathUnit result = g_seams.pathworld->NextUnit(unit);
     a[0].i32 = (int)result;
     return nullptr;
@@ -7204,6 +7288,10 @@ const char* __cdecl GlueImportPathworldPass(wasmtime_val_raw_t* a)
     PathClass moveClass = (PathClass)a[0].i32;
     int x = (int)a[1].i32;
     int y = (int)a[2].i32;
+    if (GlueWorldCallRefused("Pass")) {
+        a[0].i64 = 0;
+        return nullptr;
+    }
     int result = g_seams.pathworld->Pass(moveClass, x, y);
     a[0].i32 = (int)result;
     return nullptr;
@@ -7211,6 +7299,10 @@ const char* __cdecl GlueImportPathworldPass(wasmtime_val_raw_t* a)
 
 const char* __cdecl GlueImportPathworldPlayerCount(wasmtime_val_raw_t* a)
 {
+    if (GlueWorldCallRefused("PlayerCount")) {
+        a[0].i64 = 0;
+        return nullptr;
+    }
     int result = g_seams.pathworld->PlayerCount();
     a[0].i32 = (int)result;
     return nullptr;
@@ -7218,6 +7310,10 @@ const char* __cdecl GlueImportPathworldPlayerCount(wasmtime_val_raw_t* a)
 
 const char* __cdecl GlueImportPathworldSearchStepLimit(wasmtime_val_raw_t* a)
 {
+    if (GlueWorldCallRefused("SearchStepLimit")) {
+        a[0].i64 = 0;
+        return nullptr;
+    }
     unsigned int result = g_seams.pathworld->SearchStepLimit();
     a[0].i32 = (int)result;
     return nullptr;
@@ -7228,6 +7324,10 @@ const char* __cdecl GlueImportPathworldSeen(wasmtime_val_raw_t* a)
     int player = (int)a[0].i32;
     int x = (int)a[1].i32;
     int y = (int)a[2].i32;
+    if (GlueWorldCallRefused("Seen")) {
+        a[0].i64 = 0;
+        return nullptr;
+    }
     int result = g_seams.pathworld->Seen(player, x, y);
     a[0].i32 = (int)result;
     return nullptr;
@@ -7235,10 +7335,14 @@ const char* __cdecl GlueImportPathworldSeen(wasmtime_val_raw_t* a)
 
 const char* __cdecl GlueImportPathworldSeenSize(wasmtime_val_raw_t* a)
 {
-    GLUE_NEED("pathworld.SeenSize", 0);
+    GLUE_NEED_ROOM("pathworld.SeenSize", 0, sizeof(int));
     int* width = (int*)GlueLinear((unsigned)a[0].i32);
-    GLUE_NEED("pathworld.SeenSize", 1);
+    GLUE_NEED_ROOM("pathworld.SeenSize", 1, sizeof(int));
     int* height = (int*)GlueLinear((unsigned)a[1].i32);
+    if (GlueWorldCallRefused("SeenSize")) {
+        a[0].i64 = 0;
+        return nullptr;
+    }
     g_seams.pathworld->SeenSize(width, height);
     return nullptr;
 }
@@ -7248,6 +7352,10 @@ const char* __cdecl GlueImportPathworldTerrainPass(wasmtime_val_raw_t* a)
     PathClass moveClass = (PathClass)a[0].i32;
     int x = (int)a[1].i32;
     int y = (int)a[2].i32;
+    if (GlueWorldCallRefused("TerrainPass")) {
+        a[0].i64 = 0;
+        return nullptr;
+    }
     int result = g_seams.pathworld->TerrainPass(moveClass, x, y);
     a[0].i32 = (int)result;
     return nullptr;
@@ -7255,6 +7363,10 @@ const char* __cdecl GlueImportPathworldTerrainPass(wasmtime_val_raw_t* a)
 
 const char* __cdecl GlueImportPathworldTick(wasmtime_val_raw_t* a)
 {
+    if (GlueWorldCallRefused("Tick")) {
+        a[0].i64 = 0;
+        return nullptr;
+    }
     unsigned int result = g_seams.pathworld->Tick();
     a[0].i32 = (int)result;
     return nullptr;
@@ -7263,8 +7375,12 @@ const char* __cdecl GlueImportPathworldTick(wasmtime_val_raw_t* a)
 const char* __cdecl GlueImportPathworldUnitState(wasmtime_val_raw_t* a)
 {
     PathUnit unit = (PathUnit)a[0].i32;
-    GLUE_NEED("pathworld.UnitState", 1);
+    GLUE_NEED_ROOM("pathworld.UnitState", 1, sizeof(PathUnitState));
     PathUnitState* out = (PathUnitState*)GlueLinear((unsigned)a[1].i32);
+    if (GlueWorldCallRefused("UnitState")) {
+        a[0].i64 = 0;
+        return nullptr;
+    }
     int result = g_seams.pathworld->UnitState(unit, out);
     a[0].i32 = (int)result;
     return nullptr;
@@ -7272,6 +7388,10 @@ const char* __cdecl GlueImportPathworldUnitState(wasmtime_val_raw_t* a)
 
 const char* __cdecl GlueImportPathworldUnitsPerPlayer(wasmtime_val_raw_t* a)
 {
+    if (GlueWorldCallRefused("UnitsPerPlayer")) {
+        a[0].i64 = 0;
+        return nullptr;
+    }
     int result = g_seams.pathworld->UnitsPerPlayer();
     a[0].i32 = (int)result;
     return nullptr;

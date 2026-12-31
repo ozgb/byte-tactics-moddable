@@ -686,7 +686,7 @@ def check_frozen(rows: dict[str, dict], root: Path) -> list[Result]:
 
 
 def git(*args: str) -> str:
-    run = subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True)
+    run = subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, errors="replace")
     if run.returncode != 0:
         raise SystemExit("git %s failed\n%s" % (" ".join(args), run.stderr.strip()))
     return run.stdout

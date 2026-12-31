@@ -112,7 +112,7 @@ def fail(message: str, code: int = 1):
 
 
 def git(*args: str) -> str:
-    result = subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, text=True)
+    result = subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, text=True, errors="replace")
     if result.returncode != 0:
         fail(f"git {' '.join(args)} failed: {result.stderr.strip()}")
     return result.stdout

@@ -276,7 +276,7 @@ def admit(path: str, contents=None) -> None:
 
 def git(root: Path, *args: str) -> str:
     """The output of a git command in `root`."""
-    return subprocess.run(["git", "-C", str(root), *args], check=True, capture_output=True, text=True).stdout
+    return subprocess.run(["git", "-C", str(root), *args], check=True, capture_output=True, text=True, errors="replace").stdout
 
 
 KIT_MODES = ("100644", "100755")

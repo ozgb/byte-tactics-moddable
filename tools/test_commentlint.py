@@ -176,5 +176,34 @@ class CommentLintTest(unittest.TestCase):
             os.chdir(cwd)
 
 
+class HighByteDiffTest(unittest.TestCase):
+    """A diff that holds bytes that are not UTF-8 (a made scenario) is read by every tool that reads a diff."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.repo = Repo(self.tmp.name)
+        (self.repo.root / "reference").mkdir()
+        (self.repo.root / "reference" / "made.txt").write_bytes(b"input 3 char \xe9\nticks 2\n")
+        (self.repo.root / "src").mkdir()
+        (self.repo.root / "src" / "a.cpp").write_bytes(b"int f() { return 1; }\n// caf\xe9\n")
+        self.repo.commit("change")
+        self.range = "HEAD~1...HEAD"
+
+    def test_each_reader_of_a_diff_takes_a_high_byte(self):
+        import determinismlint
+        import tidy
+
+        root = str(self.repo.root)
+        self.assertIn("reference/made.txt", commentlint.added_lines(root, self.range))
+        commentlint.lint(root, self.range)
+        determinismlint.lint(root, self.range)
+        tidy.removed_lines(root, self.range)
+        tidy.moved_lines(root, self.range)
+        tidy.removed_words(root, self.range)
+        tidy.hunks_of(root, self.range)
+        self.assertIn("\ufffd", commentlint.git(root, "diff", "-U0", self.range, "--"))
+
+
 if __name__ == "__main__":
     unittest.main()

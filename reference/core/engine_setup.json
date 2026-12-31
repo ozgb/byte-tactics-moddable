@@ -824,6 +824,23 @@
    ["parse", {"status": 2, "line": 3}],
    ["parse", {"status": 2, "line": 3}]
   ]},
+ {"name": "parse_reader",
+  "calls": [
+   ["parse", "engine_setup/reader_high_byte.txt"],
+   ["parse", "engine_setup/reader_ctrl_z.txt"],
+   ["parse", "engine_setup/reader_nul.txt"],
+   ["parse", "engine_setup/reader_white_space.txt"],
+   ["parse", "engine_setup/reader_numbers_wide.txt"],
+   ["parse", "engine_setup/reader_numbers_radix.txt"]
+  ],
+  "results": [
+   ["parse", {"status": 0, "local": 0}],
+   ["parse", {"status": 0, "local": 0}],
+   ["parse", {"status": 0, "local": 0}],
+   ["parse", {"status": 0, "local": 0}],
+   ["parse", {"status": 0, "local": 0}],
+   ["parse", {"status": 0, "local": 0}]
+  ]},
  {"name": "plan_stored_1",
   "calls": [
    ["plan", "engine_setup/stored/ai-antinuke-intercept.txt"],

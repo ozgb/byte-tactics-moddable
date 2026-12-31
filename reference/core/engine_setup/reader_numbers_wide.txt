@@ -1,0 +1,12 @@
+game_seed 4294967296
+crt_seed 99999999999
+view_seed 0x1ffffffff
+map The Pass
+start_positions fixed
+ticks 12
+player0.controller human
+player0.side Arm
+player0.metal 4294967296
+player1.controller ai
+player1.side Core
+player1.energy 18446744073709551617

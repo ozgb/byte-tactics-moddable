@@ -238,7 +238,7 @@ def check_file(path, text, added):
 
 def git(root, *args):
     r = subprocess.run(["git", "-c", "core.quotepath=false", *args], cwd=root,
-                       capture_output=True, text=True)
+                       capture_output=True, text=True, errors="replace")
     if r.returncode:
         sys.exit(f"git {' '.join(args)}: {r.stderr.strip()}")
     return r.stdout

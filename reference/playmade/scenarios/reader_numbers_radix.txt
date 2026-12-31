@@ -1,0 +1,13 @@
+game_seed 0x1c6
+crt_seed 02642
+view_seed 0X99E
+map The Pass
+start_positions fixed
+ticks 0xc
+player0.controller human
+player0.side Arm
+player0.metal 0x3e8
+player1.controller ai
+player1.side Core
+player1.energy 01750
+console 02 +los

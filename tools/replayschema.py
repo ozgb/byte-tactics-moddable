@@ -4823,7 +4823,7 @@ def check_class_words_kept(rows: list[dict], tagged: list[dict], tag: str) -> li
 def tagged_class_words() -> tuple[str, list[dict]]:
     """The newest interfaces-v* tag and its class word table, or no rows when there is no tag or the tag has no table."""
     import subprocess
-    run = lambda *a: subprocess.run(["git", *a], cwd=ROOT, capture_output=True, text=True)
+    run = lambda *a: subprocess.run(["git", *a], cwd=ROOT, capture_output=True, text=True, errors="replace")
     tags = run("tag", "-l", "interfaces-v*", "--sort=-v:refname").stdout.split()
     if not tags:
         return "", []

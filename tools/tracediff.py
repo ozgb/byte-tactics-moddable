@@ -370,7 +370,7 @@ def translate_phase(fields: dict[str, str], maps: dict[str, TableMap], from_refe
 
 
 def read_reference_schema(ref: str) -> str:
-    r = subprocess.run(["git", "-C", str(ROOT), "show", f"{ref}:{SCHEMA_PATH}"], capture_output=True, text=True)
+    r = subprocess.run(["git", "-C", str(ROOT), "show", f"{ref}:{SCHEMA_PATH}"], capture_output=True, text=True, errors="replace")
     if r.returncode != 0:
         raise Error(f"cannot read {SCHEMA_PATH} on {ref} (try git fetch origin reference): {r.stderr.strip()}")
     return r.stdout

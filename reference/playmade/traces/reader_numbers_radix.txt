@@ -1,0 +1,20 @@
+bt-digest 10
+trace_format bt-trace 10
+commit made
+scenario reference/playmade/scenarios/reader_numbers_radix.txt
+game_seed 454
+crt_seed 1442
+view_seed 2462
+fpu_control_word 0xD001F
+1 df0c280dfd7a0336 caf2d5569d7acc9c 996b976596197570
+2 16a2eac3d49bb9b3 a4262c2f3fc18242 65cc9f9cfee68a2d
+3 cb8ec7f3a074e1c6 22426e37a51a3a96 3403411ffee68a2d
+4 a1379c78922ec6d8 0ad99b237a829ffc 2bbbee0efee68a2d
+5 53ef187de8c92372 ecdc68c03148c0ce 46c6b179fee68a2d
+6 a9d7c02db54e6f8a f17b337df3da8230 c61241d0fee68a2d
+7 ca37586c73e15c70 68dc4d8907002c96 38f2e7d3fee68a2d
+8 57f96acef7338006 defbb70bd52f0974 618cc792fee68a2d
+9 c93e4decd59ebcfd 776c70d22644ddae e3a5e74dfee68a2d
+10 b2718899213117e3 eeb135c3a5d0f810 32836094fee68a2d
+11 6673c634571aae48 1e3267fe1087f976 47303977fee68a2d
+12 3d34b35165422b25 beb0c2b495e98bfc 369ca206fee68a2d

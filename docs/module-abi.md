@@ -1079,7 +1079,7 @@ what the argument must be, or a number outside its range, makes the call return 
 `GetSlotDpid` and `10` for `FindSlotByDpid`, their answers for none) and write nothing. For each service above:
 `GameRand` with a stream other than 0 and 1, which returns 0 and steps no word; `SimFree` of an address that is not a live allocation (not one `SimAlloc`, `SimAllocTagged` or `SimRealloc` returned, or one already
 returned); `SimRealloc` of such an address, which returns null; `RecordSimEvent` with a kind that is not
-a kind of `interfaces/sim_events.h`, or with a null array and a count above 0; `SimCaptureAlloc` with a null offset
+a kind of `interfaces/sim_events.h`, with a negative count, or with a null array and a count above 0; `SimCaptureAlloc` with a null offset
 address; `GetGafFrame` with a null table; `InitGafSequence` with a null cursor or animation, or a negative index;
 `StepGafSequence` with a null cursor; `GetGafSequenceFrame` with a null cursor; `GetSlotDpid` with a slot below 0 or above 10. `GetCobChecksum` of a null table is not malformed: it answers 0. `SimAllocTagged` takes any tag, null
 included, since the tag changes nothing. `FindSlotByDpid` of `-1` is not malformed: it answers 10 without reading a

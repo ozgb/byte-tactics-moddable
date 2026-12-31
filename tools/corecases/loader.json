@@ -3411,5 +3411,47 @@
     "loader/nan_raw_unwrapped.wasm"
    ]
   ]
+ },
+ {
+  "name": "manifest_table_size_32m",
+  "calls": [
+   [
+    "manifest",
+    "loader/table_32m.json"
+   ],
+   [
+    "memory"
+   ],
+   [
+    "load",
+    "a",
+    "loader/ok.wasm"
+   ],
+   [
+    "call",
+    "a",
+    "add",
+    "40",
+    "2"
+   ]
+  ]
+ },
+ {
+  "name": "manifest_table_size_max",
+  "calls": [
+   [
+    "manifest",
+    "loader/table_max.json"
+   ]
+  ]
+ },
+ {
+  "name": "manifest_table_size_over",
+  "calls": [
+   [
+    "manifest",
+    "loader/table_over.json"
+   ]
+  ]
  }
 ]

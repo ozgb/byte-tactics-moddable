@@ -999,5 +999,40 @@
   ],
   "results": [
    ["fuel", 9223372036854775807]
+  ]},
+ {"name": "fatal_two_lines",
+  "calls": [
+   ["replay", "host/fatal_error.txt", "host/wind_meteors_fatal_two_lines.wasm"]
+  ],
+  "results": [
+   ["replay", {"error": "fatal", "modules": ["wind_meteors"], "message": "first line"}]
+  ]},
+ {"name": "fatal_long",
+  "calls": [
+   ["replay", "host/fatal_error.txt", "host/wind_meteors_fatal_long.wasm"]
+  ],
+  "results": [
+   ["replay", {"error": "fatal", "modules": ["wind_meteors"], "message": "A123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789B123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789C123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789D123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789E123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789F123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789G12345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678"}]
+  ]},
+ {"name": "record_event_negative_count",
+  "calls": [
+   ["replay", "host/record_event_negative_count.txt", "host/wind_meteors_record_event_negative_count.wasm"]
+  ],
+  "results": [
+   ["replay", [["o params.weapon \"\"", "o params.radius 7", "o params.density f32:0x00000000", "o params.duration f32:0x00000000", "o params.interval f32:0x00000000"]]]
+  ]},
+ {"name": "scratch_fits",
+  "calls": [
+   ["replay", "host/scratch_fits.txt", "host/pathfinding_scratch.wasm"]
+  ],
+  "results": [
+   ["replay", [["w region [16]00000000000000000000000000000000"], ["o result 0"]]]
+  ]},
+ {"name": "scratch_past",
+  "calls": [
+   ["replay", "host/scratch_past.txt", "host/pathfinding_scratch.wasm"]
+  ],
+  "results": [
+   ["replay", {"error": "glue", "modules": ["pathfinding"], "message": "slot Poll: the argument does not fit the scratch area"}]
   ]}
 ]}

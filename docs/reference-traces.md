@@ -277,8 +277,9 @@ the kits from `interfaces-v277` (on the commit of `reference-traces-v134`) to th
 the kits from the next `interfaces` tag after v277 (on the commit of `reference-traces-v135`) to `interfaces-v279` pair with `reference-traces-v135`,
 the kits from `interfaces-v280` (on the commit of `reference-traces-v136`) to the next `interfaces` tag after v280 pair with `reference-traces-v136`,
 the kits from `interfaces-v281` (on the commit of `reference-traces-v137`) to the next `interfaces` tag after v281 pair with `reference-traces-v137`,
-the kits from `interfaces-v282` (on the commit of `reference-traces-v138`) to the next `interfaces` tag after v282 pair with `reference-traces-v138`,
-and those from the next `interfaces` tag after that (on the commit of `reference-traces-v139`) pair with `reference-traces-v139`, until the next `reference-traces` tag.
+the kit at `interfaces-v282` (on the commit of `reference-traces-v138`) pairs with `reference-traces-v138`,
+the kits from `interfaces-v283` (on the commit of `reference-traces-v139`) to the next `interfaces` tag after v283 pair with `reference-traces-v139`,
+and those from the next `interfaces` tag after that pair with `reference-traces-v139` too, until the next `reference-traces` tag.
 
 - `reference-traces-v1`: the map, line of sight and pathfinder, and the
   per-unit heap objects.

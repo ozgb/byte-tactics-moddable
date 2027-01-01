@@ -1,0 +1,29 @@
+# A search scale of 0.5 set at tick 10, then eight kbots ordered across the map after the refresh of the weights at tick 150; 420 ticks.
+game_seed 7101
+crt_seed 8101
+view_seed 9101
+map The Pass
+start_positions fixed
+ticks 420
+player0.controller human
+player0.side Arm
+player1.controller ai
+player1.side Core
+console 1 +now Film Chris Include Reload Assert
+console 10 +search 0 0.5
+spawn 5 0 ARMPW 560 300
+spawn 5 0 ARMPW 600 300
+spawn 5 0 ARMPW 640 300
+spawn 5 0 ARMPW 680 300
+spawn 5 0 ARMPW 560 340
+spawn 5 0 ARMPW 600 340
+spawn 5 0 ARMPW 640 340
+spawn 5 0 ARMPW 680 340
+order 160 0:ARMPW:1 move 1000 560
+order 161 0:ARMPW:2 move 1000 120
+order 162 0:ARMPW:3 move 120 560
+order 163 0:ARMPW:4 move 800 360
+order 164 0:ARMPW:5 move 1000 300
+order 165 0:ARMPW:6 move 500 560
+order 166 0:ARMPW:7 move 500 120
+order 167 0:ARMPW:8 move 900 480

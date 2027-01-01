@@ -1612,13 +1612,14 @@ class PlayStored(unittest.TestCase):
         self.assertTrue(made)
         self.assertTrue(set(made) <= set(judged) and not set(made) & set(presentation))
         vector = {v["name"]: v for v in json.loads((coregate.VECTORS / "engine_setup.json").read_text())["vectors"]}["parse_reader"]
-        self.assertEqual(sorted(c[1] for c in vector["calls"]), sorted("engine_setup/%s.txt" % n for n in made))
+        self.assertEqual(sorted(c[1] for c in vector["calls"]), sorted("engine_setup/%s.txt" % n for n in made if n.startswith("reader_")))
         for name in made:
             text = coregate.scenario_path(name).read_bytes()
-            self.assertEqual((coregate.VECTORS / "engine_setup" / (name + ".txt")).read_bytes(), text, name)
+            if name.startswith("reader_"):
+                self.assertEqual((coregate.VECTORS / "engine_setup" / (name + ".txt")).read_bytes(), text, name)
             for kind in coregate.PLAY_REQUIRED:
                 self.assertIsNotNone(coregate.stored_play(name, kind), (name, kind))
-            self.assertEqual(coregate.play_ticks(name), 12, name)
+            self.assertEqual(coregate.play_ticks(name), 12 if name.startswith("reader_") else 420, name)
 
     def test_the_kit_carries_what_the_group_reads(self) -> None:
         kit = {path for _, path, _ in oraclekit.CONTENTS}

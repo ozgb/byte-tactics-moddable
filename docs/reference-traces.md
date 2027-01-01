@@ -1,8 +1,8 @@
 # Checking a new engine against the reference traces
 
-The git tag `reference-traces-v138` is the fixed target for anyone writing a new
+The git tag `reference-traces-v139` is the fixed target for anyone writing a new
 engine. Check your engine's game state against it, or take the deterministic
-code as a base. This page names the current tag: **`reference-traces-v138`**.
+code as a base. This page names the current tag: **`reference-traces-v139`**.
 
 ## What the tag holds
 
@@ -22,7 +22,7 @@ code as a base. This page names the current tag: **`reference-traces-v138`**.
 Check the tag out to get all four:
 
 ```sh
-git checkout reference-traces-v138
+git checkout reference-traces-v139
 ```
 
 A tag is never moved. Read this page at the tag you target.
@@ -209,7 +209,7 @@ What the code shows about the players fields (the player loader and saver):
 A tag is never moved. A later change to the trace format, the scenario list or
 the digests that should become a target gets a new tag (`reference-traces-v54`
 and so on), and this page is updated to name it. The current tag is
-`reference-traces-v138`. The oracle kit (`tools/oraclekit.py export`) takes the `interfaces-v*` tag on the commit it is
+`reference-traces-v139`. The oracle kit (`tools/oraclekit.py export`) takes the `interfaces-v*` tag on the commit it is
 exported from and pairs it with the highest `reference-traces-v*` tag merged into that commit, so the two need not be on
 the same commit: the kits at `interfaces-v55` and `interfaces-v56` pair with `reference-traces-v51`, and the kit at
 `interfaces-v57`, on the commit of `reference-traces-v52`, pairs with it, the kits at `interfaces-v58` to
@@ -277,7 +277,8 @@ the kits from `interfaces-v277` (on the commit of `reference-traces-v134`) to th
 the kits from the next `interfaces` tag after v277 (on the commit of `reference-traces-v135`) to `interfaces-v279` pair with `reference-traces-v135`,
 the kits from `interfaces-v280` (on the commit of `reference-traces-v136`) to the next `interfaces` tag after v280 pair with `reference-traces-v136`,
 the kits from `interfaces-v281` (on the commit of `reference-traces-v137`) to the next `interfaces` tag after v281 pair with `reference-traces-v137`,
-and those from `interfaces-v282` (on the commit of `reference-traces-v138`) pair with `reference-traces-v138`, until the next `reference-traces` tag.
+the kits from `interfaces-v282` (on the commit of `reference-traces-v138`) to the next `interfaces` tag after v282 pair with `reference-traces-v138`,
+and those from the next `interfaces` tag after that (on the commit of `reference-traces-v139`) pair with `reference-traces-v139`, until the next `reference-traces` tag.
 
 - `reference-traces-v1`: the map, line of sight and pathfinder, and the
   per-unit heap objects.
@@ -673,6 +674,7 @@ and those from `interfaces-v282` (on the commit of `reference-traces-v138`) pair
 - `reference-traces-v136` (#2039): the 178 scenarios of v135 and their stored data unchanged, and the core gate's vectors of v135 with one added and none changed, for the scenario reader (`docs/core-gate.md`, "engine_setup" and "Made scenarios"): the `engine_setup` group's `parse_reader` vector and its six files, `reference/core/engine_setup/reader_*.txt`, and the same six as made scenarios of the `play` group, `reference/playmade/`, with the traces and events the in-repo engine wrote for them. Its kit is `interfaces-v280`.
 - `reference-traces-v137` (#1982): the 178 scenarios of v136 and their stored data unchanged, and the core gate's vectors of v136 with 28 added to the `loader` group and none changed, for the post-MVP WebAssembly features (`docs/core-gate.md`, "Post-MVP features before the NaN check"; `docs/module-abi.md`, section 5.2): `feature_<name>` and `feature_<name>_float` for fourteen features, where atomics and threads are refused as `compile` with or without a float operation and the other twelve load, the float variant being `nan_unwrapped`. The `loader` group has 217 vectors. Its kit is `interfaces-v281`.
 - `reference-traces-v138` (#1980): the 178 scenarios of v137 and their stored data unchanged, and the core gate's vectors of v137 unchanged, with six made scenarios added to the `play` group for the pathfinding module's `SetSearchScale` slot (`docs/core-gate.md`, "Made scenarios"; `docs/module-abi.md`, section 18.9): `search_scale_default` (scale 1.5, the control) and `search_scale_up`, `_down`, `_zero`, `_negative` and `_wrap` (3.0, 0.5, 0, -1.5 and 20000.0, which wraps the weights), each with the stored trace and events the in-repo engine wrote, and each differing from the control from the first search after the weight refresh at tick 150. Its kit is `interfaces-v282`.
+- `reference-traces-v139` (#1986): the 178 scenarios of v138 and their stored data unchanged, and the core gate's vectors of v138 with four added to the `host` group and none changed, for the parser findings no vector judged (`docs/core-gate.md`, "host", "The parser vectors"). `tdf_root_unknown`, `tdf_current_unknown` and `tdf_load_root_unknown` judge a `TdfFile` word that names no handle (-3, read as 4294967293): each is `unknown handle 4294967293` of the import it is given to. `tdf_second_match` replays a match after a file was opened and closed in the one before: the records of the second load continue the numbering (`rec#2`, then `rec#7`). A record's layout and a cyclic tree are named in `docs/core-gate.md` as outside every vector, with the reason. Its kit is the next `interfaces` tag after v282.
 
 The reference's save of `save-midgame` is stored in `reference/saves/save-midgame.sav` (#623), beside the
 traces and the sound logs, and `tools/reference.py --check` compares each scenario's `harness.sav` with it

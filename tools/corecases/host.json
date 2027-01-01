@@ -1497,5 +1497,53 @@
     "host/pathfinding_scratch.wasm"
    ]
   ]
+ },
+ {
+  "name": "tdf_root_unknown",
+  "calls": [
+   [
+    "replay",
+    "host/tdf_root_unknown.txt",
+    "host/wind_meteors_tdf_root_unknown.wasm",
+    "0",
+    "host/tdf"
+   ]
+  ]
+ },
+ {
+  "name": "tdf_current_unknown",
+  "calls": [
+   [
+    "replay",
+    "host/tdf_current_unknown.txt",
+    "host/wind_meteors_tdf_current_unknown.wasm",
+    "0",
+    "host/tdf"
+   ]
+  ]
+ },
+ {
+  "name": "tdf_load_root_unknown",
+  "calls": [
+   [
+    "replay",
+    "host/tdf_load_root_unknown.txt",
+    "host/wind_meteors_tdf_load_root_unknown.wasm",
+    "0",
+    "host/tdf"
+   ]
+  ]
+ },
+ {
+  "name": "tdf_second_match",
+  "calls": [
+   [
+    "replay",
+    "host/tdf_second_match.txt",
+    "host/wind_meteors_tdf_second_match.wasm",
+    "0",
+    "host/tdf"
+   ]
+  ]
  }
 ]

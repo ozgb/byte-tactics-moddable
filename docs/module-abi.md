@@ -2144,7 +2144,7 @@ the stored ones that enter the slot, and a scenario of the gate's tier is named 
 | `units.KillAllUnits` | inside units' `Apply` of `UNITS_KILL_ALL` | `console-units` from tick 170 |
 | `map.AllocateBuckets` | setup, inside `los_radar.LoadTntMap` (step 6) | tick 1 of every scenario (the buckets), the import line of los_radar's load recording, and the core gate's `map_setup` group (the records, the allocations and the frees on made maps, `docs/core-gate.md`, "map_setup") |
 | `map.FreeBuckets` | match end: frees the buckets when the map is unloaded | the slot alone, by the `map_setup` group. No run judges that the core calls it at the match end: the engine drops the state block next, and no trace row or log sees what it frees (`endgame-army`, `frontend-endgame` and `ui-dialogs` of the tier reach the match end) |
-| `pathfinding.SetSearchScale` | a console command: the scale of PATHFINDING_SET_SEARCH | `console-units` from tick 100 |
+| `pathfinding.SetSearchScale` | a console command: the scale of PATHFINDING_SET_SEARCH | `console-units` from tick 100 (its scale is the default one), and the made scenarios `search_scale_*` (`docs/core-gate.md`, "Made scenarios"), whose scales change the searches that follow the refresh at tick 150 |
 
 The header calls `pathfinding.SetSearchScale` optional, for a native implementation that has none. A module exports it,
 since `console-units` reaches it and the scale changes the searches that follow.

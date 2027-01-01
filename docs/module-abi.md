@@ -1041,7 +1041,7 @@ directory"): `dir`, a backslash and `name`, and, when `ext` is neither null nor 
 (which may be one of `dir`'s, when `name` has none) and a full stop and `ext` appended. The GAF slots read frame tables and
 cursors as the rows below state, and a table, an animation or a frame address that is not load data ends the game as "The
 GAF services take load data" says. `FatalError` stays the host's, and a parse error of `TdfFile_LoadFile` ends the run with
-the parser's text (`Parse error in .TDF File! ...`) as `FatalError` does (section 13).
+the parser's text (`Parse error in .TDF File! ...`) as `FatalError` does (section 13). A record's layout is the module's own and the contract names none of its words, so a host never relies on one, and a tree cannot be made cyclic through a service or a slot. A word of a `TdfFile` in the module's memory that names no handle of the call (`root` or `current`, any 32-bit value, read as unsigned) is refused as `unknown handle <n>` by the import it is given to, with the import's name.
 
 | Import | Signature (kinds) | Behaviour |
 | --- | --- | --- |

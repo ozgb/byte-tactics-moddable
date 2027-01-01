@@ -1034,5 +1034,33 @@
   ],
   "results": [
    ["replay", {"error": "glue", "modules": ["pathfinding"], "message": "slot Poll: the argument does not fit the scratch area"}]
+  ]},
+ {"name": "tdf_root_unknown",
+  "calls": [
+   ["replay", "host/tdf_root_unknown.txt", "host/wind_meteors_tdf_root_unknown.wasm", "0", "host/tdf"]
+  ],
+  "results": [
+   ["replay", {"error": "import", "modules": ["wind_meteors"], "message": "import TdfFile_SelectRecord: unknown handle 4294967293"}]
+  ]},
+ {"name": "tdf_current_unknown",
+  "calls": [
+   ["replay", "host/tdf_current_unknown.txt", "host/wind_meteors_tdf_current_unknown.wasm", "0", "host/tdf"]
+  ],
+  "results": [
+   ["replay", {"error": "import", "modules": ["wind_meteors"], "message": "import TdfFile_SelectRecordAt: unknown handle 4294967293"}]
+  ]},
+ {"name": "tdf_load_root_unknown",
+  "calls": [
+   ["replay", "host/tdf_load_root_unknown.txt", "host/wind_meteors_tdf_load_root_unknown.wasm", "0", "host/tdf"]
+  ],
+  "results": [
+   ["replay", {"error": "import", "modules": ["wind_meteors"], "message": "import TdfFile_LoadFile: unknown handle 4294967293"}]
+  ]},
+ {"name": "tdf_second_match",
+  "calls": [
+   ["replay", "host/tdf_second_match.txt", "host/wind_meteors_tdf_second_match.wasm", "0", "host/tdf"]
+  ],
+  "results": [
+   ["replay", [["i services.TdfFile_Construct file#1", "i services.TdfFile_LoadFile file#1 \"gamedata\\\\walk.tdf\"", "i services.TdfFile_SelectRecord file#1 \"Meteor\"", "i services.TdfRecord_GetFieldInt rec#2 \"Radius\" -1", "i services.TdfFile_Destruct file#1", "o params.weapon \"\"", "o params.radius 250", "o params.density f32:0x00000000", "o params.duration f32:0x00000000", "o params.interval f32:0x00000000"], ["w SimGlobals.g_meteorNextStrikeTime 0", "w SimGlobals.g_meteorActive 0", "w SimGlobals.g_meteorStrikeEndTime 0", "w SimGlobals.g_meteorOrigin (0,0)", "w SimGlobals.g_meteorNextHitTime 0", "w SimGlobals.g_meteorTarget (0,0)", "w rng.main 0x00000001", "w rng.load 0x00000001", "w rng.seed 0x00000000"], ["i services.TdfFile_Construct file#1", "i services.TdfFile_LoadFile file#1 \"gamedata\\\\walk.tdf\"", "i services.TdfFile_SelectRecord file#1 \"Meteor\"", "i services.TdfRecord_GetFieldInt rec#7 \"Radius\" -1", "i services.TdfFile_Destruct file#1", "o params.weapon \"\"", "o params.radius 250", "o params.density f32:0x00000000", "o params.duration f32:0x00000000", "o params.interval f32:0x00000000"]]]
   ]}
 ]}

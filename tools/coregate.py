@@ -70,6 +70,7 @@ import filesgate
 import interfacelog
 import presentationgate
 import screensize
+import tracediff
 import tracedigest
 import wineserver
 from abidiff import frozen_rows
@@ -511,6 +512,25 @@ def sound_compare(name: str, text: str, stored: str, native: bool) -> dict:
     return {**found, "left_out": left_out} if left_out else found
 
 
+KINDS_LINE = re.compile(r"([0-9]{1,18}) %s ([0-9]{1,5}) ([0-9]{1,5}) ([0-9a-f]{16})" % eventdigest.KINDS_PHASE)
+
+
+def module_projections(text: str, tick: int) -> dict[tuple[int, int], str] | None:
+    """The `kinds` lines of a core's events.txt for one tick, as {(A, B): hash}; None when the file has no `kinds` line at all.
+
+    The lines are optional (docs/events-log.md, "The lines of the kinds"): the verdict never reads them."""
+    found: dict[tuple[int, int], str] = {}
+    seen = False
+    for line in text.split("\n"):
+        if line.split(" ", 2)[1:2] != [eventdigest.KINDS_PHASE]:
+            continue
+        seen = True
+        match = KINDS_LINE.fullmatch(line)
+        if match and int(match[1]) == tick:
+            found[(int(match[2]), int(match[3]))] = match[4]
+    return found if seen else None
+
+
 def play_compare(kind: str, name: str, text: str, native: bool = False) -> dict:
     """The verdict of one file of the core's output for a scenario, against the stored one.
 
@@ -525,8 +545,13 @@ def play_compare(kind: str, name: str, text: str, native: bool = False) -> dict:
         def tick_line(n: int, line: str) -> bool:
             return n <= 2 or line.split(" ", 2)[1:2] == [eventdigest.TICK_PHASE]
 
-        return play_difference(line_items(stored, tick_line), line_items(text, tick_line),
-                               ("tick", "phase", "count", "ordered", "set"), 0, 2)
+        found = play_difference(line_items(stored, tick_line), line_items(text, tick_line),
+                                ("tick", "phase", "count", "ordered", "set"), 0, 2)
+        if found["status"] == "differs" and "tick" in found:
+            kinds = module_projections(text, found["tick"])
+            if kinds is not None:
+                found["kinds"] = [[a, b, h] for (a, b), h in sorted(kinds.items())]
+        return found
     if kind == "display":
         return play_difference(displaylog.kept_lines(stored, True), displaylog.kept_lines(text, True),
                                ("frame", "tick", "count", "ordered", "set"), 1, 2, (3,))
@@ -1263,6 +1288,98 @@ def timings() -> dict:
     return {"phases": TIMINGS["phases"], "group_vector_seconds_summed": groups, "vectors": TIMINGS["vectors"]}
 
 
+def kind_name(value: int) -> str:
+    return next((n for n, v in eventdigest.load_classes().values.items() if v == value), str(value))
+
+
+def explain_text(name: str, found: dict, records: list, stored_line: str | None) -> str:
+    """What the reference says about the tick where the events of a scenario differ, next to the core's `kinds` lines when it wrote them.
+
+    `found` is the events verdict (`tick`, `field`, `value`, and `kinds` when the core wrote the lines), `records` the reference's
+    records of that tick in log order, `stored_line` the stored digest's `tick` line of the tick."""
+    tick = str(found["tick"])
+    mine = {(a, b): "%016x" % h for a, b, h in eventdigest.projection_hashes(records)}
+    theirs = {(a, b): h for a, b, h in found["kinds"]} if "kinds" in found else None
+    lines = ["events of %s differ at tick %s, field %s: the core wrote %s" % (name, tick, found.get("field", "line"), found.get("value", "?"))]
+    line = eventdigest.tick_line(tick, records)
+    lines.append("the reference's records of tick %s: %d%s" % (
+        tick, len(records), "" if stored_line is None else (", its tick line equals the stored one" if line == stored_line
+                                                              else ", its tick line is NOT the stored one (%s, stored %s)" % (line, stored_line))))
+    lines.append("%-46s %7s %8s  %-16s  %s" % ("kinds whose order counts", "records", "distinct", "reference", "core"))
+    movable: list[tuple[int, int]] = []
+    quiet = 0
+    for pair, h in mine.items():
+        projected = [r for r in records if r.kind in pair]
+        distinct = len({r.raw for r in projected})
+        if distinct > 1:
+            movable.append(pair)
+        core = "-" if theirs is None else theirs.get(pair, "missing")
+        mark = "  <- differs" if theirs is not None and core != h else ""
+        if distinct < 2 and not mark:
+            quiet += 1
+            continue
+        lines.append("%-46s %7d %8d  %s  %s%s" % (" / ".join(dict.fromkeys(kind_name(k) for k in pair)), len(projected), distinct, h, core, mark))
+    lines.append("(%d projections of fewer than two different records left out: their order cannot differ)" % quiet)
+    if theirs is None:
+        lines.append("module side has no per-kind digests")
+        if movable:
+            names = sorted({kind_name(k) for pair in movable for k in pair})
+            lines.append("reference kinds whose order can have moved (a projection with two different records): " + ", ".join(names))
+        else:
+            lines.append("no projection of the reference has two different records at this tick: the difference is not an order")
+    else:
+        bad = [pair for pair in sorted(set(mine) | set(theirs)) if mine.get(pair) != theirs.get(pair)]
+        if bad:
+            lines.append("first differing projection: " + " / ".join(dict.fromkeys(kind_name(k) for k in bad[0])))
+        else:
+            lines.append("every projection of the core equals the reference's at this tick")
+    return "\n".join(lines)
+
+
+def reference_run(name: str, game_dir: Path, reference_dir: Path | None) -> tuple[Path, str]:
+    """(the run directory holding events.txt, the commit) of the reference build of the scenario's stored trace playing it."""
+    match = None if is_made(name) else re.search(r"^commit (\S+)$", (REFERENCE / "traces" / (name + ".txt")).read_text(), re.M)
+    if match is None:
+        raise SystemExit("coregate: %s has no stored reference commit: only a stored scenario can be explained" % name)
+    sha = match[1]
+    if reference_dir is None:
+        import reference
+        reference_dir = reference.build_cached(sha)
+    run = tracediff.play_loading(reference_dir / "TotalA.exe", scenario_path(name), str(game_dir), None, PLAY_TIMEOUT - 60,
+                                 False, True, collect=(PLAY_FILE["events"],))
+    return run, sha
+
+
+def explain_events(name: str, out: Path, game_dir: Path, reference_dir: Path | None = None) -> int:
+    """Print what the reference says about the tick where a scenario's events differ in `out`/result.json (0 when they are equal)."""
+    try:
+        found = json.loads((out / "result.json").read_text())["vectors"].get("play/%s/events" % name)
+    except (OSError, ValueError, KeyError) as e:
+        raise SystemExit("coregate: cannot read %s: %s" % (out / "result.json", e))
+    if found is None:
+        raise SystemExit("coregate: %s has no events verdict for %s" % (out / "result.json", name))
+    if found["status"] == "equal":
+        print("events of %s are equal: nothing to explain" % name)
+        return 0
+    if found["status"] != "differs" or "tick" not in found:
+        raise SystemExit("coregate: the events of %s are %s, with no tick to explain" % (name, found["status"]))
+    run, sha = reference_run(name, game_dir, reference_dir)
+    wanted = str(found["tick"])
+    kept = []
+    try:
+        with open(run / PLAY_FILE["events"], encoding="latin-1") as f:
+            first = f.readline().rstrip("\n")
+            kept = [line for line in f if line.split(" ", 1)[0] == wanted]
+    finally:
+        shutil.rmtree(run.parent, ignore_errors=True)
+    _, records = eventdigest.parse_log(first + "\n" + "".join(kept))
+    prefix = wanted + " " + eventdigest.TICK_PHASE + " "
+    stored = next((l for l in (stored_play(name, "events") or "").split("\n") if l.startswith(prefix)), None)
+    print("reference commit %s" % sha)
+    print(explain_text(name, found, records, stored))
+    return 1
+
+
 def report(result: dict, out: Path) -> int:
     out.mkdir(parents=True, exist_ok=True)
     (out / "result.json").write_text(json.dumps(result, indent=1) + "\n")
@@ -1279,6 +1396,8 @@ def report(result: dict, out: Path) -> int:
             print("  %s: %s %s" % (name, v["status"], " ".join(
                 "%s %s" % (key, v[key]) for key in ("tick", "line", "field", "reason") if key in v)
                 + (" (%s)" % v["left_out"] if "left_out" in v else "")))
+            if name.startswith("play/") and name.endswith("/events") and v["status"] == "differs" and "tick" in v:
+                print("    which kind moved: uv run tools/coregate.py --explain-events %s --game-dir DIR --out %s" % (name.split("/")[1], out))
     print("coregate: %s%s, result in %s" % (result["verdict"], " (fast: not the full set)" if result.get("fast") else "", out / "result.json"))
     return 0 if result["verdict"] == "equal" else 1
 
@@ -1403,7 +1522,16 @@ def main() -> None:
     parser.add_argument("--out", type=Path, default=ROOT / "build" / "core-gate")
     parser.add_argument("--check-frozen", action="store_true")
     parser.add_argument("--base", metavar="REF")
+    parser.add_argument("--explain-events", metavar="NAME", help="name the kinds behind a difference of NAME's events in OUT/result.json, by playing the reference build (needs --game-dir)")
+    parser.add_argument("--reference-dir", type=Path, help="--explain-events: a built reference directory holding TotalA.exe (default: build/reference/<commit>, built when missing)")
     args = parser.parse_args()
+    if args.explain_events:
+        if args.core or args.sandbox or args.module or args.trusted or args.check_frozen or args.group or args.scenario:
+            parser.error("--explain-events takes only --game-dir, --out and --reference-dir")
+        if args.game_dir is None:
+            parser.error("--explain-events needs --game-dir")
+        os.environ.setdefault("WINEDEBUG", "-all")
+        sys.exit(explain_events(args.explain_events, args.out, args.game_dir.resolve(), args.reference_dir and args.reference_dir.resolve()))
     if args.check_frozen:
         if args.core or args.sandbox or args.module or args.trusted or args.game_dir:
             parser.error("--check-frozen takes no CORE, --sandbox, --module, --game-dir or --trusted")

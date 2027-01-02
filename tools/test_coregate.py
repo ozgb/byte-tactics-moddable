@@ -1327,6 +1327,49 @@ class Play(unittest.TestCase):
             self.assertIn(result["vectors"]["play/beta/" + kind]["status"], ("differs", "failed"), kind)
             self.assertLess(len(json.dumps(result["vectors"]["play/beta/" + kind])), 1000, kind)
 
+    def test_a_differing_tick_names_the_cores_kinds_lines_when_it_wrote_them(self) -> None:
+        a, b = self.ordered_kinds()
+        text = eventdigest.digest_text(EVENTS).replace("1 tick 1 ", "1 tick 2 ")
+        with mock.patch.object(coregate, "REFERENCE", self.reference):
+            self.assertNotIn("kinds", coregate.play_compare("events", "beta", text).keys())
+            got = coregate.play_compare("events", "beta", text + "1 kinds %d %d %s\n" % (a, b, "5" * 16))
+        self.assertEqual(got["kinds"], [[a, b, "5" * 16]])
+        self.assertEqual(got["status"], "differs")
+
+    def ordered_kinds(self) -> tuple[int, int]:
+        return next((a, b) for a, b in eventdigest.load_classes().pairs if a != b)
+
+    def explained(self, found: dict) -> str:
+        a, b = self.ordered_kinds()
+        names = {v: k for k, v in eventdigest.load_classes().values.items()}
+        log = "bt-events 1\n" + "".join("3 units %s 0x0 %d\n" % (names[kind], n) for kind, n in ((a, 1), (a, 2), (b, 1)))
+        _, records = eventdigest.parse_log(log)
+        return coregate.explain_text("alpha", {"tick": 3, "field": "ordered", "value": "f" * 16, **found}, records,
+                                     eventdigest.tick_line("3", records))
+
+    def test_the_explanation_without_the_cores_lines_names_the_reference_kinds(self) -> None:
+        a, b = self.ordered_kinds()
+        text = self.explained({})
+        self.assertIn("events of alpha differ at tick 3, field ordered", text)
+        self.assertIn("its tick line equals the stored one", text)
+        self.assertIn("module side has no per-kind digests", text)
+        self.assertIn("reference kinds whose order can have moved", text)
+        self.assertIn(coregate.kind_name(a), text.splitlines()[-1])
+
+    def test_the_explanation_with_the_cores_lines_names_both_sides(self) -> None:
+        a, b = self.ordered_kinds()
+        names = {v: k for k, v in eventdigest.load_classes().values.items()}
+        log = "bt-events 1\n" + "".join("3 units %s 0x0 %d\n" % (names[kind], n) for kind, n in ((a, 1), (a, 2), (b, 1)))
+        _, records = eventdigest.parse_log(log)
+        theirs = [[x, y, "%016x" % h if (x, y) != (a, b) else "0" * 16] for x, y, h in eventdigest.projection_hashes(records)]
+        text = self.explained({"kinds": theirs})
+        self.assertNotIn("no per-kind digests", text)
+        self.assertIn("<- differs", text)
+        self.assertIn("first differing projection: " + " / ".join((coregate.kind_name(a), coregate.kind_name(b))), text)
+        self.assertIn("0" * 16, text)
+        equal = self.explained({"kinds": [[x, y, "%016x" % h] for x, y, h in eventdigest.projection_hashes(records)]})
+        self.assertIn("every projection of the core equals the reference's", equal)
+
     def test_the_full_log_is_not_the_digest(self) -> None:
         with mock.patch.object(coregate, "REFERENCE", self.reference):
             found = coregate.play_compare("events", "alpha", EVENTS)

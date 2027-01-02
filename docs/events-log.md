@@ -91,6 +91,14 @@ What these lines cover, therefore:
 Two logs have the same lines of the runs only if they are equal, up to a collision of the 64-bit
 hash of one run.
 
+### The lines of the kinds
+
+A core may write, after the `tick` line of a tick, one optional line for each non-empty projection that `ordered` hashes, in ascending order of (A, B):
+
+    <tick> kinds <A> <B> <hash>
+
+`A` and `B` are the kind values of `docs/sim-events.md` (decimal, A at most B) and `hash` is the `HB` of the projection onto (A, B) as 16 lowercase hexadecimal digits, the value `ordered` takes into its 12 bytes. No phase is called `kinds`. The lines are not part of the digest the gate judges: a check that compares the `tick` lines never reads them, and a core may leave them out. The gate's explain mode (`docs/core-gate.md`, "The result") prints them next to the reference's, so that a difference of `ordered` names the kinds whose order moved.
+
 ### The line of a tick
 
 After the last line of the runs of a tick comes one line for that tick, which judges the tick's

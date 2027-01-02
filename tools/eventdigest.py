@@ -25,6 +25,7 @@ from tracerehash import Hasher
 DIGEST_HEADER = "bt-event-digest 2"
 LOG_HEADER_PREFIX = "log "
 TICK_PHASE = "tick"
+KINDS_PHASE = "kinds"
 DROPPED = "dropped"
 ROOT = Path(__file__).resolve().parent.parent
 PAGE = ROOT / "docs/sim-events.md"
@@ -166,6 +167,11 @@ def tick_line(tick: str, records: list[Record]) -> str:
     ordered = hash_bytes(packed)
     set_hash = hash_bytes(b"".join(sorted(r.raw for r in records)))
     return f"{tick} {TICK_PHASE} {len(records)} {ordered:016x} {set_hash:016x}"
+
+
+def kinds_lines(tick: str, records: list[Record]) -> list[str]:
+    """The optional `<tick> kinds <A> <B> <hash>` lines of one tick's records: one for each non-empty projection that `ordered` hashes, ascending in (A, B)."""
+    return [f"{tick} {KINDS_PHASE} {a} {b} {h:016x}" for a, b, h in projection_hashes(records)]
 
 
 def digest_text(log: str) -> str:
